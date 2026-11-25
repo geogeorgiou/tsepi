@@ -99,7 +99,27 @@ describe("reducer + summary", () => {
   });
 
   it("remembers custom categories", () => {
-    expect(setup().categories).toEqual(["Food", "Supermarket", "Transport"]);
+    expect(setup().categories).toEqual(["Food", "Supermarket", "Gas", "Transport"]);
+  });
+
+  it("adds new default categories to groups saved before they existed", () => {
+    const old = { ...setup(), categories: ["Food", "Supermarket", "gas station", "Transport"] };
+    const legacy = { ...setup(), id: "legacy", categories: ["Food", "Supermarket", "Transport"] };
+    const custom = { ...setup(), id: "custom", categories: ["Food", "GAS", "Supermarket"] };
+    const s = reducer(initialState, {
+      type: "hydrate",
+      state: { version: 1, groups: [old, legacy, custom] },
+    });
+    expect(s.groups[0]!.categories).toEqual([
+      "Food",
+      "Supermarket",
+      "gas station",
+      "Transport",
+      "Gas",
+    ]);
+    expect(s.groups[1]!.categories).toEqual(["Food", "Supermarket", "Transport", "Gas"]);
+    // Already there under another casing: left alone.
+    expect(s.groups[2]!.categories).toEqual(["Food", "GAS", "Supermarket"]);
   });
 
   it("computes totals, per-person balances and settlements", () => {

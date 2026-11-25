@@ -27,7 +27,7 @@ pnpm ready            # format + lint + typecheck, tests, both production builds
 - **Groups** with a custom name, currency and members (add/remove; a member with expenses can't be removed)
 - **Expenses**: description, amount, who paid, who it's split between
 - **Totals**: group total, and per person: paid, share, and net balance ("gets back" / "owes")
-- **Categories (opt-in per group)**: dropdown with Food, Supermarket and _Other…_, which shows a text field. Custom
+- **Categories (opt-in per group)**: dropdown with Food, Supermarket, Gas and _Other…_, which shows a text field. Custom
   categories are remembered for the group, and there's a per-category breakdown
 - **Smart split**: equal split by default among everyone (toggle people off per expense). Leftover cents are assigned
   deterministically so shares always add up to the exact total

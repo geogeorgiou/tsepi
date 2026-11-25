@@ -1,6 +1,6 @@
 import type { AppState, Expense, Group, Id } from "./types";
 
-export const DEFAULT_CATEGORIES = ["Food", "Supermarket"] as const;
+export const DEFAULT_CATEGORIES = ["Food", "Supermarket", "Gas"] as const;
 /** Sentinel option in the category dropdown that reveals a free-text field. */
 export const OTHER_CATEGORY = "Other";
 
@@ -33,10 +33,20 @@ export function canRemoveMember(group: Group, memberId: Id): boolean {
   return !group.expenses.some((e) => e.paidBy === memberId || e.splitAmong.includes(memberId));
 }
 
+/**
+ * Groups saved before a default category existed get it appended on load. Appending (not
+ * inserting) keeps existing categories' positions, so their swatch colours don't change.
+ */
+function withDefaultCategories(g: Group): Group {
+  const has = new Set(g.categories.map((c) => c.toLowerCase()));
+  const missing = DEFAULT_CATEGORIES.filter((c) => !has.has(c.toLowerCase()));
+  return missing.length ? { ...g, categories: [...g.categories, ...missing] } : g;
+}
+
 export function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case "hydrate":
-      return action.state;
+      return { ...action.state, groups: action.state.groups.map(withDefaultCategories) };
 
     case "createGroup": {
       const name = clean(action.name);
