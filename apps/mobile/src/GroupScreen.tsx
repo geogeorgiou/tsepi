@@ -1,6 +1,16 @@
 import { canRemoveMember, formatCents, type Group } from "@fairshare/core";
 import { useExpenseForm, useFairshare, useGroup } from "@fairshare/core/react";
-import { colors, fontSize, fontWeight, radius, space, swatchAt } from "@fairshare/theme";
+import { swatchAt } from "@fairshare/theme";
+import {
+  balance,
+  balanceTone,
+  bar,
+  listItem,
+  row,
+  stat,
+  tag,
+  text,
+} from "@fairshare/theme/recipes";
 import { useState } from "react";
 import {
   Alert,
@@ -12,7 +22,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { Avatar, Button, Card, Chip, Dropdown, Field, H1, H2, Input, Muted, s } from "./ui";
+import { Avatar, Button, Card, Chip, Dropdown, Field, H1, H2, Input, Muted } from "./ui";
 
 export function GroupScreen({ groupId, onBack }: { groupId: string; onBack: () => void }) {
   const { dispatch } = useFairshare();
@@ -23,26 +33,18 @@ export function GroupScreen({ groupId, onBack }: { groupId: string; onBack: () =
   const money = (c: number) => formatCents(c, group.currency);
   const catColor = (c: string) => swatchAt(group.categories.indexOf(c));
   const nameOf = (id: string) => group.members.find((m) => m.id === id)?.name ?? "?";
+  const hero = stat({ hero: true });
+  const st = stat();
+  const b = bar();
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
+      className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ScrollView
-        contentContainerStyle={{ padding: space.lg, gap: space.lg, paddingBottom: space.xxl * 2 }}
-        keyboardShouldPersistTaps="handled"
-      >
+      <ScrollView contentContainerClassName="gap-4 p-4 pb-16" keyboardShouldPersistTaps="handled">
         <Pressable onPress={onBack} hitSlop={12}>
-          <Text
-            style={{
-              color: colors.primary,
-              fontWeight: fontWeight.semibold,
-              fontSize: fontSize.md,
-            }}
-          >
-            ‹ Groups
-          </Text>
+          <Text className={text({ variant: "link" })}>‹ Groups</Text>
         </Pressable>
 
         <View>
@@ -52,81 +54,47 @@ export function GroupScreen({ groupId, onBack }: { groupId: string; onBack: () =
           </Muted>
         </View>
 
-        {/* Total */}
-        <View
-          style={{ backgroundColor: colors.primary, borderRadius: radius.lg, padding: space.lg }}
-        >
-          <Text style={{ color: colors.primarySoft, fontSize: fontSize.sm }}>Total spent</Text>
-          <Text
-            style={{
-              color: colors.primaryText,
-              fontSize: fontSize.xxl,
-              fontWeight: fontWeight.bold,
-            }}
-          >
-            {money(summary.totalCents)}
-          </Text>
+        <View className={hero.root()}>
+          <Text className={hero.label()}>Total spent</Text>
+          <Text className={hero.value()}>{money(summary.totalCents)}</Text>
         </View>
 
         {/* Per person */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: space.md }}
+          contentContainerClassName="gap-3"
         >
           {summary.members.map((m) => (
-            <Card key={m.member.id} style={{ width: 170, gap: 2 }}>
-              <View style={s.row}>
+            <View key={m.member.id} className={st.root({ class: "w-44" })}>
+              <View className={row()}>
                 <Avatar name={m.member.name} />
-                <Muted>{m.member.name}</Muted>
+                <Text className={st.label()}>{m.member.name}</Text>
               </View>
-              <Text
-                style={{
-                  fontSize: fontSize.lg,
-                  fontWeight: fontWeight.bold,
-                  color: colors.text,
-                  marginTop: space.xs,
-                }}
-              >
-                {money(m.paidCents)}
-              </Text>
-              <Muted style={{ fontSize: fontSize.xs }}>paid · share {money(m.shareCents)}</Muted>
-              <Text
-                style={{
-                  marginTop: space.xs,
-                  fontWeight: fontWeight.semibold,
-                  color:
-                    m.balanceCents > 0
-                      ? colors.positive
-                      : m.balanceCents < 0
-                        ? colors.negative
-                        : colors.textMuted,
-                }}
-              >
+              <Text className={st.value({ class: "mt-1" })}>{money(m.paidCents)}</Text>
+              <Text className={st.sub()}>paid · share {money(m.shareCents)}</Text>
+              <Text className={balance({ tone: balanceTone(m.balanceCents) })}>
                 {m.balanceCents === 0
                   ? "settled"
                   : m.balanceCents > 0
                     ? `gets back ${money(m.balanceCents)}`
                     : `owes ${money(-m.balanceCents)}`}
               </Text>
-            </Card>
+            </View>
           ))}
         </ScrollView>
 
-        {/* Settle up */}
         <Card>
           <H2>Settle up</H2>
           {summary.settlements.length === 0 ? (
             <Muted>Everyone is square. 🎉</Muted>
           ) : (
-            summary.settlements.map((st, i) => (
-              <View key={i} style={[s.row, { justifyContent: "space-between" }]}>
-                <Text style={{ color: colors.text, fontWeight: fontWeight.semibold }}>
-                  {nameOf(st.from)} → {nameOf(st.to)}
+            summary.settlements.map((s, i) => (
+              <View key={i} className={row({ between: true })}>
+                <Text className={text({ variant: "strong" })}>
+                  {nameOf(s.from)} → {nameOf(s.to)}
                 </Text>
-                <Text style={{ color: colors.text, fontWeight: fontWeight.bold }}>
-                  {money(st.amountCents)}
-                </Text>
+                <Text className={text({ class: "font-bold" })}>{money(s.amountCents)}</Text>
               </View>
             ))
           )}
@@ -134,36 +102,29 @@ export function GroupScreen({ groupId, onBack }: { groupId: string; onBack: () =
 
         <AddExpense group={group} />
 
-        {/* Categories */}
         <Card>
-          <View style={[s.row, { justifyContent: "space-between" }]}>
+          <View className={row({ between: true })}>
             <H2>Track categories</H2>
             <Switch
               value={group.trackCategories}
               onValueChange={(enabled) =>
                 dispatch({ type: "setTrackCategories", groupId, enabled })
               }
-              trackColor={{ true: colors.primary, false: colors.border }}
+              trackColorOnClassName="accent-primary"
+              trackColorOffClassName="accent-border"
             />
           </View>
           {group.trackCategories &&
             summary.byCategory.map((c) => (
-              <View key={c.category} style={{ gap: 4 }}>
-                <View style={[s.row, { justifyContent: "space-between" }]}>
-                  <Text style={{ color: colors.text }}>{c.category}</Text>
-                  <Text style={{ color: colors.text }}>{money(c.totalCents)}</Text>
+              <View key={c.category} className="gap-1">
+                <View className={row({ between: true })}>
+                  <Text className={text()}>{c.category}</Text>
+                  <Text className={text()}>{money(c.totalCents)}</Text>
                 </View>
-                <View
-                  style={{
-                    height: 8,
-                    backgroundColor: colors.surfaceAlt,
-                    borderRadius: radius.pill,
-                    overflow: "hidden",
-                  }}
-                >
+                <View className={b.track()}>
                   <View
+                    className={b.fill()}
                     style={{
-                      height: "100%",
                       width: `${(c.totalCents / summary.totalCents) * 100}%`,
                       backgroundColor: catColor(c.category),
                     }}
@@ -173,7 +134,6 @@ export function GroupScreen({ groupId, onBack }: { groupId: string; onBack: () =
             ))}
         </Card>
 
-        {/* Expenses */}
         <Card>
           <H2>Expenses</H2>
           {group.expenses.length === 0 && <Muted>Nothing yet — add the first one above.</Muted>}
@@ -190,66 +150,50 @@ export function GroupScreen({ groupId, onBack }: { groupId: string; onBack: () =
                   },
                 ])
               }
-              style={[
-                s.row,
-                { paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: colors.border },
-              ]}
+              className={listItem()}
             >
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.text, fontWeight: fontWeight.semibold }}>
-                  {e.description}
-                </Text>
-                <View style={s.row}>
-                  <Muted style={{ fontSize: fontSize.xs }}>
+              <View className="flex-1">
+                <Text className={text({ variant: "strong" })}>{e.description}</Text>
+                <View className={row()}>
+                  <Text className={text({ variant: "caption" })}>
                     {nameOf(e.paidBy)} paid · split {e.splitAmong.length}
-                  </Muted>
+                  </Text>
                   {e.category && (
-                    <Text
-                      style={{
-                        backgroundColor: catColor(e.category),
-                        color: "#fff",
-                        fontSize: 11,
-                        fontWeight: fontWeight.semibold,
-                        paddingHorizontal: 8,
-                        borderRadius: radius.pill,
-                        overflow: "hidden",
-                      }}
-                    >
+                    <Text className={tag()} style={{ backgroundColor: catColor(e.category) }}>
                       {e.category}
                     </Text>
                   )}
                 </View>
               </View>
-              <Text style={{ color: colors.text, fontWeight: fontWeight.bold }}>
-                {money(e.amountCents)}
-              </Text>
+              <Text className={text({ class: "font-bold" })}>{money(e.amountCents)}</Text>
             </Pressable>
           ))}
           {group.expenses.length > 0 && (
-            <Muted style={{ fontSize: fontSize.xs }}>Long-press an expense to delete it.</Muted>
+            <Text className={text({ variant: "caption" })}>
+              Long-press an expense to delete it.
+            </Text>
           )}
         </Card>
 
-        {/* People */}
         <Card>
           <H2>People</H2>
           {group.members.map((m) => (
-            <View key={m.id} style={s.row}>
+            <View key={m.id} className={row()}>
               <Avatar name={m.name} />
-              <Text style={{ flex: 1, color: colors.text }}>{m.name}</Text>
+              <Text className={text({ class: "flex-1" })}>{m.name}</Text>
               {canRemoveMember(group, m.id) && (
                 <Pressable
                   onPress={() => dispatch({ type: "removeMember", groupId, memberId: m.id })}
                   hitSlop={8}
                 >
-                  <Text style={{ color: colors.textMuted, fontSize: 18 }}>×</Text>
+                  <Text className="text-lg text-fg-muted">×</Text>
                 </Pressable>
               )}
             </View>
           ))}
-          <View style={s.row}>
+          <View className={row()}>
             <Input
-              style={{ flex: 1, minWidth: 0 }}
+              className="w-auto min-w-0 flex-1"
               value={newMember}
               onChangeText={setNewMember}
               placeholder="Add person"
@@ -268,7 +212,7 @@ export function GroupScreen({ groupId, onBack }: { groupId: string; onBack: () =
 
         <Button
           title="Delete group"
-          variant="danger"
+          intent="danger"
           onPress={() =>
             Alert.alert(`Delete "${group.name}"?`, "This can't be undone.", [
               { text: "Cancel", style: "cancel" },
@@ -341,7 +285,7 @@ function AddExpense({ group }: { group: Group }) {
         </Field>
       )}
       <Field label="Split equally between">
-        <View style={s.wrap}>
+        <View className={row({ wrap: true })}>
           {group.members.map((m) => (
             <Chip
               key={m.id}
@@ -352,10 +296,10 @@ function AddExpense({ group }: { group: Group }) {
           ))}
         </View>
       </Field>
-      <Text style={{ color: f.error ? colors.danger : colors.textMuted, fontSize: fontSize.xs }}>
+      <Text className={f.error ? "text-xs text-danger" : text({ variant: "caption" })}>
         {f.error ?? (f.perPersonCents ? `≈ ${money(f.perPersonCents)} each` : " ")}
       </Text>
-      <Button title="Add expense" variant="primary" disabled={!f.canSubmit} onPress={f.submit} />
+      <Button title="Add expense" intent="primary" disabled={!f.canSubmit} onPress={f.submit} />
     </Card>
   );
 }

@@ -2,10 +2,11 @@
   "expo": {
     "name": "Fairshare",
     "slug": "fairshare",
+    "platforms": ["ios", "android"],
     "scheme": "fairshare",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "backgroundColor": "#F6F3EC",
     "ios": {
       "supportsTablet": true,

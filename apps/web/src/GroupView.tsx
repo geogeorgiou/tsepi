@@ -1,7 +1,27 @@
 import { canRemoveMember, formatCents, type Group } from "@fairshare/core";
 import { useExpenseForm, useFairshare, useGroup } from "@fairshare/core/react";
-import { colors, swatchAt, swatchFor } from "@fairshare/theme";
-import { useState } from "react";
+import { swatchAt } from "@fairshare/theme";
+import {
+  balance,
+  balanceTone,
+  bar,
+  card,
+  cn,
+  listItem,
+  row,
+  stat,
+  tag,
+  text,
+} from "@fairshare/theme/recipes";
+import { useState, type ReactNode } from "react";
+import { Avatar, Button, Chip, Field, IconButton, Input, Select } from "./ui";
+
+const Card = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section className={card({ class: "md:p-6" })}>
+    <h2 className={text({ variant: "h2" })}>{title}</h2>
+    {children}
+  </section>
+);
 
 export function GroupView({ groupId }: { groupId: string }) {
   const { dispatch } = useFairshare();
@@ -12,20 +32,24 @@ export function GroupView({ groupId }: { groupId: string }) {
   const money = (c: number) => formatCents(c, group.currency);
   const catColor = (c: string) => swatchAt(group.categories.indexOf(c));
   const nameOf = (id: string) => group.members.find((m) => m.id === id)?.name ?? "?";
+  const hero = stat({ hero: true });
+  const st = stat();
+  const b = bar();
 
   return (
-    <div className="group">
-      <header className="group-header">
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="title">{group.name}</h1>
-          <p className="muted">
+          <h1 className={text({ variant: "title" })}>{group.name}</h1>
+          <p className={text({ variant: "muted" })}>
             {group.members.length} people · {group.expenses.length} expenses
           </p>
         </div>
-        <div className="row">
-          <label className="toggle">
+        <div className={row()}>
+          <label className={cn(row(), "text-sm")}>
             <input
               type="checkbox"
+              className="accent-primary"
               checked={group.trackCategories}
               onChange={(e) =>
                 dispatch({ type: "setTrackCategories", groupId, enabled: e.target.checked })
@@ -33,101 +57,104 @@ export function GroupView({ groupId }: { groupId: string }) {
             />
             Track categories
           </label>
-          <button
-            className="btn btn-ghost danger"
+          <Button
+            intent="danger"
             onClick={() =>
               confirm(`Delete "${group.name}"?`) && dispatch({ type: "deleteGroup", groupId })
             }
           >
             Delete group
-          </button>
+          </Button>
         </div>
       </header>
 
-      <section className="stats">
-        <div className="stat stat-hero">
-          <span className="stat-label">Total spent</span>
-          <span className="stat-value">{money(summary.totalCents)}</span>
+      <section className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
+        <div className={hero.root()}>
+          <span className={hero.label()}>Total spent</span>
+          <span className={hero.value({ class: "text-xl" })}>{money(summary.totalCents)}</span>
         </div>
         {summary.members.map((m) => (
-          <div key={m.member.id} className="stat">
-            <span className="stat-label">
+          <div key={m.member.id} className={st.root()}>
+            <span className={st.label({ class: "flex items-center gap-2" })}>
               <Avatar name={m.member.name} /> {m.member.name}
             </span>
-            <span className="stat-value sm">{money(m.paidCents)}</span>
-            <span className="stat-sub">paid · share {money(m.shareCents)}</span>
-            <Balance cents={m.balanceCents} money={money} />
+            <span className={st.value()}>{money(m.paidCents)}</span>
+            <span className={st.sub()}>paid · share {money(m.shareCents)}</span>
+            <span className={balance({ tone: balanceTone(m.balanceCents) })}>
+              {m.balanceCents === 0
+                ? "settled"
+                : m.balanceCents > 0
+                  ? `gets back ${money(m.balanceCents)}`
+                  : `owes ${money(-m.balanceCents)}`}
+            </span>
           </div>
         ))}
       </section>
 
-      <div className="columns">
-        <div className="col">
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="flex flex-col gap-6">
           <AddExpense group={group} />
 
-          <section className="card">
-            <h2 className="h2">Expenses</h2>
+          <Card title="Expenses">
             {group.expenses.length === 0 && (
-              <p className="muted">Nothing yet — add the first one above.</p>
+              <p className={text({ variant: "muted" })}>Nothing yet — add the first one above.</p>
             )}
-            <ul className="expense-list">
-              {group.expenses.map((e) => (
-                <li key={e.id} className="expense">
-                  <div className="expense-main">
-                    <span className="expense-title">{e.description}</span>
-                    <span className="muted small">
+            <ul>
+              {group.expenses.map((e, i) => (
+                <li key={e.id} className={listItem({ first: i === 0 })}>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="font-semibold">{e.description}</span>
+                    <span className={text({ variant: "caption" })}>
                       {nameOf(e.paidBy)} paid · split {e.splitAmong.length} way
                       {e.splitAmong.length > 1 ? "s" : ""}
                       {e.category && (
-                        <span className="tag" style={{ background: catColor(e.category) }}>
+                        <span
+                          className={tag({ class: "ml-2 py-px" })}
+                          style={{ background: catColor(e.category) }}
+                        >
                           {e.category}
                         </span>
                       )}
                     </span>
                   </div>
-                  <span className="expense-amount">{money(e.amountCents)}</span>
-                  <button
-                    className="icon-btn"
+                  <span className="font-bold tabular-nums">{money(e.amountCents)}</span>
+                  <IconButton
                     aria-label="Delete expense"
                     onClick={() => dispatch({ type: "deleteExpense", groupId, expenseId: e.id })}
-                  >
-                    ×
-                  </button>
+                  />
                 </li>
               ))}
             </ul>
-          </section>
+          </Card>
         </div>
 
-        <div className="col side">
-          <section className="card">
-            <h2 className="h2">Settle up</h2>
+        <div className="flex flex-col gap-6">
+          <Card title="Settle up">
             {summary.settlements.length === 0 ? (
-              <p className="muted">Everyone is square. 🎉</p>
+              <p className={text({ variant: "muted" })}>Everyone is square. 🎉</p>
             ) : (
-              <ul className="settle-list">
+              <ul>
                 {summary.settlements.map((s, i) => (
-                  <li key={i}>
+                  <li key={i} className="flex items-center gap-1 py-2">
                     <b>{nameOf(s.from)}</b> → <b>{nameOf(s.to)}</b>
-                    <span className="settle-amount">{money(s.amountCents)}</span>
+                    <span className="ml-auto font-bold tabular-nums">{money(s.amountCents)}</span>
                   </li>
                 ))}
               </ul>
             )}
-          </section>
+          </Card>
 
           {group.trackCategories && summary.byCategory.length > 0 && (
-            <section className="card">
-              <h2 className="h2">By category</h2>
+            <Card title="By category">
               {summary.byCategory.map((c) => (
-                <div key={c.category} className="bar-row">
-                  <div className="bar-label">
+                <div key={c.category} className="flex flex-col gap-1">
+                  <div className={row({ between: true, class: "text-sm" })}>
                     <span>{c.category}</span>
                     <span>{money(c.totalCents)}</span>
                   </div>
-                  <div className="bar-track">
+                  <div className={b.track()}>
                     <div
-                      className="bar-fill"
+                      className={b.fill()}
                       style={{
                         width: `${(c.totalCents / summary.totalCents) * 100}%`,
                         background: catColor(c.category),
@@ -136,45 +163,39 @@ export function GroupView({ groupId }: { groupId: string }) {
                   </div>
                 </div>
               ))}
-            </section>
+            </Card>
           )}
 
-          <section className="card">
-            <h2 className="h2">People</h2>
-            <ul className="member-list">
+          <Card title="People">
+            <ul>
               {group.members.map((m) => (
-                <li key={m.id}>
+                <li key={m.id} className="flex items-center gap-2 py-1">
                   <Avatar name={m.name} /> {m.name}
                   {canRemoveMember(group, m.id) && (
-                    <button
-                      className="icon-btn"
+                    <IconButton
                       aria-label={`Remove ${m.name}`}
                       onClick={() => dispatch({ type: "removeMember", groupId, memberId: m.id })}
-                    >
-                      ×
-                    </button>
+                    />
                   )}
                 </li>
               ))}
             </ul>
             <form
-              className="row"
+              className={row()}
               onSubmit={(e) => {
                 e.preventDefault();
                 dispatch({ type: "addMember", groupId, name: newMember });
                 setNewMember("");
               }}
             >
-              <input
+              <Input
                 value={newMember}
                 onChange={(e) => setNewMember(e.target.value)}
                 placeholder="Add person"
               />
-              <button className="btn" disabled={!newMember.trim()}>
-                Add
-              </button>
+              <Button disabled={!newMember.trim()}>Add</Button>
             </form>
-          </section>
+          </Card>
         </div>
       </div>
     </div>
@@ -187,108 +208,80 @@ function AddExpense({ group }: { group: Group }) {
 
   return (
     <form
-      className="card"
+      className={card({ class: "md:p-6" })}
       onSubmit={(e) => {
         e.preventDefault();
         f.submit();
       }}
     >
-      <h2 className="h2">Add expense</h2>
-      <div className="grid-2">
-        <label className="field">
-          <span>What for?</span>
-          <input
+      <h2 className={text({ variant: "h2" })}>Add expense</h2>
+      <div className="grid gap-3 md:grid-cols-2">
+        <Field label="What for?">
+          <Input
             value={f.fields.description}
             onChange={(e) => f.set.setDescription(e.target.value)}
             placeholder="Dinner at Ramiro"
           />
-        </label>
-        <label className="field">
-          <span>Amount ({group.currency})</span>
-          <input
+        </Field>
+        <Field label={`Amount (${group.currency})`}>
+          <Input
             inputMode="decimal"
             value={f.fields.amount}
             onChange={(e) => f.set.setAmount(e.target.value)}
             placeholder="0.00"
           />
-        </label>
-        <label className="field">
-          <span>Paid by</span>
-          <select value={f.fields.paidBy} onChange={(e) => f.set.setPaidBy(e.target.value)}>
+        </Field>
+        <Field label="Paid by">
+          <Select value={f.fields.paidBy} onChange={(e) => f.set.setPaidBy(e.target.value)}>
             {group.members.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name}
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </Field>
         {group.trackCategories && (
-          <label className="field">
-            <span>Category</span>
-            <select value={f.fields.category} onChange={(e) => f.set.setCategory(e.target.value)}>
+          <Field label="Category">
+            <Select value={f.fields.category} onChange={(e) => f.set.setCategory(e.target.value)}>
               {f.categoryOptions.map((c) => (
                 <option key={c}>{c}</option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
         )}
         {group.trackCategories && f.showCustomCategory && (
-          <label className="field">
-            <span>Custom category</span>
-            <input
+          <Field label="Custom category">
+            <Input
               value={f.fields.customCategory}
               onChange={(e) => f.set.setCustomCategory(e.target.value)}
               placeholder="e.g. Transport"
             />
-          </label>
+          </Field>
         )}
       </div>
 
-      <div className="field">
-        <span>Split equally between</span>
-        <div className="chips">
-          {group.members.map((m) => {
-            const on = f.fields.splitAmong.includes(m.id);
-            return (
-              <button
-                type="button"
-                key={m.id}
-                className={"chip selectable" + (on ? " on" : "")}
-                onClick={() => f.set.toggleSplitMember(m.id)}
-              >
-                {on ? "✓ " : ""}
-                {m.name}
-              </button>
-            );
-          })}
+      <div className="flex flex-col gap-1">
+        <span className={text({ variant: "label" })}>Split equally between</span>
+        <div className={row({ wrap: true })}>
+          {group.members.map((m) => (
+            <Chip
+              key={m.id}
+              label={m.name}
+              selected={f.fields.splitAmong.includes(m.id)}
+              onClick={() => f.set.toggleSplitMember(m.id)}
+            />
+          ))}
         </div>
       </div>
 
-      <div className="row between">
-        <span className={f.error ? "error small" : "muted small"}>
+      <div className={row({ between: true })}>
+        <span className={f.error ? "text-xs text-danger" : text({ variant: "caption" })}>
           {f.error ?? (f.perPersonCents ? `≈ ${money(f.perPersonCents)} each` : " ")}
         </span>
-        <button className="btn btn-primary" type="submit" disabled={!f.canSubmit}>
+        <Button intent="primary" type="submit" disabled={!f.canSubmit}>
           Add expense
-        </button>
+        </Button>
       </div>
     </form>
-  );
-}
-
-function Avatar({ name }: { name: string }) {
-  return (
-    <span className="avatar" style={{ background: swatchFor(name) }}>
-      {name.slice(0, 1).toUpperCase()}
-    </span>
-  );
-}
-
-function Balance({ cents, money }: { cents: number; money: (c: number) => string }) {
-  if (cents === 0) return <span className="balance">settled</span>;
-  return (
-    <span className="balance" style={{ color: cents > 0 ? colors.positive : colors.negative }}>
-      {cents > 0 ? `gets back ${money(cents)}` : `owes ${money(-cents)}`}
-    </span>
   );
 }

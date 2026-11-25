@@ -7,7 +7,7 @@ A no-ads, no-paywall Splitwise alternative. One monorepo, two apps:
 | Web    | React 19 + **Vite+** (`vp dev` / `vp build`)        | `apps/web`    |
 | Mobile | React Native 0.88 + **Expo SDK 58** (Metro, Hermes) | `apps/mobile` |
 
-Both use the same domain logic, state, form logic and colour palette.
+Both use the same domain logic, state, form logic, colour palette (light + dark) and styling classes.
 
 ## Quick start
 
@@ -48,19 +48,22 @@ fairshare/
 │   │   ├── src/store.ts      #   reducer + actions (the whole state machine)
 │   │   ├── src/react.tsx     #   @fairshare/core/react: Provider, useGroup, useExpenseForm
 │   │   └── tests/            #   vp test (Vitest, bundled with Vite+)
-│   └── theme/                # @fairshare/theme — colours, spacing, radius, type scale
+│   └── theme/                # @fairshare/theme — the look of both apps
+│       ├── src/tokens.ts     #   light/dark palettes, swatches, radius, font sizes (source of truth)
+│       ├── theme.css         #   GENERATED Tailwind v4 theme (`pnpm --filter @fairshare/theme gen`)
+│       └── src/recipes.ts    #   @fairshare/theme/recipes: shared class recipes (tailwind-variants)
 ├── apps/
-│   ├── web/                  # React DOM; tokens → CSS variables
-│   └── mobile/               # React Native; tokens → StyleSheet
+│   ├── web/                  # React DOM + Tailwind v4
+│   └── mobile/               # React Native + Uniwind (Tailwind v4 classes on RN)
 ```
 
 ### How reuse works
 
 ```
-                 @fairshare/theme  (tokens)
-                   │            │
-       toCssVariables()      import { colors, space }
-                   │            │
+        @fairshare/theme: tokens.ts → theme.css + recipes.ts
+                   │                          │
+        Tailwind v4 (Vite)             Uniwind (Metro)
+                   │                          │
  @fairshare/core ──┼── logic, reducer, hooks ──┼──
                    ▼            ▼
                apps/web     apps/mobile
@@ -70,6 +73,24 @@ fairshare/
 Everything except the rendering layer is shared. `useExpenseForm(group)` contains the full add-expense form (state,
 validation, "≈ €12.34 each" preview, submit), so each app only maps it to its own inputs. The only platform-specific
 piece of state is the `StorageAdapter` passed to `<FairshareProvider>`.
+
+### Styling
+
+Both apps style with the same Tailwind class names, from one theme:
+
+- **Tokens** live in `packages/theme/src/tokens.ts`. Colours are semantic (`canvas`, `surface`, `fg`, `fg-muted`,
+  `primary`, `on-primary`, `positive`, `negative`…) and have a light and a dark value. Tailwind's default colours,
+  radii and font sizes are removed, so only the shared ones exist (`bg-blue-500` doesn't compile). Spacing is
+  Tailwind's default 4px scale.
+- **`theme.css` is generated** from the tokens and committed. After editing tokens run
+  `pnpm --filter @fairshare/theme gen`. A test fails if you forget, and also checks WCAG contrast for both palettes.
+- **Dark mode** follows the system setting on both platforms. The colour variables swap, so components don't need
+  `dark:` classes.
+- **Recipes** (`@fairshare/theme/recipes`) are `tailwind-variants` definitions such as `button({ intent: "primary" })`
+  or `card()`. Both apps use the same class strings. They may only use classes that Uniwind supports on React
+  Native: no grid, no hover. Web adds those at the call site, e.g. `cn(card(), "md:p-6")`.
+- **Runtime colours** (member and category swatches) are inline styles from `swatchFor()` and `swatchAt()`. RN
+  colour props use Uniwind's `*ColorClassName` props, e.g. `placeholderTextColorClassName="accent-fg-muted"`.
 
 Shared packages are **consumed as TypeScript source** (`"exports": "./src/index.ts"`): no build step, no watch mode.
 Vite and Metro both compile them directly, so a change in `packages/core` hot-reloads into both apps.

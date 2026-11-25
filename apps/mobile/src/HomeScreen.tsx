@@ -1,9 +1,9 @@
 import { CURRENCIES, formatCents, summarizeGroup } from "@fairshare/core";
 import { useFairshare } from "@fairshare/core/react";
-import { colors, fontSize, fontWeight, radius, space } from "@fairshare/theme";
+import { brandMark, row, text } from "@fairshare/theme/recipes";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { Button, Card, Chip, Dropdown, Field, H1, H2, Input, Muted, s } from "./ui";
+import { Button, Card, Chip, Dropdown, Field, H1, H2, Input, Muted } from "./ui";
 
 export function HomeScreen({ onOpen }: { onOpen: (id: string) => void }) {
   const { state, ready, createGroup } = useFairshare();
@@ -18,35 +18,22 @@ export function HomeScreen({ onOpen }: { onOpen: (id: string) => void }) {
     .map((n) => n.trim())
     .filter(Boolean);
   const showForm = creating || state.groups.length === 0;
+  const mark = brandMark();
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
+      className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ScrollView
-        contentContainerStyle={{ padding: space.lg, gap: space.lg }}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={[s.row, { justifyContent: "space-between" }]}>
-          <View style={s.row}>
-            <View
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: radius.md,
-                backgroundColor: colors.primary,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ color: colors.primaryText, fontWeight: fontWeight.bold }}>⅓</Text>
+      <ScrollView contentContainerClassName="gap-4 p-4" keyboardShouldPersistTaps="handled">
+        <View className={row({ between: true })}>
+          <View className={row()}>
+            <View className={mark.root()}>
+              <Text className={mark.label()}>⅓</Text>
             </View>
             <H1>Fairshare</H1>
           </View>
-          {!showForm && (
-            <Button title="+ New" variant="primary" onPress={() => setCreating(true)} />
-          )}
+          {!showForm && <Button title="+ New" intent="primary" onPress={() => setCreating(true)} />}
         </View>
 
         {showForm && (
@@ -64,7 +51,7 @@ export function HomeScreen({ onOpen }: { onOpen: (id: string) => void }) {
               />
             </Field>
             {names.length > 0 && (
-              <View style={s.wrap}>
+              <View className={row({ wrap: true })}>
                 {names.map((n, i) => (
                   <Chip key={i} label={n} />
                 ))}
@@ -73,10 +60,10 @@ export function HomeScreen({ onOpen }: { onOpen: (id: string) => void }) {
             <Field label="Currency">
               <Dropdown value={currency} options={CURRENCIES} onChange={setCurrency} />
             </Field>
-            <View style={s.row}>
+            <View className={row()}>
               <Button
                 title="Create group"
-                variant="primary"
+                intent="primary"
                 disabled={!name.trim()}
                 onPress={() => {
                   const id = createGroup(name, names, currency);
@@ -87,48 +74,27 @@ export function HomeScreen({ onOpen }: { onOpen: (id: string) => void }) {
                 }}
               />
               {state.groups.length > 0 && (
-                <Button title="Cancel" variant="ghost" onPress={() => setCreating(false)} />
+                <Button title="Cancel" intent="ghost" onPress={() => setCreating(false)} />
               )}
             </View>
           </Card>
         )}
 
-        {state.groups.map((g) => {
-          const total = summarizeGroup(g).totalCents;
-          return (
-            <Pressable
-              key={g.id}
-              onPress={() => onOpen(g.id)}
-              style={({ pressed }) => [pressed && { opacity: 0.85 }]}
-            >
-              <Card style={{ flexDirection: "row", alignItems: "center" }}>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text
-                    style={{
-                      fontSize: fontSize.lg,
-                      fontWeight: fontWeight.semibold,
-                      color: colors.text,
-                    }}
-                  >
-                    {g.name}
-                  </Text>
-                  <Muted>
-                    {g.members.length} people · {g.expenses.length} expenses
-                  </Muted>
-                </View>
-                <Text
-                  style={{
-                    fontSize: fontSize.lg,
-                    fontWeight: fontWeight.bold,
-                    color: colors.primary,
-                  }}
-                >
-                  {formatCents(total, g.currency)}
-                </Text>
-              </Card>
-            </Pressable>
-          );
-        })}
+        {state.groups.map((g) => (
+          <Pressable key={g.id} onPress={() => onOpen(g.id)} className="active:opacity-85">
+            <Card className="flex-row items-center">
+              <View className="flex-1 gap-0.5">
+                <Text className={text({ variant: "strong", class: "text-lg" })}>{g.name}</Text>
+                <Muted>
+                  {g.members.length} people · {g.expenses.length} expenses
+                </Muted>
+              </View>
+              <Text className="text-lg font-bold text-primary">
+                {formatCents(summarizeGroup(g).totalCents, g.currency)}
+              </Text>
+            </Card>
+          </Pressable>
+        ))}
       </ScrollView>
     </KeyboardAvoidingView>
   );
