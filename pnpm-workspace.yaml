@@ -1,0 +1,22 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  "@commitlint/cli": ^20.5.3
+  "@commitlint/config-conventional": ^20.5.3
+  "@types/node": ^26.6.5
+  "@types/react": ^19.3.2
+  "@types/react-dom": ^19.3.0
+  react: 19.3.0
+  react-dom: 19.3.0
+  typescript: ^7.0.2
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0
+
+catalogMode: prefer
+
+nodeLinker: hoisted
+
+overrides:
+  vite@*: "catalog:"

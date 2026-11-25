@@ -1,0 +1,14 @@
+{
+  "name": "@fairshare/theme",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Design tokens shared by web (as CSS variables) and mobile (as StyleSheet values).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

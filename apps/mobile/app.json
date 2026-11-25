@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Fairshare",
+    "slug": "fairshare",
+    "scheme": "fairshare",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F3EC",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "dev.fairshare.app"
+    },
+    "android": {
+      "package": "dev.fairshare.app",
+      "adaptiveIcon": { "backgroundColor": "#2E6B4F" },
+      "predictiveBackGestureEnabled": false
+    }
+  }
+}

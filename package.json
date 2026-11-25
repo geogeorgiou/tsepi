@@ -1,0 +1,32 @@
+{
+  "name": "fairshare",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp run @fairshare/web#dev",
+    "dev:web": "vp run @fairshare/web#dev",
+    "dev:mobile": "pnpm --filter @fairshare/mobile start",
+    "ios": "pnpm --filter @fairshare/mobile ios",
+    "android": "pnpm --filter @fairshare/mobile android",
+    "test": "vp run -r test",
+    "build": "vp run -r build",
+    "ready": "vp check && vp run -r test && vp run -r build",
+    "prepare": "vp config --no-agent"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "catalog:",
+    "@commitlint/config-conventional": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "10.28.0",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}
