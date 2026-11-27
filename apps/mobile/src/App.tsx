@@ -2,13 +2,15 @@ import "./global.css";
 import { FairshareProvider, type StorageAdapter } from "@fairshare/core/react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
-import { View } from "react-native";
+import { Activity, House, Wallet } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import { BackHandler, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView as RawSafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
-import { GroupScreen } from "./GroupScreen";
+import { GroupScreen, type GroupIntent } from "./GroupScreen";
 import { HomeScreen } from "./HomeScreen";
-import { Orbs } from "./ui";
+import { ActivityScreen, SettleScreen } from "./OverviewTabs";
+import { Orbs, TabBar, type TabItem } from "./ui";
 
 // Third-party components need withUniwind to accept className.
 const SafeAreaView = withUniwind(RawSafeAreaView);
@@ -19,9 +21,30 @@ const storage: StorageAdapter = {
   save: (v) => AsyncStorage.setItem(KEY, v),
 };
 
+type Tab = "home" | "activity" | "settle";
+// Only tabs with a destination. A "Groups" tab waits for a group list screen; the home
+// carousel covers it for now.
+const TABS: readonly TabItem<Tab>[] = [
+  { key: "home", label: "Home", icon: House },
+  { key: "activity", label: "Activity", icon: Activity },
+  { key: "settle", label: "Settle up", icon: Wallet },
+];
+
 export default function App() {
-  // Two screens don't need a router yet; swap in expo-router when it grows.
-  const [groupId, setGroupId] = useState<string | null>(null);
+  // State-based navigation: a tab, plus an open group on top of it. No router.
+  const [tab, setTab] = useState<Tab>("home");
+  const [open, setOpen] = useState<{ id: string; intent?: GroupIntent } | null>(null);
+  const openGroup = (id: string, intent?: GroupIntent) => setOpen({ id, intent });
+
+  // Android back closes the group instead of leaving the app.
+  useEffect(() => {
+    if (!open) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setOpen(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [open]);
 
   return (
     <SafeAreaProvider>
@@ -31,12 +54,23 @@ export default function App() {
           <SafeAreaView className="flex-1" edges={["top", "left", "right"]}>
             {/* "auto" follows the system colour scheme, like the theme does. */}
             <StatusBar style="auto" />
-            {groupId ? (
-              <GroupScreen groupId={groupId} onBack={() => setGroupId(null)} />
+            {open ? (
+              <GroupScreen
+                key={open.id}
+                groupId={open.id}
+                intent={open.intent}
+                onBack={() => setOpen(null)}
+              />
+            ) : tab === "home" ? (
+              <HomeScreen onOpen={openGroup} />
+            ) : tab === "activity" ? (
+              <ActivityScreen onOpen={openGroup} />
             ) : (
-              <HomeScreen onOpen={setGroupId} />
+              <SettleScreen />
             )}
           </SafeAreaView>
+          {/* The group screen has its own floating bar (Settle up / Add expense). */}
+          {!open && <TabBar items={TABS} active={tab} onSelect={setTab} />}
         </View>
       </FairshareProvider>
     </SafeAreaProvider>
