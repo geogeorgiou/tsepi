@@ -5,6 +5,11 @@
    `light` on mobile; on web both follow the system colour scheme. */
 @custom-variant light (@media (prefers-color-scheme: light));
 
+/* Glass fallbacks (see Glass in ui.tsx): solid when the OS reduces transparency, and a denser
+   fill when the browser can't blur what's behind. */
+@custom-variant reduce-transparency (@media (prefers-reduced-transparency: reduce));
+@custom-variant no-backdrop (@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))));
+
 /* Shared class recipes live outside this app; let Tailwind see them. */
 @source "../../../packages/theme/src";
 

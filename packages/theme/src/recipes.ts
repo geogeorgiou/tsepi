@@ -146,18 +146,20 @@ export const solidCard = tv({
   },
 });
 
-/** Round quick action: 48px circle with an icon, 12px label below. */
+/**
+ * Round quick action: 48px circle with an icon, 12px label below. The default circle is only a
+ * shape: put it on the platform `Glass` (radius "full"), which supplies the surface and fallback.
+ */
 export const actionButton = tv({
   slots: {
     root: "flex w-18 flex-col items-center gap-2 active:opacity-80 disabled:opacity-45",
-    circle:
-      "flex size-12 items-center justify-center rounded-full border border-glass-border bg-glass",
+    circle: "flex size-12 items-center justify-center rounded-full",
     label: "text-xs font-medium text-fg",
   },
   variants: {
     intent: {
       default: {},
-      primary: { circle: "border-primary bg-primary" },
+      primary: { circle: "border border-primary bg-primary" },
     },
   },
   defaultVariants: { intent: "default" },
