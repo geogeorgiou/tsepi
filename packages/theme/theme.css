@@ -16,11 +16,19 @@
   --color-negative: #c2410c;
   --color-danger: #b42318;
   --color-on-swatch: #ffffff;
+  --color-glass: rgba(255, 255, 255, 0.55);
+  --color-glass-strong: rgba(255, 255, 255, 0.7);
+  --color-glass-border: rgba(255, 255, 255, 0.9);
+  --color-glass-divider: #e2ddd2;
+  --color-positive-soft: #ddebe3;
+  --color-nav-active: rgba(46, 107, 79, 0.16);
 
   --radius-*: initial;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
 
   --text-*: initial;
   --text-xs: 12px;
@@ -29,6 +37,13 @@
   --text-lg: 20px;
   --text-xl: 26px;
   --text-2xl: 34px;
+  --text-3xl: 56px;
+  --text-4xl: 72px;
+
+  --blur-*: initial;
+  --blur-md: 20px;
+  --blur-lg: 24px;
+  --blur-xl: 28px;
 }
 
 @layer theme {
@@ -48,6 +63,12 @@
       --color-negative: #c2410c;
       --color-danger: #b42318;
       --color-on-swatch: #ffffff;
+      --color-glass: rgba(255, 255, 255, 0.55);
+      --color-glass-strong: rgba(255, 255, 255, 0.7);
+      --color-glass-border: rgba(255, 255, 255, 0.9);
+      --color-glass-divider: #e2ddd2;
+      --color-positive-soft: #ddebe3;
+      --color-nav-active: rgba(46, 107, 79, 0.16);
     }
     @variant dark {
       --color-canvas: #141917;
@@ -64,6 +85,12 @@
       --color-negative: #f59162;
       --color-danger: #f47a6e;
       --color-on-swatch: #ffffff;
+      --color-glass: rgba(255, 255, 255, 0.07);
+      --color-glass-strong: rgba(28, 35, 32, 0.55);
+      --color-glass-border: rgba(255, 255, 255, 0.14);
+      --color-glass-divider: rgba(255, 255, 255, 0.1);
+      --color-positive-soft: rgba(108, 211, 154, 0.16);
+      --color-nav-active: rgba(108, 193, 151, 0.32);
     }
   }
 }
