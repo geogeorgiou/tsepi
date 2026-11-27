@@ -1,4 +1,4 @@
-import { canRemoveMember, type Group, type Id } from "@fairshare/core";
+import { balanceWord, canRemoveMember, type Group, type Id } from "@fairshare/core";
 import { useExpenseForm, useFairshare, useGroup } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { balanceTone, cn, row, text } from "@fairshare/theme/recipes";
@@ -83,18 +83,8 @@ export function GroupScreen({
   const manyMembers = summary.members.length > 3;
 
   const memberCards = summary.members.map((m) => {
-    const isMe = m.member.id === group.meId;
     const tone = balanceTone(m.balanceCents);
-    const word =
-      m.balanceCents === 0
-        ? "settled"
-        : m.balanceCents > 0
-          ? isMe
-            ? "get back"
-            : "gets back"
-          : isMe
-            ? "owe"
-            : "owes";
+    const word = balanceWord(m.balanceCents, m.member.id === group.meId);
     return (
       <Glass
         key={m.member.id}

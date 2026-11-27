@@ -1,4 +1,4 @@
-import { canRemoveMember, type Expense, type Group, type Id } from "@fairshare/core";
+import { balanceWord, canRemoveMember, type Expense, type Group, type Id } from "@fairshare/core";
 import { useExpenseForm, useFairshare, useGroup } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { cn, row, text } from "@fairshare/theme/recipes";
@@ -194,20 +194,10 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
         {/* Member balances: 3 across, scrolling sideways past 3. */}
         <ul aria-label="Balances" className="-mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1">
           {summary.members.map((m) => {
-            const me = m.member.id === group.meId;
-            const word =
-              m.balanceCents === 0
-                ? "settled"
-                : m.balanceCents > 0
-                  ? me
-                    ? "get back"
-                    : "gets back"
-                  : me
-                    ? "owe"
-                    : "owes";
+            const word = balanceWord(m.balanceCents, m.member.id === group.meId);
             return (
               <li key={m.member.id} className="flex w-[calc((100%-20px)/3)] shrink-0 snap-start">
-                <Glass radius="lg" className="min-w-0 flex-1 gap-1.5 rounded-[20px] p-3">
+                <Glass radius="lg" className="min-w-0 flex-1 gap-1.5 p-3">
                   <Avatar name={m.member.name} size={28} />
                   <span className="truncate text-[13px] font-semibold">{who(m.member.id)}</span>
                   <span className="truncate text-xs text-fg-muted">
