@@ -1,0 +1,174 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { type Action, type AppState, initialState, reducer, summarizeOverview } from "../src/index";
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(1_000_000);
+});
+afterEach(() => vi.useRealTimers());
+
+/** Builds state through the reducer, one tick per action so createdAt orders activity. */
+function build(actions: ((s: AppState) => Action)[]): AppState {
+  return actions.reduce((s, a) => {
+    vi.advanceTimersByTime(1000);
+    return reducer(s, a(s));
+  }, initialState);
+}
+const id = (s: AppState, groupId: string, name: string) =>
+  s.groups.find((g) => g.id === groupId)!.members.find((m) => m.name === name)!.id;
+
+const group =
+  (groupId: string, name: string, memberNames: string[], me?: string, currency?: string) =>
+  (): Action => ({ type: "createGroup", id: groupId, name, memberNames, me, currency });
+const expense =
+  (groupId: string, description: string, euros: number, paidBy: string, among: string[]) =>
+  (s: AppState): Action => ({
+    type: "addExpense",
+    groupId,
+    expense: {
+      description,
+      amountCents: euros * 100,
+      paidBy: id(s, groupId, paidBy),
+      splitAmong: among.map((n) => id(s, groupId, n)),
+    },
+  });
+const settle =
+  (groupId: string, from: string, to: string, euros: number) =>
+  (s: AppState): Action => ({
+    type: "recordSettlement",
+    groupId,
+    from: id(s, groupId, from),
+    to: id(s, groupId, to),
+    amountCents: euros * 100,
+  });
+
+/**
+ * Me = "Me" in Lisbon (+60) and Flat (−20). Ski is in USD (+10 for me). Old has no "me".
+ */
+function world(): AppState {
+  return build([
+    group("lisbon", "Lisbon trip", ["Me", "Ben", "Cleo"], "Me"),
+    expense("lisbon", "Dinner", 90, "Me", ["Me", "Ben", "Cleo"]),
+    group("flat", "Flat", ["Me", "Dana"], "Me"),
+    expense("flat", "Internet", 40, "Dana", ["Me", "Dana"]),
+    group("ski", "Ski weekend", ["Me", "Eli"], "Me", "USD"),
+    expense("ski", "Fuel", 20, "Me", ["Me", "Eli"]),
+    group("old", "Old trip", ["Ana", "Ben"]),
+    expense("old", "Taxi", 50, "Ana", ["Ana", "Ben"]),
+  ]);
+}
+
+describe("overview net", () => {
+  it("adds my balances across EUR groups where I'm set, and counts them", () => {
+    const o = summarizeOverview(world());
+    expect(o.net).toEqual({ cents: 6000 - 2000, groupCount: 2, status: "owed" });
+  });
+
+  it("says I owe overall when the net is negative", () => {
+    const s = build([
+      group("flat", "Flat", ["Me", "Dana"], "Me"),
+      expense("flat", "Internet", 40, "Dana", ["Me", "Dana"]),
+    ]);
+    expect(summarizeOverview(s).net).toEqual({ cents: -2000, groupCount: 1, status: "owes" });
+  });
+
+  it("is all settled at zero, and with no groups where I'm set", () => {
+    const settled = build([
+      group("flat", "Flat", ["Me", "Dana"], "Me"),
+      expense("flat", "Internet", 40, "Dana", ["Me", "Dana"]),
+      settle("flat", "Me", "Dana", 20),
+    ]);
+    expect(summarizeOverview(settled).net).toEqual({ cents: 0, groupCount: 1, status: "settled" });
+
+    const nobody = build([
+      group("old", "Old", ["Ana", "Ben"]),
+      expense("old", "X", 10, "Ana", ["Ben"]),
+    ]);
+    expect(summarizeOverview(nobody).net).toEqual({ cents: 0, groupCount: 0, status: "settled" });
+  });
+});
+
+describe("overview groups", () => {
+  it("lists every group with my balance in its own currency, or null without me", () => {
+    const byId = Object.fromEntries(summarizeOverview(world()).groups.map((g) => [g.id, g]));
+    expect(byId.lisbon).toMatchObject({
+      name: "Lisbon trip",
+      currency: "EUR",
+      memberCount: 3,
+      totalCents: 9000,
+      initials: "LT",
+      myBalanceCents: 6000,
+    });
+    expect(byId.ski).toMatchObject({ currency: "USD", myBalanceCents: 1000 });
+    expect(byId.flat).toMatchObject({ initials: "FL", myBalanceCents: -2000 });
+    expect(byId.old!.myBalanceCents).toBeNull();
+  });
+
+  it("keeps a group's swatch when other groups are added", () => {
+    const before = summarizeOverview(world()).groups.find((g) => g.id === "lisbon")!;
+    const s = reducer(world(), {
+      type: "createGroup",
+      id: "new",
+      name: "New",
+      memberNames: ["Me"],
+    });
+    const after = summarizeOverview(s).groups.find((g) => g.id === "lisbon")!;
+    expect(after.swatchIndex).toBe(before.swatchIndex);
+  });
+});
+
+describe("overview activity", () => {
+  it("shows the latest expenses and settlements across groups, newest first, up to the limit", () => {
+    const w = world();
+    vi.advanceTimersByTime(1000);
+    const s = reducer(w, settle("lisbon", "Ben", "Me", 30)(w));
+    const activity = summarizeOverview(s, { activityLimit: 3 }).activity;
+    expect(activity.map((a) => [a.groupName, a.kind, a.description])).toEqual([
+      ["Lisbon trip", "settlement", "Settlement"],
+      ["Old trip", "expense", "Taxi"],
+      ["Ski weekend", "expense", "Fuel"],
+    ]);
+    expect(activity[0]).toMatchObject({
+      groupId: "lisbon",
+      currency: "EUR",
+      amountCents: 3000,
+      paidByName: "Ben",
+      paidByMe: false,
+      toName: "Me",
+      toMe: true,
+    });
+    expect(activity[2]).toMatchObject({ currency: "USD", paidByName: "Me", paidByMe: true });
+  });
+
+  it("honours a bigger limit", () => {
+    expect(summarizeOverview(world(), { activityLimit: 10 }).activity).toHaveLength(4);
+  });
+});
+
+describe("overview to settle", () => {
+  it("lists every transfer involving me, phrased from my side", () => {
+    const o = summarizeOverview(world());
+    expect(
+      o.toSettle.map((t) => [t.groupName, t.direction, t.counterpartyName, t.amountCents]),
+    ).toEqual(
+      expect.arrayContaining([
+        ["Lisbon trip", "pays-you", "Ben", 3000],
+        ["Lisbon trip", "pays-you", "Cleo", 3000],
+        ["Flat", "you-pay", "Dana", 2000],
+        ["Ski weekend", "pays-you", "Eli", 1000],
+      ]),
+    );
+    expect(o.toSettle).toHaveLength(4);
+    expect(o.toSettle.find((t) => t.groupId === "ski")!.currency).toBe("USD");
+  });
+
+  it("leaves out groups without me and transfers between other people", () => {
+    const s = build([
+      group("trip", "Trip", ["Me", "Ben", "Cleo"], "Me"),
+      expense("trip", "Taxi", 20, "Ben", ["Cleo"]),
+      group("old", "Old", ["Ana", "Ben"]),
+      expense("old", "Taxi", 50, "Ana", ["Ana", "Ben"]),
+    ]);
+    expect(summarizeOverview(s).toSettle).toEqual([]);
+  });
+});

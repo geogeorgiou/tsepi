@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { parseAmountToCents } from "./money";
+import { type Overview, summarizeOverview } from "./overview";
 import { summarizeGroup } from "./split";
 import { type Action, OTHER_CATEGORY, createId, deserialize, initialState, reducer } from "./store";
 import type { AppState, Group, GroupSummary, Id } from "./types";
@@ -93,6 +94,12 @@ export function useGroup(groupId: Id | null): {
   const group = state.groups.find((g) => g.id === groupId);
   const summary = useMemo(() => (group ? summarizeGroup(group) : undefined), [group]);
   return { group, summary };
+}
+
+/** The cross-group overview (net, group cards, activity, to settle), memoised on state. */
+export function useOverview({ activityLimit = 3 }: { activityLimit?: number } = {}): Overview {
+  const { state } = useFairshare();
+  return useMemo(() => summarizeOverview(state, { activityLimit }), [state, activityLimit]);
 }
 
 /**
