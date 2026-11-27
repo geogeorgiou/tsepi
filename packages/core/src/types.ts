@@ -15,6 +15,12 @@ export interface Expense {
   splitAmong: Id[];
   category?: string;
   createdAt: number;
+  /**
+   * "settlement": a recorded payback ("Mark as paid"), `paidBy` = who paid, `splitAmong` = [who
+   * received]. It moves balances but isn't spending: excluded from totals, categories, paid and
+   * share. Unset = an ordinary expense (all data saved before settlements existed).
+   */
+  kind?: "settlement";
 }
 
 export interface Group {

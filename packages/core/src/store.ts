@@ -28,6 +28,8 @@ export type Action =
   | { type: "addMember"; groupId: Id; name: string }
   | { type: "removeMember"; groupId: Id; memberId: Id }
   | { type: "addExpense"; groupId: Id; expense: Omit<Expense, "id" | "createdAt"> }
+  /** "Mark as paid": `from` paid `to` back outside the app. Deleted like an expense. */
+  | { type: "recordSettlement"; groupId: Id; from: Id; to: Id; amountCents: number }
   | { type: "deleteExpense"; groupId: Id; expenseId: Id }
   | { type: "setTrackCategories"; groupId: Id; enabled: boolean };
 
@@ -138,6 +140,23 @@ export function reducer(state: AppState, action: Action): AppState {
           createdAt: Date.now(),
         };
         return { ...g, categories, expenses: [expense, ...g.expenses] };
+      });
+
+    case "recordSettlement":
+      return updateGroup(state, action.groupId, (g) => {
+        const { from, to, amountCents } = action;
+        const ids = new Set(g.members.map((m) => m.id));
+        if (from === to || !ids.has(from) || !ids.has(to) || !(amountCents > 0)) return g;
+        const settlement: Expense = {
+          id: createId(),
+          kind: "settlement",
+          description: "Settlement",
+          amountCents: Math.round(amountCents),
+          paidBy: from,
+          splitAmong: [to],
+          createdAt: Date.now(),
+        };
+        return { ...g, expenses: [settlement, ...g.expenses] };
       });
 
     case "deleteExpense":

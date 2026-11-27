@@ -52,9 +52,17 @@ export function summarizeGroup(group: Group): GroupSummary {
     group.members.map((m) => [m.id, { member: m, paidCents: 0, shareCents: 0, balanceCents: 0 }]),
   );
   const categories = new Map<string, number>();
+  /** Net settlements per member: paid back (+) minus received (−). */
+  const settled = new Map<Id, number>();
   let totalCents = 0;
 
   for (const e of group.expenses) {
+    if (e.kind === "settlement") {
+      const to = e.splitAmong[0];
+      settled.set(e.paidBy, (settled.get(e.paidBy) ?? 0) + e.amountCents);
+      if (to !== undefined) settled.set(to, (settled.get(to) ?? 0) - e.amountCents);
+      continue;
+    }
     totalCents += e.amountCents;
     const payer = stats.get(e.paidBy);
     if (payer) payer.paidCents += e.amountCents;
@@ -70,7 +78,7 @@ export function summarizeGroup(group: Group): GroupSummary {
 
   const members = [...stats.values()].map((s) => ({
     ...s,
-    balanceCents: s.paidCents - s.shareCents,
+    balanceCents: s.paidCents - s.shareCents + (settled.get(s.member.id) ?? 0),
   }));
 
   return {
