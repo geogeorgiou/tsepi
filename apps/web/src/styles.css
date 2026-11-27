@@ -31,6 +31,12 @@
   select {
     @apply focus:outline-2 focus:outline-primary-soft;
   }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
   button:not(:disabled) {
     cursor: pointer;
   }

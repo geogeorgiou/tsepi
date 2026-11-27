@@ -32,6 +32,15 @@ export interface OverviewGroup {
   swatchIndex: number;
   /** My balance in the group's own currency; null until "me" is picked. */
   myBalanceCents: number | null;
+  /** Spending by category, biggest first; empty unless the group tracks categories. */
+  categories: OverviewCategory[];
+}
+
+export interface OverviewCategory {
+  category: string;
+  totalCents: number;
+  /** The category's position in the group's list; pass to `swatchAt()`. */
+  swatchIndex: number;
 }
 
 export interface ActivityItem {
@@ -60,6 +69,9 @@ export interface MyTransfer {
   counterpartyId: Id;
   counterpartyName: string;
   amountCents: number;
+  /** Who pays and who receives: what `recordSettlement` takes for "Mark as paid". */
+  fromId: Id;
+  toId: Id;
 }
 
 export interface OverviewOptions {
@@ -99,6 +111,9 @@ export function summarizeOverview(
       initials: initialsOf(g.name),
       swatchIndex: hash(g.id),
       myBalanceCents,
+      categories: g.trackCategories
+        ? summary.byCategory.map((c) => ({ ...c, swatchIndex: g.categories.indexOf(c.category) }))
+        : [],
     });
 
     if (me) {
@@ -113,6 +128,8 @@ export function summarizeOverview(
           counterpartyId,
           counterpartyName: nameOf(counterpartyId),
           amountCents: t.amountCents,
+          fromId: t.from,
+          toId: t.to,
         });
       }
     }
