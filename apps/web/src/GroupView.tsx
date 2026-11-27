@@ -1,4 +1,11 @@
-import { balanceWord, canRemoveMember, type Expense, type Group, type Id } from "@fairshare/core";
+import {
+  balanceWord,
+  canRemoveMember,
+  categorySwatchIndex,
+  type Expense,
+  type Group,
+  type Id,
+} from "@fairshare/core";
 import { useExpenseForm, useFairshare, useGroup } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { cn, row, text } from "@fairshare/theme/recipes";
@@ -92,7 +99,7 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
   const mine = summary.members.find((m) => m.member.id === group.meId);
   const setMe = (memberId: Id) => dispatch({ type: "setMe", groupId, memberId });
   const spending = group.expenses.filter((e) => e.kind !== "settlement").length;
-  const catColor = (c: string) => swatchAt(group.categories.indexOf(c));
+  const categorySwatch = (c: string) => swatchAt(categorySwatchIndex(group, c));
   const showCategories = group.trackCategories && summary.byCategory.length > 0;
 
   return (
@@ -228,7 +235,7 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
               parts={summary.byCategory.map((c) => ({
                 key: c.category,
                 cents: c.totalCents,
-                color: catColor(c.category),
+                color: categorySwatch(c.category),
               }))}
             />
             <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
@@ -237,7 +244,7 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
                   <span
                     aria-hidden="true"
                     className="size-2 shrink-0 rounded-full"
-                    style={{ background: catColor(c.category) }}
+                    style={{ background: categorySwatch(c.category) }}
                   />
                   <span className="min-w-0 flex-1 truncate">{c.category}</span>
                   <Money cents={c.totalCents} currency={cur} className="font-semibold" />
@@ -264,7 +271,7 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
                   first={i === 0}
                   currency={cur}
                   who={who}
-                  color={e.category ? catColor(e.category) : undefined}
+                  color={e.category ? categorySwatch(e.category) : undefined}
                   onDelete={() => dispatch({ type: "deleteExpense", groupId, expenseId: e.id })}
                 />
               ))}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  categorySwatchIndex,
   type Group,
   initialState,
   parseAmountToCents,
@@ -161,5 +162,21 @@ describe("reducer + summary", () => {
       expense: { description: "", amountCents: 100, paidBy: a, splitAmong: [a], category: "Food" },
     });
     expect(s.groups[0]!.expenses[0]).toMatchObject({ category: undefined, description: "Expense" });
+  });
+});
+
+describe("categorySwatchIndex", () => {
+  const flat = () =>
+    reducer(initialState, { type: "createGroup", id: "g", name: "Flat", memberNames: ["A"] })
+      .groups[0]!;
+
+  it("is the category's position in the group's list, whatever the spending order", () => {
+    // Default categories: Food, Supermarket, Gas.
+    expect(categorySwatchIndex(flat(), "Food")).toBe(0);
+    expect(categorySwatchIndex(flat(), "Gas")).toBe(2);
+  });
+
+  it("puts a category missing from the list right after it", () => {
+    expect(categorySwatchIndex(flat(), "Uncategorized")).toBe(3);
   });
 });

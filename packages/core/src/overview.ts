@@ -1,4 +1,4 @@
-import { summarizeGroup } from "./split";
+import { categorySwatchIndex, summarizeGroup } from "./split";
 import type { AppState, Expense, Group, Id } from "./types";
 
 /**
@@ -112,7 +112,7 @@ export function summarizeOverview(
       swatchIndex: hash(g.id),
       myBalanceCents,
       categories: g.trackCategories
-        ? summary.byCategory.map((c) => ({ ...c, swatchIndex: g.categories.indexOf(c.category) }))
+        ? summary.byCategory.map((c) => ({ ...c, swatchIndex: categorySwatchIndex(g, c.category) }))
         : [],
     });
 

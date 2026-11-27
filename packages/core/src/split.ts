@@ -47,6 +47,15 @@ export function simplifyDebts(balances: { id: Id; balanceCents: number }[]): Set
   return settlements;
 }
 
+/**
+ * A category's colour slot: its position in the group's list (pass to `swatchAt()`), so colours
+ * stay put when spending reorders the breakdown. Categories not in the list take the next slot.
+ */
+export function categorySwatchIndex(group: Pick<Group, "categories">, category: string): number {
+  const i = group.categories.indexOf(category);
+  return i === -1 ? group.categories.length : i;
+}
+
 export function summarizeGroup(group: Group): GroupSummary {
   const stats = new Map<Id, MemberStats>(
     group.members.map((m) => [m.id, { member: m, paidCents: 0, shareCents: 0, balanceCents: 0 }]),
