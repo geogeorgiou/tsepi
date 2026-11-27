@@ -152,6 +152,7 @@ export function Money({
     );
   }
   const p = formatCentsParts(cents, { signed });
+  const { symbol, position } = currencySymbol(currency);
   return (
     <span
       className={cn("font-extrabold tracking-tighter whitespace-nowrap tabular-nums", className)}
@@ -159,13 +160,20 @@ export function Money({
       aria-label={formatMoney(cents, currency, { signed })}
     >
       {p.sign}
+      {position === "before" && (
+        <span className="mr-[0.05em] font-bold" style={{ fontSize: "0.5em" }}>
+          {symbol}
+        </span>
+      )}
       {p.int}
       <span className="text-fg-muted" style={{ fontSize: "0.57em" }}>
         .{p.dec}
       </span>
-      <span className="ml-[0.1em] font-bold" style={{ fontSize: "0.5em" }}>
-        {currencySymbol(currency)}
-      </span>
+      {position === "after" && (
+        <span className="ml-[0.1em] font-bold" style={{ fontSize: "0.5em" }}>
+          {symbol}
+        </span>
+      )}
     </span>
   );
 }
