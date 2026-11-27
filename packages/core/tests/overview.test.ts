@@ -177,6 +177,37 @@ describe("overview activity", () => {
     expect(activity[2]).toMatchObject({ currency: "USD", paidByName: "Me", paidByMe: true });
   });
 
+  it("signs a settlement from my side: + when I received it, − when I paid it", () => {
+    const s = build([
+      group("trip", "Trip", ["Me", "Ben", "Cleo"], "Me"),
+      expense("trip", "Dinner", 90, "Me", ["Me", "Ben", "Cleo"]),
+      expense("trip", "Taxi", 30, "Ben", ["Me", "Ben", "Cleo"]),
+      settle("trip", "Ben", "Me", 20),
+      settle("trip", "Me", "Cleo", 5),
+      settle("trip", "Cleo", "Ben", 10),
+    ]);
+    const signed = summarizeOverview(s, { activityLimit: 10 }).activity.map((a) => [
+      a.kind === "settlement" ? `${a.paidByName}→${a.toName}` : a.description,
+      a.mySignedCents,
+    ]);
+    expect(signed).toEqual([
+      ["Cleo→Ben", null],
+      ["Me→Cleo", -500],
+      ["Ben→Me", 2000],
+      ["Taxi", null],
+      ["Dinner", null],
+    ]);
+  });
+
+  it("leaves settlements unsigned in groups without me", () => {
+    const s = build([
+      group("old", "Old", ["Ana", "Ben"]),
+      expense("old", "Taxi", 50, "Ana", ["Ana", "Ben"]),
+      settle("old", "Ben", "Ana", 25),
+    ]);
+    expect(summarizeOverview(s).activity[0]!.mySignedCents).toBeNull();
+  });
+
   it("honours a bigger limit", () => {
     expect(summarizeOverview(world(), { activityLimit: 10 }).activity).toHaveLength(4);
   });

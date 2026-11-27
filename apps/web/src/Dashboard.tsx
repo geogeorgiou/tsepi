@@ -222,7 +222,7 @@ function GroupCard({ group: g }: { group: OverviewGroup }) {
 function ActivityRow({ item: a, first }: { item: ActivityItem; first: boolean }) {
   const payer = a.paidByMe ? "You" : a.paidByName;
   const settlement = a.kind === "settlement";
-  const signed = settlement && (a.toMe || a.paidByMe);
+  const mine = a.mySignedCents;
   return (
     <li className={cn("flex items-center gap-3 py-3.5", !first && "border-t border-glass-divider")}>
       <Avatar name={a.paidByName} size={40} />
@@ -238,13 +238,10 @@ function ActivityRow({ item: a, first }: { item: ActivityItem; first: boolean })
         </span>
       </a>
       <Money
-        cents={signed && a.paidByMe ? -a.amountCents : a.amountCents}
+        cents={mine ?? a.amountCents}
         currency={a.currency}
-        signed={signed}
-        className={cn(
-          "text-[15px] font-bold",
-          signed && (a.toMe ? "text-positive" : "text-negative"),
-        )}
+        signed={mine !== null}
+        className={cn("text-md font-bold", mine !== null && amountTone(mine))}
       />
     </li>
   );

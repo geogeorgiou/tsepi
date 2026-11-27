@@ -27,6 +27,8 @@ export function ActivityRow({
     ? `${payer} paid ${item.toMe ? "you" : (item.toName ?? "?")}`
     : item.description;
   const caption = settlement ? item.groupName : `${payer} paid · ${item.groupName}`;
+  /** Settlements I'm in: signed and toned from my side, like the web dashboard. */
+  const mine = item.mySignedCents;
   return (
     <Pressable
       accessibilityRole="button"
@@ -42,18 +44,18 @@ export function ActivityRow({
           {caption}
         </Text>
       </View>
-      {settlement && item.toMe ? (
-        <Money
-          cents={item.amountCents}
-          currency={item.currency}
-          signed
-          className="text-md font-bold text-positive"
-        />
-      ) : (
+      {mine === null ? (
         <Money
           cents={item.amountCents}
           currency={item.currency}
           className="text-md font-bold text-fg"
+        />
+      ) : (
+        <Money
+          cents={mine}
+          currency={item.currency}
+          signed
+          className={cn("text-md font-bold", mine > 0 ? "text-positive" : "text-negative")}
         />
       )}
     </Pressable>
