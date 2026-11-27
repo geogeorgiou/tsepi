@@ -20,18 +20,22 @@ import {
   cn,
   glassCard,
   input,
+  navItem,
   solidCard,
   text,
   type ButtonIntent,
   type GlassRadius,
 } from "@fairshare/theme/recipes";
 import { BlurView } from "expo-blur";
-import type { LucideIcon } from "lucide-react-native";
+import { X, type LucideIcon } from "lucide-react-native";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import {
   AccessibilityInfo,
+  KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -41,6 +45,7 @@ import {
   type TextInputProps,
   type ViewProps,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 
 /* ---------- Scheme, palette, transparency ---------- */
@@ -291,7 +296,7 @@ export function Button({
       accessibilityRole="button"
       onPress={onPress}
       disabled={disabled}
-      className={b.root()}
+      className={b.root({ class: "min-h-11" })}
     >
       <Text className={b.label()}>{title}</Text>
     </Pressable>
@@ -311,7 +316,7 @@ export function Input({ className, ...props }: TextInputProps) {
   return (
     <TextInput
       placeholderTextColorClassName="accent-fg-muted"
-      className={input({ class: className })}
+      className={input({ class: cn("min-h-11", className) })}
       {...props}
     />
   );
@@ -328,7 +333,13 @@ export function Chip({
 }) {
   const c = chip({ selected });
   return (
-    <Pressable onPress={onPress} disabled={!onPress} className={c.root()}>
+    <Pressable
+      accessibilityRole={onPress ? "button" : undefined}
+      accessibilityState={{ selected: !!selected }}
+      onPress={onPress}
+      disabled={!onPress}
+      className={c.root({ class: "min-h-11 justify-center" })}
+    >
       <Text className={c.label()}>
         {selected ? "✓ " : ""}
         {label}
@@ -353,7 +364,8 @@ export function Dropdown<T extends string>({
   return (
     <View>
       <Pressable
-        className={input({ class: "flex-row items-center justify-between" })}
+        accessibilityRole="button"
+        className={input({ class: "min-h-11 flex-row items-center justify-between" })}
         onPress={() => setOpen((o) => !o)}
       >
         <Text className={text()}>{labelFor(value)}</Text>
@@ -381,11 +393,178 @@ export function Dropdown<T extends string>({
   );
 }
 
-export function Avatar({ name }: { name: string }) {
+/** A member's initial on their swatch. Decorative; `className` sizes it (default 24px). */
+export function Avatar({
+  name,
+  className,
+  labelClassName,
+}: {
+  name: string;
+  className?: string;
+  labelClassName?: string;
+}) {
   const a = avatar();
   return (
-    <View className={a.root()} style={{ backgroundColor: swatchFor(name) }}>
-      <Text className={a.label()}>{name.slice(0, 1).toUpperCase()}</Text>
+    <View
+      className={a.root({ class: className })}
+      style={{ backgroundColor: swatchFor(name) }}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Text className={a.label({ class: labelClassName })}>{name.slice(0, 1).toUpperCase()}</Text>
     </View>
+  );
+}
+
+/* ---------- Icon button ---------- */
+
+/** 44px glass circle holding one icon. Icon-only, so `label` is its accessibility label. */
+export function IconButton({
+  icon: Icon,
+  label,
+  onPress,
+}: {
+  icon: LucideIcon;
+  label: string;
+  onPress: () => void;
+}) {
+  const palette = usePalette();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      className="active:opacity-80"
+    >
+      <Glass radius="full" className="size-11 items-center justify-center">
+        <Icon size={20} strokeWidth={2.4} color={palette.fg} />
+      </Glass>
+    </Pressable>
+  );
+}
+
+/* ---------- Floating bars ---------- */
+
+/**
+ * Where floating bars sit: 24px up, or on the home-indicator inset when that is taller.
+ * `contentPadding` is the scroll padding that keeps the last item clear of a 64px bar (~112px).
+ */
+export function useFloatingBar(): { bottom: number; contentPadding: number } {
+  const insets = useSafeAreaInsets();
+  const bottom = Math.max(24, insets.bottom);
+  return { bottom, contentPadding: bottom + 88 };
+}
+
+export interface TabItem<T extends string> {
+  key: T;
+  label: string;
+  icon: LucideIcon;
+}
+
+/**
+ * Floating glass tab bar: 64px pill, 20px side inset, 52×44 items, the active one on the green
+ * `nav-active` pill. Render it last inside a full-screen container; content scrolls under it.
+ */
+export function TabBar<T extends string>({
+  items,
+  active,
+  onSelect,
+}: {
+  items: readonly TabItem<T>[];
+  active: T;
+  onSelect: (key: T) => void;
+}) {
+  const palette = usePalette();
+  const { bottom } = useFloatingBar();
+  return (
+    <Glass
+      strong
+      radius="full"
+      accessibilityRole="tabbar"
+      className="absolute right-5 left-5 h-16 flex-row items-center justify-around px-2.5"
+      style={{ bottom }}
+    >
+      {items.map(({ key, label, icon: Icon }) => {
+        const selected = key === active;
+        return (
+          <Pressable
+            key={key}
+            accessibilityRole="tab"
+            accessibilityLabel={label}
+            accessibilityState={{ selected }}
+            onPress={() => onSelect(key)}
+            className={navItem({ active: selected }).root({ class: "w-13" })}
+          >
+            <Icon size={22} strokeWidth={2.4} color={palette.fg} />
+          </Pressable>
+        );
+      })}
+    </Glass>
+  );
+}
+
+/* ---------- Bottom sheet ---------- */
+
+/**
+ * A glass bottom sheet over a dimmed screen. Use one `Sheet` per screen and switch its content
+ * with state: iOS can't present a second Modal while the first one is still dismissing.
+ */
+export function Sheet({
+  open,
+  title,
+  onClose,
+  children,
+}: {
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const insets = useSafeAreaInsets();
+  const palette = usePalette();
+  return (
+    <Modal
+      visible={open}
+      transparent
+      animationType="slide"
+      statusBarTranslucent
+      onRequestClose={onClose}
+    >
+      <KeyboardAvoidingView
+        className="flex-1 justify-end"
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+          onPress={onClose}
+          style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0, 0, 0, 0.35)" }]}
+        />
+        <Glass
+          strong
+          radius="2xl"
+          className="rounded-b-none"
+          style={{ maxHeight: "88%", paddingBottom: insets.bottom + 12 }}
+        >
+          <View className="flex-row items-center justify-between py-2 pr-2 pl-5">
+            <Text className={text({ variant: "h2", class: "text-lg" })}>{title}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              onPress={onClose}
+              className="size-11 items-center justify-center active:opacity-70"
+            >
+              <X size={22} strokeWidth={2.4} color={palette.fgMuted} />
+            </Pressable>
+          </View>
+          <ScrollView
+            contentContainerClassName="gap-4 px-5 pb-4"
+            keyboardShouldPersistTaps="handled"
+          >
+            {children}
+          </ScrollView>
+        </Glass>
+      </KeyboardAvoidingView>
+    </Modal>
   );
 }
