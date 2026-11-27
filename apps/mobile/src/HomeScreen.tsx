@@ -1,4 +1,4 @@
-import { CURRENCIES } from "@fairshare/core";
+import { balanceWord, CURRENCIES } from "@fairshare/core";
 import { useFairshare, useOverview } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { balance, balanceTone, brandMark, cn, row, text } from "@fairshare/theme/recipes";
@@ -150,14 +150,25 @@ export function HomeScreen({
                             Pick who you are
                           </Text>
                         ) : (
-                          <Text
-                            className={balance({
-                              tone: balanceTone(g.myBalanceCents),
-                              class: "font-bold",
-                            })}
-                          >
-                            <Money cents={g.myBalanceCents} currency={g.currency} signed />
-                          </Text>
+                          <View>
+                            <Text
+                              className={balance({
+                                tone: balanceTone(g.myBalanceCents),
+                                class: "font-bold",
+                              })}
+                              numberOfLines={1}
+                            >
+                              <Money cents={g.myBalanceCents} currency={g.currency} signed />
+                            </Text>
+                            <Text
+                              className={balance({
+                                tone: balanceTone(g.myBalanceCents),
+                                class: "mt-0 text-xs font-medium",
+                              })}
+                            >
+                              {balanceWord(g.myBalanceCents, true)}
+                            </Text>
+                          </View>
                         )}
                       </View>
                     </Glass>
@@ -216,9 +227,21 @@ export function HomeScreen({
                 </View>
                 <Text className={text({ variant: "strong", class: "flex-1" })}>{g.name}</Text>
                 {g.myBalanceCents !== null && (
-                  <Text className={balance({ tone: balanceTone(g.myBalanceCents), class: "mt-0" })}>
-                    <Money cents={g.myBalanceCents} currency={g.currency} signed />
-                  </Text>
+                  <View className="items-end">
+                    <Text
+                      className={balance({ tone: balanceTone(g.myBalanceCents), class: "mt-0" })}
+                    >
+                      <Money cents={g.myBalanceCents} currency={g.currency} signed />
+                    </Text>
+                    <Text
+                      className={balance({
+                        tone: balanceTone(g.myBalanceCents),
+                        class: "mt-0 text-xs font-medium",
+                      })}
+                    >
+                      {balanceWord(g.myBalanceCents, true)}
+                    </Text>
+                  </View>
                 )}
               </Pressable>
             ))}

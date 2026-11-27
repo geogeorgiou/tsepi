@@ -1,4 +1,9 @@
-import type { ActivityItem, MyTransfer, OverviewGroup } from "@fairshare/core";
+import {
+  balanceWord,
+  type ActivityItem,
+  type MyTransfer,
+  type OverviewGroup,
+} from "@fairshare/core";
 import { useFairshare, useOverview } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { cn, text } from "@fairshare/theme/recipes";
@@ -192,11 +197,14 @@ function GroupCard({ group: g }: { group: OverviewGroup }) {
           {g.myBalanceCents === null ? (
             <span className="text-sm font-semibold text-primary">Pick who you are</span>
           ) : (
-            <span className={cn("text-md font-bold", amountTone(g.myBalanceCents))}>
-              <span className="sr-only">
-                {g.myBalanceCents > 0 ? "You get back " : g.myBalanceCents < 0 ? "You owe " : ""}
-              </span>
-              <Money cents={g.myBalanceCents} currency={g.currency} signed />
+            <span className={cn("flex flex-col items-end", amountTone(g.myBalanceCents))}>
+              <Money
+                cents={g.myBalanceCents}
+                currency={g.currency}
+                signed
+                className="text-md font-bold"
+              />
+              <span className="text-xs font-medium">{balanceWord(g.myBalanceCents, true)}</span>
             </span>
           )}
         </div>
