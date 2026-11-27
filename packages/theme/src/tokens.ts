@@ -30,6 +30,7 @@ const light = {
   glassDivider: "#E2DDD2", // rows inside a glass card
   positiveSoft: "#DDEBE3", // "you get back" pill
   navActive: "rgba(46, 107, 79, 0.16)", // active nav pill
+  scrim: "rgba(0, 0, 0, 0.35)", // dims the page behind a modal sheet or dialog
 } as const;
 
 export type ColorName = keyof typeof light;
@@ -56,6 +57,7 @@ const dark: Palette = {
   glassDivider: "rgba(255, 255, 255, 0.1)",
   positiveSoft: "rgba(108, 211, 154, 0.16)",
   navActive: "rgba(108, 193, 151, 0.32)",
+  scrim: "rgba(0, 0, 0, 0.55)",
 };
 
 export const palettes = { light, dark } as const;

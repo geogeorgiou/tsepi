@@ -22,6 +22,7 @@
   --color-glass-divider: #e2ddd2;
   --color-positive-soft: #ddebe3;
   --color-nav-active: rgba(46, 107, 79, 0.16);
+  --color-scrim: rgba(0, 0, 0, 0.35);
 
   --radius-*: initial;
   --radius-sm: 6px;
@@ -69,6 +70,7 @@
       --color-glass-divider: #e2ddd2;
       --color-positive-soft: #ddebe3;
       --color-nav-active: rgba(46, 107, 79, 0.16);
+      --color-scrim: rgba(0, 0, 0, 0.35);
     }
     @variant dark {
       --color-canvas: #141917;
@@ -91,6 +93,7 @@
       --color-glass-divider: rgba(255, 255, 255, 0.1);
       --color-positive-soft: rgba(108, 211, 154, 0.16);
       --color-nav-active: rgba(108, 193, 151, 0.32);
+      --color-scrim: rgba(0, 0, 0, 0.55);
     }
   }
 }

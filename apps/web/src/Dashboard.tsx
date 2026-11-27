@@ -143,7 +143,7 @@ export function Dashboard() {
       <dialog
         ref={picker}
         aria-labelledby="picker-heading"
-        className="m-auto w-[min(400px,calc(100%-32px))] bg-transparent p-0 text-fg backdrop:bg-black/40"
+        className="m-auto w-[min(400px,calc(100%-32px))] bg-transparent p-0 text-fg backdrop:bg-scrim"
         onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
       >
         <Glass strong className="gap-2 p-5 no-backdrop:bg-surface">

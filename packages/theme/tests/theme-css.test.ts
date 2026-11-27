@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
 import { toThemeCss } from "../src/css.ts";
-import { actionButton, button, cn, glassCard, navItem, text } from "../src/recipes.ts";
+import { actionButton, button, cn, glassCard, navItem, solidCard, text } from "../src/recipes.ts";
 import { blur, orbs, palettes, swatches } from "../src/tokens.ts";
 
 describe("theme.css", () => {
@@ -23,6 +23,7 @@ describe("theme.css", () => {
       "--color-glass-divider:",
       "--color-positive-soft:",
       "--color-nav-active:",
+      "--color-scrim:",
       "--blur-md: 20px;",
       "--blur-lg: 24px;",
       "--blur-xl: 28px;",
@@ -133,6 +134,14 @@ describe("recipes", () => {
     expect(glassCard({ radius: "2xl" })).toContain("rounded-2xl");
     expect(glassCard({ radius: "2xl" })).not.toContain("rounded-xl");
   });
+
+  it.each(["lg", "xl", "2xl", "full"] as const)(
+    "solid fallback keeps the glass shape at radius %s",
+    (radius) => {
+      const shape = (cls: string) => cls.split(" ").filter((c) => c.startsWith("rounded-"));
+      expect(shape(solidCard({ radius }))).toEqual(shape(glassCard({ radius })));
+    },
+  );
 
   it("active nav item gets the green pill, inactive stays transparent", () => {
     expect(navItem({ active: true }).root()).toContain("bg-nav-active");

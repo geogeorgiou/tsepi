@@ -547,7 +547,7 @@ export function Sheet({
           accessibilityRole="button"
           accessibilityLabel="Close"
           onPress={onClose}
-          style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0, 0, 0, 0.35)" }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: palette.scrim }]}
         />
         <Glass
           strong
