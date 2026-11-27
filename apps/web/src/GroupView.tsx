@@ -287,7 +287,7 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
           {summary.settlements.length === 0 ? (
             <p className={text({ variant: "muted" })}>Everyone is square.</p>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col">
               {summary.settlements.map((s) => {
                 const toMe = s.to === group.meId;
                 const fromMe = s.from === group.meId;
@@ -295,7 +295,7 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
                 return (
                   <li
                     key={`${s.from}-${s.to}`}
-                    className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[18px] bg-glass p-3 reduce-transparency:bg-surface-alt"
+                    className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-glass-divider py-3 first:border-t-0"
                   >
                     <Avatar name={nameOf(fromMe ? s.to : s.from)} size={36} />
                     <span className="min-w-32 flex-1 text-[15px] font-semibold">{phrase}</span>
@@ -309,7 +309,7 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
                       )}
                     />
                     <Button
-                      className="ml-auto rounded-full border-primary/40 bg-glass px-4 text-sm text-primary hover:bg-nav-active"
+                      className="ml-auto rounded-full border-primary/40 bg-transparent px-4 text-sm text-primary hover:bg-nav-active"
                       aria-label={`Mark as paid: ${phrase}`}
                       onClick={() =>
                         dispatch({

@@ -136,7 +136,7 @@ export function Dashboard() {
           {toSettle.length === 0 ? (
             <p className={text({ variant: "muted" })}>Nothing to settle. You're all square.</p>
           ) : (
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col">
               {toSettle.map((t) => (
                 <TransferRow key={`${t.groupId}-${t.fromId}-${t.toId}`} transfer={t} />
               ))}
@@ -259,7 +259,7 @@ function TransferRow({ transfer: t }: { transfer: MyTransfer }) {
   const { dispatch } = useFairshare();
   const paysMe = t.direction === "pays-you";
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[18px] bg-glass p-3 reduce-transparency:bg-surface-alt">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-glass-divider py-3 first:border-t-0">
       <Avatar name={t.counterpartyName} size={36} />
       <span className="flex min-w-32 flex-1 flex-col">
         <span className="text-[15px] font-semibold">
@@ -273,7 +273,7 @@ function TransferRow({ transfer: t }: { transfer: MyTransfer }) {
         className={cn("text-[15px] font-bold", paysMe ? "text-positive" : "text-negative")}
       />
       <Button
-        className="ml-auto rounded-full border-primary/40 bg-glass px-4 text-sm text-primary hover:bg-nav-active"
+        className="ml-auto rounded-full border-primary/40 bg-transparent px-4 text-sm text-primary hover:bg-nav-active"
         aria-label={`Mark as paid: ${paysMe ? `${t.counterpartyName} pays you` : `you pay ${t.counterpartyName}`}, ${t.groupName}`}
         onClick={() =>
           dispatch({
