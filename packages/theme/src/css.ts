@@ -1,4 +1,4 @@
-import { fontSize, palettes, radius, type Palette } from "./tokens.ts";
+import { blur, fontSize, palettes, radius, type Palette } from "./tokens.ts";
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 const colorVars = (p: Palette, indent: string) =>
@@ -10,7 +10,8 @@ const colorVars = (p: Palette, indent: string) =>
  * Tailwind v4 theme shared by web (Tailwind) and mobile (Uniwind).
  *
  * - `@theme` registers the utilities (`bg-surface`, `rounded-md`, `text-lg`) and wipes
- *   Tailwind's default colours, radii and font sizes so only ours exist.
+ *   Tailwind's default colours, radii, font sizes and blurs so only ours exist
+ *   (`backdrop-blur-lg` reads `--blur-lg`).
  * - `@layer theme` swaps the colour variables per scheme. `light`/`dark` are variants
  *   that both Uniwind and the web stylesheet define (system colour scheme).
  */
@@ -31,6 +32,9 @@ ${px(radius, "radius")}
 
   --text-*: initial;
 ${px(fontSize, "text")}
+
+  --blur-*: initial;
+${px(blur, "blur")}
 }
 
 @layer theme {

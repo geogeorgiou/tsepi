@@ -1,8 +1,8 @@
 import { CURRENCIES } from "@fairshare/core";
 import { useFairshare } from "@fairshare/core/react";
-import { card, row, text } from "@fairshare/theme/recipes";
+import { row, text } from "@fairshare/theme/recipes";
 import { useState } from "react";
-import { Button, Chip, Field, Input, Select } from "./ui";
+import { Button, Chip, Field, Glass, Input, Select } from "./ui";
 
 export function NewGroupForm({
   onCreated,
@@ -15,6 +15,7 @@ export function NewGroupForm({
   const [name, setName] = useState("");
   const [people, setPeople] = useState("");
   const [currency, setCurrency] = useState<string>("EUR");
+  const [me, setMe] = useState(0);
 
   const names = people
     .split(/[,\n]/)
@@ -22,12 +23,20 @@ export function NewGroupForm({
     .filter(Boolean);
 
   return (
-    <form
-      className={card({ class: "max-w-[460px] md:p-6" })}
+    <Glass
+      as="form"
+      className="max-w-[460px] gap-3 p-4 md:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (!name.trim()) return;
-        onCreated(createGroup(name, names, currency));
+        onCreated(
+          createGroup(
+            name,
+            names,
+            currency,
+            names.length ? Math.min(me, names.length - 1) : undefined,
+          ),
+        );
       }}
     >
       <h1 className={text({ variant: "title" })}>New group</h1>
@@ -50,10 +59,18 @@ export function NewGroupForm({
         />
       </Field>
       {names.length > 0 && (
-        <div className={row({ wrap: true })}>
-          {names.map((n, i) => (
-            <Chip key={i} label={n} />
-          ))}
+        <div className="flex flex-col gap-1">
+          <span className={text({ variant: "label" })}>Which one is you?</span>
+          <div className={row({ wrap: true })}>
+            {names.map((n, i) => (
+              <Chip
+                key={i}
+                label={n}
+                selected={i === Math.min(me, names.length - 1)}
+                onClick={() => setMe(i)}
+              />
+            ))}
+          </div>
         </div>
       )}
 
@@ -75,6 +92,6 @@ export function NewGroupForm({
           </Button>
         )}
       </div>
-    </form>
+    </Glass>
   );
 }

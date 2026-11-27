@@ -89,6 +89,17 @@ Both apps style with the same Tailwind class names, from one theme:
 - **Recipes** (`@fairshare/theme/recipes`) are `tailwind-variants` definitions such as `button({ intent: "primary" })`
   or `card()`. Both apps use the same class strings. They may only use classes that Uniwind supports on React
   Native: no grid, no hover. Web adds those at the call site, e.g. `cn(card(), "md:p-6")`.
+- **Glass** is the surface for panels and cards: a translucent `bg-glass` fill, a 1 px `border-glass-border`
+  hairline and a backdrop blur, over soft blurred circles of colour (`Orbs`). Tokens: `glass`, `glassStrong`
+  (tab bar, floating buttons, no-blur fallback), `glassBorder`, `glassDivider`, `positiveSoft`, `navActive`,
+  `blur` (`backdrop-blur-md|lg|xl` on web, `BlurView` intensity on mobile), `radius.xl|2xl`,
+  `fontSize.3xl|4xl` (hero balances) and `orbs` (per scheme). Use each app's `Glass` component (in `ui.tsx`),
+  never the `glassCard` recipe alone: `Glass` adds the blur and the fallbacks. Reduced transparency (OS
+  setting) gives a solid `surface` + `border` and no orbs; Android is solid by default; browsers without
+  `backdrop-filter` get the `glassStrong` fill. **Never put glass inside glass** (an inner `Glass` renders
+  plain). Text on glass is contrast-checked against `glass` composited over `canvas`.
+- **Money** in the glass UI goes through `Money` (from `formatCentsParts` / `formatMoney` in core): `62.40 €`,
+  `+62.40 €`, `−38.50 €` with a true minus and tabular digits.
 - **Runtime colours** (member and category swatches) are inline styles from `swatchFor()` and `swatchAt()`. RN
   colour props use Uniwind's `*ColorClassName` props, e.g. `placeholderTextColorClassName="accent-fg-muted"`.
 

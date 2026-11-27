@@ -3,10 +3,12 @@ import { FairshareProvider, type StorageAdapter } from "@fairshare/core/react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
+import { View } from "react-native";
 import { SafeAreaProvider, SafeAreaView as RawSafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import { GroupScreen } from "./GroupScreen";
 import { HomeScreen } from "./HomeScreen";
+import { Orbs } from "./ui";
 
 // Third-party components need withUniwind to accept className.
 const SafeAreaView = withUniwind(RawSafeAreaView);
@@ -24,15 +26,18 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <FairshareProvider storage={storage}>
-        <SafeAreaView className="flex-1 bg-canvas" edges={["top", "left", "right"]}>
-          {/* "auto" follows the system colour scheme, like the theme does. */}
-          <StatusBar style="auto" />
-          {groupId ? (
-            <GroupScreen groupId={groupId} onBack={() => setGroupId(null)} />
-          ) : (
-            <HomeScreen onOpen={setGroupId} />
-          )}
-        </SafeAreaView>
+        <View className="flex-1 bg-canvas">
+          <Orbs />
+          <SafeAreaView className="flex-1" edges={["top", "left", "right"]}>
+            {/* "auto" follows the system colour scheme, like the theme does. */}
+            <StatusBar style="auto" />
+            {groupId ? (
+              <GroupScreen groupId={groupId} onBack={() => setGroupId(null)} />
+            ) : (
+              <HomeScreen onOpen={setGroupId} />
+            )}
+          </SafeAreaView>
+        </View>
       </FairshareProvider>
     </SafeAreaProvider>
   );

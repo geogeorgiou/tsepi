@@ -34,3 +34,35 @@ export function formatCents(cents: number, currency = "EUR"): string {
 }
 
 export const CURRENCIES = ["EUR", "USD", "GBP"] as const;
+
+export interface MoneyParts {
+  /** "−" is the true minus sign (U+2212). "+" only with `signed`. Zero is never signed. */
+  sign: "+" | "−" | "";
+  /** Integer part with "," thousands separators: "1,248". */
+  int: string;
+  /** Always two digits, without the "." separator: "60". */
+  dec: string;
+}
+
+/**
+ * Pieces of an amount for the glass UI's money format (`62.40 €`, `+62.40 €`, `−38.50 €`), so
+ * apps can style the integer, decimals and symbol separately without slicing strings.
+ * Deliberately not locale-aware: "." decimals, "," thousands, symbol after the amount.
+ */
+export function formatCentsParts(cents: number, { signed = false } = {}): MoneyParts {
+  const abs = Math.round(Math.abs(cents));
+  const sign = abs === 0 ? "" : cents < 0 ? "−" : signed ? "+" : "";
+  const int = String(Math.floor(abs / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return { sign, int, dec: String(abs % 100).padStart(2, "0") };
+}
+
+/** Symbol shown after the amount. EUR is the norm; other group currencies keep their own. */
+export function currencySymbol(currency = "EUR"): string {
+  return ({ EUR: "€", USD: "$", GBP: "£" } as Record<string, string>)[currency] ?? currency;
+}
+
+/** One-line money string in the glass format: `1,248.60 €`, `−38.50 €`. */
+export function formatMoney(cents: number, currency = "EUR", opts?: { signed?: boolean }): string {
+  const p = formatCentsParts(cents, opts);
+  return `${p.sign}${p.int}.${p.dec} ${currencySymbol(currency)}`;
+}

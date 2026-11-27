@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { parseAmountToCents } from "./money";
+import { type Overview, summarizeOverview } from "./overview";
 import { summarizeGroup } from "./split";
 import { type Action, OTHER_CATEGORY, createId, deserialize, initialState, reducer } from "./store";
 import type { AppState, Group, GroupSummary, Id } from "./types";
@@ -27,7 +28,7 @@ interface Ctx {
   state: AppState;
   ready: boolean;
   dispatch: (a: Action) => void;
-  createGroup: (name: string, memberNames: string[], currency?: string) => Id;
+  createGroup: (name: string, memberNames: string[], currency?: string, me?: number | string) => Id;
 }
 
 const FairshareContext = createContext<Ctx | null>(null);
@@ -63,11 +64,14 @@ export function FairshareProvider({
     if (ready) void storageRef.current.save(JSON.stringify(state));
   }, [state, ready]);
 
-  const createGroup = useCallback((name: string, memberNames: string[], currency?: string) => {
-    const id = createId();
-    dispatch({ type: "createGroup", id, name, memberNames, currency });
-    return id;
-  }, []);
+  const createGroup = useCallback(
+    (name: string, memberNames: string[], currency?: string, me?: number | string) => {
+      const id = createId();
+      dispatch({ type: "createGroup", id, name, memberNames, currency, me });
+      return id;
+    },
+    [],
+  );
 
   const value = useMemo(
     () => ({ state, ready, dispatch, createGroup }),
@@ -90,6 +94,12 @@ export function useGroup(groupId: Id | null): {
   const group = state.groups.find((g) => g.id === groupId);
   const summary = useMemo(() => (group ? summarizeGroup(group) : undefined), [group]);
   return { group, summary };
+}
+
+/** The cross-group overview (net, group cards, activity, to settle), memoised on state. */
+export function useOverview({ activityLimit = 3 }: { activityLimit?: number } = {}): Overview {
+  const { state } = useFairshare();
+  return useMemo(() => summarizeOverview(state, { activityLimit }), [state, activityLimit]);
 }
 
 /**

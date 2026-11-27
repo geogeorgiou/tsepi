@@ -11,6 +11,7 @@
   "dependencies": {
     "@fairshare/core": "workspace:*",
     "@fairshare/theme": "workspace:*",
+    "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

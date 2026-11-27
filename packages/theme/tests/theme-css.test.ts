@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
 import { toThemeCss } from "../src/css.ts";
-import { button, cn, text } from "../src/recipes.ts";
-import { palettes, swatches } from "../src/tokens.ts";
+import { actionButton, button, cn, glassCard, navItem, text } from "../src/recipes.ts";
+import { blur, orbs, palettes, swatches } from "../src/tokens.ts";
 
 describe("theme.css", () => {
   it("is up to date with src/tokens.ts (run `pnpm --filter @fairshare/theme gen`)", () => {
@@ -13,14 +13,65 @@ describe("theme.css", () => {
   it("light and dark palettes define the same colours", () => {
     expect(Object.keys(palettes.dark).sort()).toEqual(Object.keys(palettes.light).sort());
   });
+
+  it("exposes the glass utilities: colours, blur radii, big radii and hero sizes", () => {
+    const css = toThemeCss();
+    for (const v of [
+      "--color-glass: rgba(255, 255, 255, 0.55);",
+      "--color-glass-strong:",
+      "--color-glass-border:",
+      "--color-glass-divider:",
+      "--color-positive-soft:",
+      "--color-nav-active:",
+      "--blur-md: 20px;",
+      "--blur-lg: 24px;",
+      "--blur-xl: 28px;",
+      "--radius-xl: 24px;",
+      "--radius-2xl: 32px;",
+      "--text-3xl: 56px;",
+      "--text-4xl: 72px;",
+    ]) {
+      expect(css).toContain(v);
+    }
+  });
+});
+
+describe("orbs", () => {
+  it.each(Object.keys(palettes))("%s scheme draws 2–3 orbs", (scheme) => {
+    const list = orbs[scheme as keyof typeof orbs];
+    expect(list.length).toBeGreaterThanOrEqual(2);
+    expect(list.length).toBeLessThanOrEqual(3);
+  });
+
+  it("blur values are numbers mobile can pass to BlurView", () => {
+    expect(blur).toEqual({ md: 20, lg: 24, xl: 28 });
+  });
 });
 
 // WCAG relative luminance contrast, so palette edits can't silently become unreadable.
-const lum = (hex: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
+type Rgba = [number, number, number, number];
+const parse = (color: string): Rgba => {
+  const m = color.match(/^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/);
+  if (m) return [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
+  return [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)).concat(1) as Rgba;
+};
+/** Alpha-blend a (possibly translucent) colour over an opaque one, as the screen shows it. */
+const over = (top: string, bottom: string): string => {
+  const [r, g, b, a] = parse(top);
+  const [R, G, B] = parse(bottom);
+  const mix = (x: number, y: number) =>
+    Math.round(x * a + y * (1 - a))
+      .toString(16)
+      .padStart(2, "0");
+  return `#${mix(r, R)}${mix(g, G)}${mix(b, B)}`;
+};
+const lum = (color: string) => {
+  const [r, g, b] = parse(color)
+    .slice(0, 3)
+    .map((v) => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
 };
 const contrast = (a: string, b: string) => {
@@ -44,6 +95,10 @@ describe.each(Object.entries(palettes))("%s palette contrast", (_, p) => {
   ] as const)("%s on %s ≥ %d:1", (fg, bg, min) => {
     expect(contrast(p[fg], p[bg])).toBeGreaterThanOrEqual(min);
   });
+
+  it.each(["fg", "fgMuted"] as const)("%s on glass over canvas ≥ 4.5:1", (fg) => {
+    expect(contrast(p[fg], over(p.glass, p.canvas))).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 describe("swatches", () => {
@@ -65,5 +120,41 @@ describe("recipes", () => {
     expect(b.root()).not.toContain("bg-surface");
     expect(b.label()).toContain("text-on-primary");
     expect(b.label()).not.toContain("text-fg");
+  });
+
+  it("strong glass swaps the fill instead of stacking two", () => {
+    const strong = glassCard({ strong: true });
+    expect(strong).toContain("bg-glass-strong");
+    expect(strong).not.toMatch(/\bbg-glass\b(?!-)/);
+    expect(glassCard()).toContain("border-glass-border");
+  });
+
+  it("glass radius variants replace the default radius", () => {
+    expect(glassCard({ radius: "2xl" })).toContain("rounded-2xl");
+    expect(glassCard({ radius: "2xl" })).not.toContain("rounded-xl");
+  });
+
+  it("active nav item gets the green pill, inactive stays transparent", () => {
+    expect(navItem({ active: true }).root()).toContain("bg-nav-active");
+    expect(navItem().root()).not.toContain("bg-nav-active");
+  });
+
+  it("action button is a 48px circle with a 12px label", () => {
+    const a = actionButton();
+    expect(a.circle()).toContain("size-12");
+    expect(a.circle()).toContain("rounded-full");
+    expect(a.label()).toContain("text-xs");
+  });
+
+  it("shared glass recipes stay Uniwind-safe", () => {
+    const all = [
+      glassCard(),
+      glassCard({ strong: true }),
+      navItem({ active: true }).root(),
+      navItem().label(),
+      actionButton().root(),
+      actionButton().circle(),
+    ].join(" ");
+    expect(all).not.toMatch(/\b(grid|hover:|dark:|backdrop-|cursor-)/);
   });
 });

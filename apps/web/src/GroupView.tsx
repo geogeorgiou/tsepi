@@ -1,11 +1,10 @@
-import { canRemoveMember, formatCents, type Group } from "@fairshare/core";
+import { canRemoveMember, type Group, type Id } from "@fairshare/core";
 import { useExpenseForm, useFairshare, useGroup } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import {
   balance,
   balanceTone,
   bar,
-  card,
   cn,
   listItem,
   row,
@@ -13,15 +12,18 @@ import {
   tag,
   text,
 } from "@fairshare/theme/recipes";
+import { ArrowLeftRight } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Avatar, Button, Chip, Field, IconButton, Input, Select } from "./ui";
+import { Avatar, Button, Chip, Field, Glass, IconButton, Input, Money, Select } from "./ui";
 
 const Card = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className={card({ class: "md:p-6" })}>
+  <Glass as="section" className="gap-3 p-4 md:p-6">
     <h2 className={text({ variant: "h2" })}>{title}</h2>
     {children}
-  </section>
+  </Glass>
 );
+
+const pill = "rounded-full px-3 py-1.5 text-sm font-bold";
 
 export function GroupView({ groupId }: { groupId: string }) {
   const { dispatch } = useFairshare();
@@ -29,21 +31,49 @@ export function GroupView({ groupId }: { groupId: string }) {
   const [newMember, setNewMember] = useState("");
   if (!group || !summary) return null;
 
-  const money = (c: number) => formatCents(c, group.currency);
+  const cur = group.currency;
   const catColor = (c: string) => swatchAt(group.categories.indexOf(c));
-  const nameOf = (id: string) => group.members.find((m) => m.id === id)?.name ?? "?";
-  const hero = stat({ hero: true });
+  const nameOf = (id: Id) => group.members.find((m) => m.id === id)?.name ?? "?";
+  /** "You" for me, the name for anyone else. Lower-case when it isn't the subject. */
+  const who = (id: Id, subject = true) =>
+    id === group.meId ? (subject ? "You" : "you") : nameOf(id);
+  const mine = summary.members.find((m) => m.member.id === group.meId);
   const st = stat();
   const b = bar();
+  const setMe = (memberId: Id) => dispatch({ type: "setMe", groupId, memberId });
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className={text({ variant: "title" })}>{group.name}</h1>
-          <p className={text({ variant: "muted" })}>
-            {group.members.length} people · {group.expenses.length} expenses
+      <Glass
+        as="header"
+        radius="2xl"
+        className="flex-row flex-wrap items-end justify-between gap-4 p-6"
+      >
+        <div className="flex flex-col gap-2">
+          <p className={text({ variant: "label" })}>
+            {group.name} · {group.members.length} people · {group.expenses.length} expenses
           </p>
+          <Money cents={summary.totalCents} currency={cur} hero size={56} />
+          {mine && (
+            <div className={row({ wrap: true, class: "mt-1" })}>
+              {mine.balanceCents === 0 ? (
+                <span className={cn(pill, "border border-glass-border text-fg-muted")}>
+                  You're all settled
+                </span>
+              ) : mine.balanceCents > 0 ? (
+                <span className={cn(pill, "bg-positive-soft text-positive")}>
+                  You get back <Money cents={mine.balanceCents} currency={cur} />
+                </span>
+              ) : (
+                <span className={cn(pill, "border border-glass-border text-negative")}>
+                  You owe <Money cents={-mine.balanceCents} currency={cur} />
+                </span>
+              )}
+              <span className={cn(pill, "border border-glass-border font-semibold")}>
+                Your share <Money cents={mine.shareCents} currency={cur} />
+              </span>
+            </div>
+          )}
         </div>
         <div className={row()}>
           <label className={cn(row(), "text-sm")}>
@@ -66,28 +96,51 @@ export function GroupView({ groupId }: { groupId: string }) {
             Delete group
           </Button>
         </div>
-      </header>
+      </Glass>
+
+      {!mine && group.members.length > 0 && (
+        <Glass as="section" className="gap-2 p-4">
+          <h2 className={text({ variant: "h2" })}>Who are you in this group?</h2>
+          <p className={text({ variant: "muted" })}>
+            Pick yourself so balances read “you get back” and “you owe”.
+          </p>
+          <div className={row({ wrap: true })}>
+            {group.members.map((m) => (
+              <Chip key={m.id} label={m.name} onClick={() => setMe(m.id)} />
+            ))}
+          </div>
+        </Glass>
+      )}
 
       <section className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
-        <div className={hero.root()}>
-          <span className={hero.label()}>Total spent</span>
-          <span className={hero.value({ class: "text-xl" })}>{money(summary.totalCents)}</span>
-        </div>
         {summary.members.map((m) => (
-          <div key={m.member.id} className={st.root()}>
+          <Glass key={m.member.id} className="gap-0.5 p-4">
             <span className={st.label({ class: "flex items-center gap-2" })}>
-              <Avatar name={m.member.name} /> {m.member.name}
+              <Avatar name={m.member.name} /> {who(m.member.id)}
             </span>
-            <span className={st.value()}>{money(m.paidCents)}</span>
-            <span className={st.sub()}>paid · share {money(m.shareCents)}</span>
+            <span className={st.value()}>
+              <Money cents={m.paidCents} currency={cur} />
+            </span>
+            <span className={st.sub()}>
+              paid · share <Money cents={m.shareCents} currency={cur} />
+            </span>
             <span className={balance({ tone: balanceTone(m.balanceCents) })}>
-              {m.balanceCents === 0
-                ? "settled"
-                : m.balanceCents > 0
-                  ? `gets back ${money(m.balanceCents)}`
-                  : `owes ${money(-m.balanceCents)}`}
+              {m.balanceCents === 0 ? (
+                "settled"
+              ) : (
+                <>
+                  {m.member.id === group.meId
+                    ? m.balanceCents > 0
+                      ? "get back "
+                      : "owe "
+                    : m.balanceCents > 0
+                      ? "gets back "
+                      : "owes "}
+                  <Money cents={Math.abs(m.balanceCents)} currency={cur} />
+                </>
+              )}
             </span>
-          </div>
+          </Glass>
         ))}
       </section>
 
@@ -100,30 +153,50 @@ export function GroupView({ groupId }: { groupId: string }) {
               <p className={text({ variant: "muted" })}>Nothing yet — add the first one above.</p>
             )}
             <ul>
-              {group.expenses.map((e, i) => (
-                <li key={e.id} className={listItem({ first: i === 0 })}>
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="font-semibold">{e.description}</span>
-                    <span className={text({ variant: "caption" })}>
-                      {nameOf(e.paidBy)} paid · split {e.splitAmong.length} way
-                      {e.splitAmong.length > 1 ? "s" : ""}
-                      {e.category && (
-                        <span
-                          className={tag({ class: "ml-2 py-px" })}
-                          style={{ background: catColor(e.category) }}
-                        >
-                          {e.category}
+              {group.expenses.map((e, i) => {
+                const settlement = e.kind === "settlement";
+                const to = e.splitAmong[0] ?? "";
+                return (
+                  <li
+                    key={e.id}
+                    className={listItem({ first: i === 0, class: "border-glass-divider" })}
+                  >
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      {settlement ? (
+                        <span className="flex items-center gap-2 font-semibold">
+                          <ArrowLeftRight size={16} strokeWidth={2.6} aria-hidden="true" />
+                          {who(e.paidBy)} paid {who(to, false)}
                         </span>
+                      ) : (
+                        <span className="font-semibold">{e.description}</span>
                       )}
-                    </span>
-                  </div>
-                  <span className="font-bold tabular-nums">{money(e.amountCents)}</span>
-                  <IconButton
-                    aria-label="Delete expense"
-                    onClick={() => dispatch({ type: "deleteExpense", groupId, expenseId: e.id })}
-                  />
-                </li>
-              ))}
+                      <span className={text({ variant: "caption" })}>
+                        {settlement ? (
+                          "Settlement"
+                        ) : (
+                          <>
+                            {who(e.paidBy)} paid · split {e.splitAmong.length} way
+                            {e.splitAmong.length > 1 ? "s" : ""}
+                          </>
+                        )}
+                        {e.category && (
+                          <span
+                            className={tag({ class: "ml-2 py-px" })}
+                            style={{ background: catColor(e.category) }}
+                          >
+                            {e.category}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                    <Money cents={e.amountCents} currency={cur} className="font-bold" />
+                    <IconButton
+                      aria-label={settlement ? "Delete settlement" : "Delete expense"}
+                      onClick={() => dispatch({ type: "deleteExpense", groupId, expenseId: e.id })}
+                    />
+                  </li>
+                );
+              })}
             </ul>
           </Card>
         </div>
@@ -133,13 +206,44 @@ export function GroupView({ groupId }: { groupId: string }) {
             {summary.settlements.length === 0 ? (
               <p className={text({ variant: "muted" })}>Everyone is square. 🎉</p>
             ) : (
-              <ul>
-                {summary.settlements.map((s, i) => (
-                  <li key={i} className="flex items-center gap-1 py-2">
-                    <b>{nameOf(s.from)}</b> → <b>{nameOf(s.to)}</b>
-                    <span className="ml-auto font-bold tabular-nums">{money(s.amountCents)}</span>
-                  </li>
-                ))}
+              <ul className="flex flex-col gap-2">
+                {summary.settlements.map((s) => {
+                  const toMe = s.to === group.meId;
+                  const fromMe = s.from === group.meId;
+                  return (
+                    <li
+                      key={`${s.from}-${s.to}`}
+                      className="flex flex-wrap items-center gap-2 py-1"
+                    >
+                      <span className="flex-1 font-semibold">
+                        {who(s.from)} {fromMe ? "pay" : "pays"} {who(s.to, false)}
+                      </span>
+                      <Money
+                        cents={s.amountCents}
+                        currency={cur}
+                        className={cn(
+                          "font-bold",
+                          toMe && "text-positive",
+                          fromMe && "text-negative",
+                        )}
+                      />
+                      <Button
+                        className="px-3 py-1.5 text-sm"
+                        onClick={() =>
+                          dispatch({
+                            type: "recordSettlement",
+                            groupId,
+                            from: s.from,
+                            to: s.to,
+                            amountCents: s.amountCents,
+                          })
+                        }
+                      >
+                        Mark as paid
+                      </Button>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </Card>
@@ -150,7 +254,7 @@ export function GroupView({ groupId }: { groupId: string }) {
                 <div key={c.category} className="flex flex-col gap-1">
                   <div className={row({ between: true, class: "text-sm" })}>
                     <span>{c.category}</span>
-                    <span>{money(c.totalCents)}</span>
+                    <Money cents={c.totalCents} currency={cur} />
                   </div>
                   <div className={b.track()}>
                     <div
@@ -169,8 +273,23 @@ export function GroupView({ groupId }: { groupId: string }) {
           <Card title="People">
             <ul>
               {group.members.map((m) => (
-                <li key={m.id} className="flex items-center gap-2 py-1">
+                <li key={m.id} className="flex min-h-11 items-center gap-2 py-1">
                   <Avatar name={m.name} /> {m.name}
+                  {m.id === group.meId ? (
+                    <span
+                      className={text({ variant: "caption", class: "font-semibold text-primary" })}
+                    >
+                      You
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="min-h-11 rounded-sm px-2 text-xs font-semibold text-primary hover:bg-nav-active"
+                      onClick={() => setMe(m.id)}
+                    >
+                      That's me
+                    </button>
+                  )}
                   {canRemoveMember(group, m.id) && (
                     <IconButton
                       aria-label={`Remove ${m.name}`}
@@ -204,11 +323,11 @@ export function GroupView({ groupId }: { groupId: string }) {
 
 function AddExpense({ group }: { group: Group }) {
   const f = useExpenseForm(group);
-  const money = (c: number) => formatCents(c, group.currency);
 
   return (
-    <form
-      className={card({ class: "md:p-6" })}
+    <Glass
+      as="form"
+      className="gap-3 p-4 md:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         f.submit();
@@ -235,7 +354,7 @@ function AddExpense({ group }: { group: Group }) {
           <Select value={f.fields.paidBy} onChange={(e) => f.set.setPaidBy(e.target.value)}>
             {group.members.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name}
+                {m.id === group.meId ? `${m.name} (you)` : m.name}
               </option>
             ))}
           </Select>
@@ -266,7 +385,7 @@ function AddExpense({ group }: { group: Group }) {
           {group.members.map((m) => (
             <Chip
               key={m.id}
-              label={m.name}
+              label={m.id === group.meId ? "You" : m.name}
               selected={f.fields.splitAmong.includes(m.id)}
               onClick={() => f.set.toggleSplitMember(m.id)}
             />
@@ -276,12 +395,19 @@ function AddExpense({ group }: { group: Group }) {
 
       <div className={row({ between: true })}>
         <span className={f.error ? "text-xs text-danger" : text({ variant: "caption" })}>
-          {f.error ?? (f.perPersonCents ? `≈ ${money(f.perPersonCents)} each` : " ")}
+          {f.error ??
+            (f.perPersonCents ? (
+              <>
+                ≈ <Money cents={f.perPersonCents} currency={group.currency} /> each
+              </>
+            ) : (
+              " "
+            ))}
         </span>
         <Button intent="primary" type="submit" disabled={!f.canSubmit}>
           Add expense
         </Button>
       </div>
-    </form>
+    </Glass>
   );
 }
