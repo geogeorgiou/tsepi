@@ -1,4 +1,4 @@
-import { summarizeGroup } from "./split";
+import { categorySwatchIndex, summarizeGroup } from "./split";
 import type { AppState, Expense, Group, Id } from "./types";
 
 /**
@@ -57,6 +57,11 @@ export interface ActivityItem {
   /** Settlements only: who received the money. */
   toName?: string;
   toMe?: boolean;
+  /**
+   * A settlement I'm part of, signed from my side: +amount when I received it, −amount when I
+   * paid it. Show it signed and toned; null for expenses and for settlements between others.
+   */
+  mySignedCents: number | null;
   createdAt: number;
 }
 
@@ -112,7 +117,7 @@ export function summarizeOverview(
       swatchIndex: hash(g.id),
       myBalanceCents,
       categories: g.trackCategories
-        ? summary.byCategory.map((c) => ({ ...c, swatchIndex: g.categories.indexOf(c.category) }))
+        ? summary.byCategory.map((c) => ({ ...c, swatchIndex: categorySwatchIndex(g, c.category) }))
         : [],
     });
 
@@ -168,12 +173,15 @@ function activityItem(
     paidById: e.paidBy,
     paidByName: nameOf(e.paidBy),
     paidByMe: !!me && e.paidBy === me,
+    mySignedCents: null,
     createdAt: e.createdAt,
   };
   const to = e.splitAmong[0];
   if (item.kind === "settlement" && to !== undefined) {
     item.toName = nameOf(to);
     item.toMe = !!me && to === me;
+    if (item.toMe) item.mySignedCents = e.amountCents;
+    else if (item.paidByMe) item.mySignedCents = -e.amountCents;
   }
   return item;
 }

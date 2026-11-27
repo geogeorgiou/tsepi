@@ -191,6 +191,19 @@ Done when: a test screen renders glass over orbs in light and dark on iOS, Andro
 
 Rules for the implementer: never hand-edit `theme.css`; no `dark:` classes; no hover or grid in shared recipes; `@fairshare/core` changes are additive only.
 
+## Deviations
+
+What the build does differently from this spec, and why.
+
+- **Nav icons use `fg`, not white.** White icons fail contrast on light glass; `fg` is near-white in dark, so dark mode looks the same.
+- **Web dashboard "Settle up" scrolls to To settle** (and focuses its heading) instead of opening a sheet or picking a group.
+- **Mobile has Activity and Settle up tabs** in the tab bar, rendering the cross-group overview's activity and transfers.
+- **Web uses hash routes** (`#/`, `#/new`, `#/group/<id>`, `#/group/<id>/add|settle`) so pages are links and Back works.
+- **Web uses cards, not sheets:** add expense and Settle up are side-column cards on the group page; expense rows delete with a × button rather than a swipe.
+- **Orbs:** per-scheme opacity on each orb, `x` as a fraction of the container width (so they adapt to any width), and on mobile SVG radial gradients instead of blurred Views.
+- **Settlements (`recordSettlement`) are left out of paid and share**, as well as totals and categories: they only move balances, so "Your share" stays real consumption.
+- **`$` and `£` go before the amount** (`$12.00`, `−£5.00`); `€` stays after (`62.40 €`). `currencySymbol` returns the symbol and its position.
+
 ## Open questions
 
 - [ ] **Light mode:** ship dark-only glass first, or both palettes together? (Daylight Glass shows light works but reads as soft cards.)

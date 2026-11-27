@@ -1,4 +1,10 @@
-import { canRemoveMember, type Group, type Id } from "@fairshare/core";
+import {
+  balanceWord,
+  canRemoveMember,
+  categorySwatchIndex,
+  type Group,
+  type Id,
+} from "@fairshare/core";
 import { useExpenseForm, useFairshare, useGroup } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { balanceTone, cn, row, text } from "@fairshare/theme/recipes";
@@ -71,7 +77,7 @@ export function GroupScreen({
     setOpen(true);
   };
   const cur = group.currency;
-  const catColor = (c: string) => swatchAt(group.categories.indexOf(c));
+  const categorySwatch = (c: string) => swatchAt(categorySwatchIndex(group, c));
   const nameOf = (id: Id) => group.members.find((m) => m.id === id)?.name ?? "?";
   /** "You" for me, the name for anyone else. Lower-case when it isn't the subject. */
   const who = (id: Id, subject = true) =>
@@ -83,18 +89,8 @@ export function GroupScreen({
   const manyMembers = summary.members.length > 3;
 
   const memberCards = summary.members.map((m) => {
-    const isMe = m.member.id === group.meId;
     const tone = balanceTone(m.balanceCents);
-    const word =
-      m.balanceCents === 0
-        ? "settled"
-        : m.balanceCents > 0
-          ? isMe
-            ? "get back"
-            : "gets back"
-          : isMe
-            ? "owe"
-            : "owes";
+    const word = balanceWord(m.balanceCents, m.member.id === group.meId);
     return (
       <Glass
         key={m.member.id}
@@ -225,7 +221,7 @@ export function GroupScreen({
                 <View
                   key={c.category}
                   className="h-full rounded-full"
-                  style={{ flex: c.totalCents, backgroundColor: catColor(c.category) }}
+                  style={{ flex: c.totalCents, backgroundColor: categorySwatch(c.category) }}
                 />
               ))}
             </View>
@@ -237,7 +233,7 @@ export function GroupScreen({
                 >
                   <View
                     className="size-2 rounded-full"
-                    style={{ backgroundColor: catColor(c.category) }}
+                    style={{ backgroundColor: categorySwatch(c.category) }}
                   />
                   <Text className="flex-1 text-sm text-fg" numberOfLines={1}>
                     {c.category}
@@ -289,7 +285,7 @@ export function GroupScreen({
                 ) : e.category ? (
                   <View
                     className="size-10 items-center justify-center rounded-md"
-                    style={{ backgroundColor: catColor(e.category) }}
+                    style={{ backgroundColor: categorySwatch(e.category) }}
                   >
                     <Text className="text-xs font-bold text-on-swatch">
                       {e.category.slice(0, 2).toUpperCase()}

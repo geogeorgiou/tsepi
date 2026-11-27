@@ -152,6 +152,7 @@ export function Money({
     );
   }
   const p = formatCentsParts(cents, { signed });
+  const { symbol, position } = currencySymbol(currency);
   return (
     <span
       className={cn("font-extrabold tracking-tighter whitespace-nowrap tabular-nums", className)}
@@ -159,13 +160,20 @@ export function Money({
       aria-label={formatMoney(cents, currency, { signed })}
     >
       {p.sign}
+      {position === "before" && (
+        <span className="mr-[0.05em] font-bold" style={{ fontSize: "0.5em" }}>
+          {symbol}
+        </span>
+      )}
       {p.int}
       <span className="text-fg-muted" style={{ fontSize: "0.57em" }}>
         .{p.dec}
       </span>
-      <span className="ml-[0.1em] font-bold" style={{ fontSize: "0.5em" }}>
-        {currencySymbol(currency)}
-      </span>
+      {position === "after" && (
+        <span className="ml-[0.1em] font-bold" style={{ fontSize: "0.5em" }}>
+          {symbol}
+        </span>
+      )}
     </span>
   );
 }
@@ -358,7 +366,7 @@ export type PillIntent = keyof typeof pillIntent;
 /** Class string for a 48px labelled pill, for `<a>` and `<button>` alike. */
 export const pill = (intent: PillIntent = "default", className?: string) =>
   cn(
-    "flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-[15px] whitespace-nowrap active:opacity-80 disabled:opacity-45",
+    "flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-md whitespace-nowrap active:opacity-80 disabled:opacity-45",
     pillIntent[intent],
     className,
   );
@@ -395,7 +403,7 @@ export function CategoryBar({
   className?: string;
 }) {
   return (
-    <div aria-hidden="true" className={cn("flex h-1.5 gap-[3px]", className)}>
+    <div aria-hidden="true" className={cn("flex h-1.5 gap-0.75", className)}>
       {parts.length === 0 ? (
         <div className="flex-1 rounded-full bg-fg/10" />
       ) : (
@@ -435,10 +443,10 @@ export function SideNav({ children }: { children: ReactNode }) {
 export function BrandMark() {
   const mark = brandMark();
   return (
-    <div className="flex shrink-0 items-center gap-2.5 px-2 pt-1 pb-[18px] max-[839px]:py-0 max-[839px]:pr-3">
+    <div className="flex shrink-0 items-center gap-2.5 px-2 pt-1 pb-4.5 max-[839px]:py-0 max-[839px]:pr-3">
       <span
         aria-hidden="true"
-        className={cn(mark.root(), mark.label(), "size-9 rounded-[10px] font-extrabold")}
+        className={cn(mark.root(), mark.label(), "size-9 rounded-md font-extrabold")}
       >
         ⅓
       </span>
@@ -470,7 +478,7 @@ export function NavLink({
       className={cn(
         n.root(),
         n.label(),
-        "shrink-0 justify-start rounded-[14px] text-[15px]",
+        "shrink-0 justify-start rounded-[14px] text-md",
         !active && "hover:bg-glass",
       )}
     >

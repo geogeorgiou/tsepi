@@ -1,4 +1,11 @@
-import { canRemoveMember, type Expense, type Group, type Id } from "@fairshare/core";
+import {
+  balanceWord,
+  canRemoveMember,
+  categorySwatchIndex,
+  type Expense,
+  type Group,
+  type Id,
+} from "@fairshare/core";
 import { useExpenseForm, useFairshare, useGroup } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { cn, row, text } from "@fairshare/theme/recipes";
@@ -20,7 +27,7 @@ import {
   Tile,
 } from "./ui";
 
-const pill = "rounded-full px-3 py-1.5 text-[13px]";
+const pill = "rounded-full px-3 py-1.5 text-sm";
 const ADD_ID = "add-expense";
 const SETTLE_ID = "settle-up";
 
@@ -92,7 +99,7 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
   const mine = summary.members.find((m) => m.member.id === group.meId);
   const setMe = (memberId: Id) => dispatch({ type: "setMe", groupId, memberId });
   const spending = group.expenses.filter((e) => e.kind !== "settlement").length;
-  const catColor = (c: string) => swatchAt(group.categories.indexOf(c));
+  const categorySwatch = (c: string) => swatchAt(categorySwatchIndex(group, c));
   const showCategories = group.trackCategories && summary.byCategory.length > 0;
 
   return (
@@ -194,22 +201,12 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
         {/* Member balances: 3 across, scrolling sideways past 3. */}
         <ul aria-label="Balances" className="-mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1">
           {summary.members.map((m) => {
-            const me = m.member.id === group.meId;
-            const word =
-              m.balanceCents === 0
-                ? "settled"
-                : m.balanceCents > 0
-                  ? me
-                    ? "get back"
-                    : "gets back"
-                  : me
-                    ? "owe"
-                    : "owes";
+            const word = balanceWord(m.balanceCents, m.member.id === group.meId);
             return (
               <li key={m.member.id} className="flex w-[calc((100%-20px)/3)] shrink-0 snap-start">
-                <Glass radius="lg" className="min-w-0 flex-1 gap-1.5 rounded-[20px] p-3">
+                <Glass radius="lg" className="min-w-0 flex-1 gap-1.5 p-3">
                   <Avatar name={m.member.name} size={28} />
-                  <span className="truncate text-[13px] font-semibold">{who(m.member.id)}</span>
+                  <span className="truncate text-sm font-semibold">{who(m.member.id)}</span>
                   <span className="truncate text-xs text-fg-muted">
                     paid <Money cents={m.paidCents} currency={cur} />
                   </span>
@@ -238,16 +235,16 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
               parts={summary.byCategory.map((c) => ({
                 key: c.category,
                 cents: c.totalCents,
-                color: catColor(c.category),
+                color: categorySwatch(c.category),
               }))}
             />
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               {summary.byCategory.map((c) => (
                 <li key={c.category} className="flex min-w-0 items-center gap-2">
                   <span
                     aria-hidden="true"
                     className="size-2 shrink-0 rounded-full"
-                    style={{ background: catColor(c.category) }}
+                    style={{ background: categorySwatch(c.category) }}
                   />
                   <span className="min-w-0 flex-1 truncate">{c.category}</span>
                   <Money cents={c.totalCents} currency={cur} className="font-semibold" />
@@ -274,7 +271,7 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
                   first={i === 0}
                   currency={cur}
                   who={who}
-                  color={e.category ? catColor(e.category) : undefined}
+                  color={e.category ? categorySwatch(e.category) : undefined}
                   onDelete={() => dispatch({ type: "deleteExpense", groupId, expenseId: e.id })}
                 />
               ))}
@@ -290,7 +287,7 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
           {summary.settlements.length === 0 ? (
             <p className={text({ variant: "muted" })}>Everyone is square.</p>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col">
               {summary.settlements.map((s) => {
                 const toMe = s.to === group.meId;
                 const fromMe = s.from === group.meId;
@@ -298,21 +295,21 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
                 return (
                   <li
                     key={`${s.from}-${s.to}`}
-                    className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[18px] bg-glass p-3 reduce-transparency:bg-surface-alt"
+                    className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-glass-divider py-3 first:border-t-0"
                   >
                     <Avatar name={nameOf(fromMe ? s.to : s.from)} size={36} />
-                    <span className="min-w-32 flex-1 text-[15px] font-semibold">{phrase}</span>
+                    <span className="min-w-32 flex-1 text-md font-semibold">{phrase}</span>
                     <Money
                       cents={s.amountCents}
                       currency={cur}
                       className={cn(
-                        "text-[15px] font-bold",
+                        "text-md font-bold",
                         toMe && "text-positive",
                         fromMe && "text-negative",
                       )}
                     />
                     <Button
-                      className="ml-auto rounded-full border-primary/40 bg-glass px-4 text-sm text-primary hover:bg-nav-active"
+                      className="ml-auto rounded-full border-primary/40 bg-transparent px-4 text-sm text-primary hover:bg-nav-active"
                       aria-label={`Mark as paid: ${phrase}`}
                       onClick={() =>
                         dispatch({
@@ -371,7 +368,7 @@ function ExpenseRow({
         </Tile>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-[15px] font-semibold">
+        <span className="truncate text-md font-semibold">
           {settlement ? `${who(e.paidBy)} paid ${who(to, false)}` : e.description}
         </span>
         <span className="truncate text-xs text-fg-muted">
@@ -379,7 +376,7 @@ function ExpenseRow({
           {e.category && ` · ${e.category}`}
         </span>
       </div>
-      <Money cents={e.amountCents} currency={currency} className="text-[15px] font-bold" />
+      <Money cents={e.amountCents} currency={currency} className="text-md font-bold" />
       <IconButton
         aria-label={settlement ? "Delete settlement" : `Delete ${e.description}`}
         onClick={onDelete}

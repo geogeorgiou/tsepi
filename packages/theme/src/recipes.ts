@@ -124,6 +124,14 @@ export const listItem = tv({
   variants: { first: { true: "border-t-0" } },
 });
 
+/** Radius variants shared by `glassCard` and its solid stand-in, so both keep the same shape. */
+const glassRadius = {
+  lg: "rounded-lg",
+  xl: "rounded-xl",
+  "2xl": "rounded-2xl",
+  full: "rounded-full",
+} as const;
+
 /**
  * Frosted glass surface. The platform `Glass` component adds the blur (web: `backdrop-blur-lg`
  * plus fallbacks; mobile: expo-blur) and the solid fallback. Never put glass inside glass.
@@ -131,7 +139,7 @@ export const listItem = tv({
 export const glassCard = tv({
   base: "flex flex-col overflow-hidden rounded-xl border border-glass-border bg-glass",
   variants: {
-    radius: { lg: "rounded-lg", xl: "rounded-xl", "2xl": "rounded-2xl", full: "rounded-full" },
+    radius: glassRadius,
     /** Denser fill: tab bar, floating buttons. */
     strong: { true: "bg-glass-strong" },
   },
@@ -142,7 +150,7 @@ export type GlassRadius = NonNullable<VariantProps<typeof glassCard>["radius"]>;
 export const solidCard = tv({
   base: "flex flex-col overflow-hidden rounded-xl border border-border bg-surface",
   variants: {
-    radius: { lg: "rounded-lg", xl: "rounded-xl", "2xl": "rounded-2xl", full: "rounded-full" },
+    radius: glassRadius,
   },
 });
 

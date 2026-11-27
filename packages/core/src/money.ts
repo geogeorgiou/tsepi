@@ -47,7 +47,7 @@ export interface MoneyParts {
 /**
  * Pieces of an amount for the glass UI's money format (`62.40 €`, `+62.40 €`, `−38.50 €`), so
  * apps can style the integer, decimals and symbol separately without slicing strings.
- * Deliberately not locale-aware: "." decimals, "," thousands, symbol after the amount.
+ * Deliberately not locale-aware: "." decimals, "," thousands; `currencySymbol` says where the symbol goes.
  */
 export function formatCentsParts(cents: number, { signed = false } = {}): MoneyParts {
   const abs = Math.round(Math.abs(cents));
@@ -56,13 +56,27 @@ export function formatCentsParts(cents: number, { signed = false } = {}): MoneyP
   return { sign, int, dec: String(abs % 100).padStart(2, "0") };
 }
 
-/** Symbol shown after the amount. EUR is the norm; other group currencies keep their own. */
-export function currencySymbol(currency = "EUR"): string {
-  return ({ EUR: "€", USD: "$", GBP: "£" } as Record<string, string>)[currency] ?? currency;
+export interface CurrencySymbol {
+  symbol: string;
+  /** "before" hugs the amount after the sign (`−£5.00`); "after" follows it with a space (`62.40 €`). */
+  position: "before" | "after";
 }
 
-/** One-line money string in the glass format: `1,248.60 €`, `−38.50 €`. */
+const SYMBOLS: Record<string, CurrencySymbol> = {
+  EUR: { symbol: "€", position: "after" },
+  USD: { symbol: "$", position: "before" },
+  GBP: { symbol: "£", position: "before" },
+};
+
+/** A currency's symbol and which side of the amount it goes. Unknown codes go after, as the code. */
+export function currencySymbol(currency = "EUR"): CurrencySymbol {
+  return SYMBOLS[currency] ?? { symbol: currency, position: "after" };
+}
+
+/** One-line money string in the glass format: `1,248.60 €`, `−38.50 €`, `+$3.00`. */
 export function formatMoney(cents: number, currency = "EUR", opts?: { signed?: boolean }): string {
   const p = formatCentsParts(cents, opts);
-  return `${p.sign}${p.int}.${p.dec} ${currencySymbol(currency)}`;
+  const { symbol, position } = currencySymbol(currency);
+  const amount = `${p.int}.${p.dec}`;
+  return position === "before" ? `${p.sign}${symbol}${amount}` : `${p.sign}${amount} ${symbol}`;
 }

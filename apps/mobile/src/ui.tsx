@@ -205,6 +205,8 @@ export function Money({
     );
   }
   const p = formatCentsParts(cents, { signed });
+  const { symbol, position } = currencySymbol(currency);
+  const symbolStyle = { fontSize: Math.round(size * 0.5) };
   return (
     <Text
       accessibilityLabel={label}
@@ -212,14 +214,21 @@ export function Money({
       style={[tabular, { fontSize: size, lineHeight: size * 1.1, letterSpacing: -size * 0.04 }]}
     >
       {p.sign}
+      {position === "before" && (
+        <Text className="font-bold" style={symbolStyle}>
+          {symbol}
+        </Text>
+      )}
       {p.int}
       <Text className="text-fg-muted" style={{ fontSize: Math.round(size * 0.57) }}>
         .{p.dec}
       </Text>
-      <Text className="font-bold" style={{ fontSize: Math.round(size * 0.5) }}>
-        {" "}
-        {currencySymbol(currency)}
-      </Text>
+      {position === "after" && (
+        <Text className="font-bold" style={symbolStyle}>
+          {" "}
+          {symbol}
+        </Text>
+      )}
     </Text>
   );
 }
@@ -538,7 +547,7 @@ export function Sheet({
           accessibilityRole="button"
           accessibilityLabel="Close"
           onPress={onClose}
-          style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0, 0, 0, 0.35)" }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: palette.scrim }]}
         />
         <Glass
           strong
