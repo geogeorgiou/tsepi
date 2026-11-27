@@ -50,7 +50,7 @@ export function Dashboard() {
         className="flex-row flex-wrap items-end justify-between gap-7 p-6 sm:p-8"
       >
         <div className="flex flex-col gap-2.5">
-          <span id="net-label" className="text-[15px] font-medium text-fg-muted">
+          <span id="net-label" className="text-md font-medium text-fg-muted">
             Net across {net.groupCount} group{net.groupCount === 1 ? "" : "s"}
           </span>
           <Money cents={net.cents} signed hero size="clamp(48px, 14vw, 72px)" />
@@ -119,7 +119,7 @@ export function Dashboard() {
           )}
         </Glass>
 
-        <Glass as="section" aria-labelledby="settle-heading" className="gap-3.5 px-5 py-[22px]">
+        <Glass as="section" aria-labelledby="settle-heading" className="gap-3.5 px-5 py-5.5">
           <div className="flex items-baseline justify-between gap-3">
             <h2
               id="settle-heading"
@@ -129,7 +129,7 @@ export function Dashboard() {
             >
               To settle
             </h2>
-            <span className="text-[13px] text-fg-muted">
+            <span className="text-sm text-fg-muted">
               {toSettle.length} transfer{toSettle.length === 1 ? "" : "s"}
             </span>
           </div>
@@ -177,7 +177,7 @@ export function Dashboard() {
                     {g.initials}
                   </Tile>
                   <span className="flex-1 font-semibold">{g.name}</span>
-                  <span className="text-[13px] text-fg-muted">{g.memberCount} people</span>
+                  <span className="text-sm text-fg-muted">{g.memberCount} people</span>
                 </a>
               </li>
             ))}
@@ -191,7 +191,7 @@ export function Dashboard() {
 function GroupCard({ group: g }: { group: OverviewGroup }) {
   return (
     <a href={href.group(g.id)} className="flex flex-1 rounded-xl">
-      <Glass className="flex-1 gap-[18px] p-5 hover:bg-glass-strong">
+      <Glass className="flex-1 gap-4.5 p-5 hover:bg-glass-strong">
         <div className="flex items-center justify-between gap-3">
           <Tile color={swatchAt(g.swatchIndex)}>{g.initials}</Tile>
           {g.myBalanceCents === null ? (
@@ -210,7 +210,7 @@ function GroupCard({ group: g }: { group: OverviewGroup }) {
         </div>
         <div className="flex flex-col gap-1">
           <span className="text-md font-semibold">{g.name}</span>
-          <span className="text-[13px] text-fg-muted">
+          <span className="text-sm text-fg-muted">
             {g.memberCount} {g.memberCount === 1 ? "person" : "people"} ·{" "}
             <Money cents={g.totalCents} currency={g.currency} /> spent
           </span>
@@ -238,10 +238,10 @@ function ActivityRow({ item: a, first }: { item: ActivityItem; first: boolean })
         href={href.group(a.groupId)}
         className="flex min-h-11 min-w-0 flex-1 flex-col justify-center gap-0.5"
       >
-        <span className="truncate text-[15px] font-semibold">
+        <span className="truncate text-md font-semibold">
           {settlement ? `${payer} paid ${a.toMe ? "you" : (a.toName ?? "?")}` : a.description}
         </span>
-        <span className="truncate text-[13px] text-fg-muted">
+        <span className="truncate text-sm text-fg-muted">
           {settlement ? "Settlement" : `${payer} paid`} · {a.groupName}
         </span>
       </a>
@@ -262,15 +262,15 @@ function TransferRow({ transfer: t }: { transfer: MyTransfer }) {
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-glass-divider py-3 first:border-t-0">
       <Avatar name={t.counterpartyName} size={36} />
       <span className="flex min-w-32 flex-1 flex-col">
-        <span className="text-[15px] font-semibold">
+        <span className="text-md font-semibold">
           {paysMe ? `${t.counterpartyName} pays you` : `You pay ${t.counterpartyName}`}
         </span>
-        <span className="truncate text-[13px] text-fg-muted">{t.groupName}</span>
+        <span className="truncate text-sm text-fg-muted">{t.groupName}</span>
       </span>
       <Money
         cents={t.amountCents}
         currency={t.currency}
-        className={cn("text-[15px] font-bold", paysMe ? "text-positive" : "text-negative")}
+        className={cn("text-md font-bold", paysMe ? "text-positive" : "text-negative")}
       />
       <Button
         className="ml-auto rounded-full border-primary/40 bg-transparent px-4 text-sm text-primary hover:bg-nav-active"

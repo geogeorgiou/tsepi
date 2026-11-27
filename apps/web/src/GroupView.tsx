@@ -27,7 +27,7 @@ import {
   Tile,
 } from "./ui";
 
-const pill = "rounded-full px-3 py-1.5 text-[13px]";
+const pill = "rounded-full px-3 py-1.5 text-sm";
 const ADD_ID = "add-expense";
 const SETTLE_ID = "settle-up";
 
@@ -206,7 +206,7 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
               <li key={m.member.id} className="flex w-[calc((100%-20px)/3)] shrink-0 snap-start">
                 <Glass radius="lg" className="min-w-0 flex-1 gap-1.5 p-3">
                   <Avatar name={m.member.name} size={28} />
-                  <span className="truncate text-[13px] font-semibold">{who(m.member.id)}</span>
+                  <span className="truncate text-sm font-semibold">{who(m.member.id)}</span>
                   <span className="truncate text-xs text-fg-muted">
                     paid <Money cents={m.paidCents} currency={cur} />
                   </span>
@@ -238,7 +238,7 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
                 color: categorySwatch(c.category),
               }))}
             />
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               {summary.byCategory.map((c) => (
                 <li key={c.category} className="flex min-w-0 items-center gap-2">
                   <span
@@ -298,12 +298,12 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
                     className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-glass-divider py-3 first:border-t-0"
                   >
                     <Avatar name={nameOf(fromMe ? s.to : s.from)} size={36} />
-                    <span className="min-w-32 flex-1 text-[15px] font-semibold">{phrase}</span>
+                    <span className="min-w-32 flex-1 text-md font-semibold">{phrase}</span>
                     <Money
                       cents={s.amountCents}
                       currency={cur}
                       className={cn(
-                        "text-[15px] font-bold",
+                        "text-md font-bold",
                         toMe && "text-positive",
                         fromMe && "text-negative",
                       )}
@@ -368,7 +368,7 @@ function ExpenseRow({
         </Tile>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-[15px] font-semibold">
+        <span className="truncate text-md font-semibold">
           {settlement ? `${who(e.paidBy)} paid ${who(to, false)}` : e.description}
         </span>
         <span className="truncate text-xs text-fg-muted">
@@ -376,7 +376,7 @@ function ExpenseRow({
           {e.category && ` · ${e.category}`}
         </span>
       </div>
-      <Money cents={e.amountCents} currency={currency} className="text-[15px] font-bold" />
+      <Money cents={e.amountCents} currency={currency} className="text-md font-bold" />
       <IconButton
         aria-label={settlement ? "Delete settlement" : `Delete ${e.description}`}
         onClick={onDelete}
