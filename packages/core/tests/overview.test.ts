@@ -117,6 +117,43 @@ describe("overview groups", () => {
   });
 });
 
+describe("overview group categories", () => {
+  const categorized =
+    (groupId: string, description: string, euros: number, category: string) =>
+    (s: AppState): Action => ({
+      type: "addExpense",
+      groupId,
+      expense: {
+        description,
+        amountCents: euros * 100,
+        paidBy: id(s, groupId, "Me"),
+        splitAmong: [id(s, groupId, "Me"), id(s, groupId, "Ben")],
+        category,
+      },
+    });
+
+  it("breaks a tracked group's spending down by category, biggest first, coloured by position", () => {
+    const s = build([
+      group("trip", "Trip", ["Me", "Ben"], "Me"),
+      (): Action => ({ type: "setTrackCategories", groupId: "trip", enabled: true }),
+      categorized("trip", "Fuel", 30, "Gas"),
+      categorized("trip", "Dinner", 50, "Food"),
+      categorized("trip", "Lunch", 20, "Food"),
+      settle("trip", "Ben", "Me", 10),
+    ]);
+    const trip = summarizeOverview(s).groups[0]!;
+    // Default categories are Food, Supermarket, Gas: Food is swatch 0, Gas swatch 2.
+    expect(trip.categories).toEqual([
+      { category: "Food", totalCents: 7000, swatchIndex: 0 },
+      { category: "Gas", totalCents: 3000, swatchIndex: 2 },
+    ]);
+  });
+
+  it("has no breakdown when the group doesn't track categories", () => {
+    expect(summarizeOverview(world()).groups.every((g) => g.categories.length === 0)).toBe(true);
+  });
+});
+
 describe("overview activity", () => {
   it("shows the latest expenses and settlements across groups, newest first, up to the limit", () => {
     const w = world();
@@ -160,6 +197,23 @@ describe("overview to settle", () => {
     );
     expect(o.toSettle).toHaveLength(4);
     expect(o.toSettle.find((t) => t.groupId === "ski")!.currency).toBe("USD");
+  });
+
+  it("carries who pays whom, so marking it as paid clears it", () => {
+    const w = world();
+    const flat = summarizeOverview(w).toSettle.find((t) => t.groupId === "flat")!;
+    expect(flat).toMatchObject({ fromId: id(w, "flat", "Me"), toId: id(w, "flat", "Dana") });
+
+    const paid = reducer(w, {
+      type: "recordSettlement",
+      groupId: flat.groupId,
+      from: flat.fromId,
+      to: flat.toId,
+      amountCents: flat.amountCents,
+    });
+    const o = summarizeOverview(paid);
+    expect(o.toSettle.some((t) => t.groupId === "flat")).toBe(false);
+    expect(o.net.cents).toBe(6000);
   });
 
   it("leaves out groups without me and transfers between other people", () => {
