@@ -27,7 +27,7 @@ interface Ctx {
   state: AppState;
   ready: boolean;
   dispatch: (a: Action) => void;
-  createGroup: (name: string, memberNames: string[], currency?: string) => Id;
+  createGroup: (name: string, memberNames: string[], currency?: string, me?: number | string) => Id;
 }
 
 const FairshareContext = createContext<Ctx | null>(null);
@@ -63,11 +63,14 @@ export function FairshareProvider({
     if (ready) void storageRef.current.save(JSON.stringify(state));
   }, [state, ready]);
 
-  const createGroup = useCallback((name: string, memberNames: string[], currency?: string) => {
-    const id = createId();
-    dispatch({ type: "createGroup", id, name, memberNames, currency });
-    return id;
-  }, []);
+  const createGroup = useCallback(
+    (name: string, memberNames: string[], currency?: string, me?: number | string) => {
+      const id = createId();
+      dispatch({ type: "createGroup", id, name, memberNames, currency, me });
+      return id;
+    },
+    [],
+  );
 
   const value = useMemo(
     () => ({ state, ready, dispatch, createGroup }),

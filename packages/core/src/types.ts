@@ -27,6 +27,11 @@ export interface Group {
   trackCategories: boolean;
   categories: string[];
   createdAt: number;
+  /**
+   * The member who is the person using this device. Unset on groups saved before it existed
+   * (and until they pick): such groups have no personal balance and stay out of the overview net.
+   */
+  meId?: Id;
 }
 
 export interface AppState {

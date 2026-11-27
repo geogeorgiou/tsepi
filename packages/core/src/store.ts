@@ -13,7 +13,16 @@ export function createId(): Id {
 
 export type Action =
   | { type: "hydrate"; state: AppState }
-  | { type: "createGroup"; id: Id; name: string; memberNames: string[]; currency?: string }
+  | {
+      type: "createGroup";
+      id: Id;
+      name: string;
+      memberNames: string[];
+      currency?: string;
+      /** Which member is me: an index into `memberNames`, or a name among them. */
+      me?: number | string;
+    }
+  | { type: "setMe"; groupId: Id; memberId: Id }
   | { type: "renameGroup"; groupId: Id; name: string }
   | { type: "deleteGroup"; groupId: Id }
   | { type: "addMember"; groupId: Id; name: string }
@@ -56,6 +65,10 @@ export function reducer(state: AppState, action: Action): AppState {
         .map(clean)
         .filter((n) => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase()))
         .map((n) => ({ id: createId(), name: n }));
+      const meName = clean(
+        typeof action.me === "number" ? (action.memberNames[action.me] ?? "") : (action.me ?? ""),
+      ).toLowerCase();
+      const meId = meName ? members.find((m) => m.name.toLowerCase() === meName)?.id : undefined;
       const group: Group = {
         id: action.id,
         name,
@@ -65,9 +78,15 @@ export function reducer(state: AppState, action: Action): AppState {
         trackCategories: false,
         categories: [...DEFAULT_CATEGORIES],
         createdAt: Date.now(),
+        ...(meId && { meId }),
       };
       return { ...state, groups: [group, ...state.groups] };
     }
+
+    case "setMe":
+      return updateGroup(state, action.groupId, (g) =>
+        g.members.some((m) => m.id === action.memberId) ? { ...g, meId: action.memberId } : g,
+      );
 
     case "renameGroup":
       return clean(action.name)
@@ -87,7 +106,11 @@ export function reducer(state: AppState, action: Action): AppState {
     case "removeMember":
       return updateGroup(state, action.groupId, (g) =>
         canRemoveMember(g, action.memberId)
-          ? { ...g, members: g.members.filter((m) => m.id !== action.memberId) }
+          ? {
+              ...g,
+              members: g.members.filter((m) => m.id !== action.memberId),
+              meId: g.meId === action.memberId ? undefined : g.meId,
+            }
           : g,
       );
 
