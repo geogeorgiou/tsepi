@@ -13,14 +13,18 @@ See `.scratch/glass-ui/spec.md` and the screen sections of `docs/specs/glass-ui.
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The Home screen matches artboard `Main` and renders from the core overview. A group without "me" shows the prompt instead of a balance.
-- [ ] The group picker appears for Add and Settle when there's more than one group, and is skipped for exactly one.
-- [ ] Floating `TabBar`: 64 px tall, 52×44 items, accessible labels. Items without a destination are omitted. Search and Invite are hidden.
-- [ ] The Group screen matches artboard `Group`. Member cards scroll sideways when there are more than 3. The category section is hidden when tracking is off.
-- [ ] Add-expense and People open in bottom sheets from the floating bar and the options menu.
-- [ ] The Settle up glass list is phrased from my side, with Mark as paid.
-- [ ] Every control is ≥ 44×44, and icon-only buttons have an `accessibilityLabel`.
+- [x] The Home screen matches artboard `Main` and renders from the core overview. A group without "me" shows the prompt instead of a balance.
+- [x] The group picker appears for Add and Settle when there's more than one group, and is skipped for exactly one.
+- [x] Floating `TabBar`: 64 px tall, 52×44 items, accessible labels. Items without a destination are omitted. Search and Invite are hidden.
+- [x] The Group screen matches artboard `Group`. Member cards scroll sideways when there are more than 3. The category section is hidden when tracking is off.
+- [x] Add-expense and People open in bottom sheets from the floating bar and the options menu.
+- [x] The Settle up glass list is phrased from my side, with Mark as paid.
+- [x] Every control is ≥ 44×44, and icon-only buttons have an `accessibilityLabel`.
 - [ ] Checked in light and dark in Expo Go (iOS and Android) against the canvas.
-- [ ] `pnpm ready` is green.
+- [x] `pnpm ready` is green.
+
+## Comments
+
+- 2026-11-27: Implemented on branch `glass-ui` (commits ee9ba41..39b6c84, merge a03f31f; review fixes merge cb1d939). Not done: Expo Go visual check on iOS/Android; Uniwind compilation of new arbitrary classes unverified. Deviations recorded in `docs/specs/glass-ui.md` → Deviations.

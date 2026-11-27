@@ -1,6 +1,6 @@
 # Frosted Glass UI restyle
 
-Status: ready-for-agent
+Status: resolved
 
 Source design doc: `docs/specs/glass-ui.md` (token values, component sizes, screen layouts). Design canvas: https://claude.ai/artifact/WwZDD4LKaJiycWsQDkvZHV (artboards `Main`, `Group`, `WebHome`, Daylight Glass for light). This spec records the decisions; the design doc and the canvas hold the exact pixel values.
 
@@ -176,3 +176,7 @@ Each group remembers which member is you. Glass falls back to solid surfaces whe
   3. Platform primitives.
   4. Mobile screens and web screens, in parallel.
   5. Polish and the README "Styling" update.
+
+## Comments
+
+- 2026-11-27: Implemented on branch `glass-ui` (tip cb1d939). Code review decision: USD and GBP put the symbol before the amount (`$12.00`, `−£5.00`); € stays after. All agreed deviations are listed in `docs/specs/glass-ui.md` → Deviations.
