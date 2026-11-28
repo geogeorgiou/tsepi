@@ -15,8 +15,10 @@ The member who is the person using this device (`meId`). It is picked on create 
 and on data saved before "me" existed, the group has no personal balance and stays out of the overview net.
 
 **Expense**
-Money one member paid that is split equally among some members of the group (`splitAmong`). It counts toward the
-group total, categories, paid and share.
+Money one member paid that is split equally among at least two members of the group (`splitAmong`), so a group
+needs two members before it can have one. `expenseSchema` enforces this in the form and the reducer. It counts toward
+the group total, categories, paid and share. Expenses saved before the rule existed may split among one member and
+still load.
 
 **Settlement**
 A recorded payback ("Mark as paid"): `from` paid `to` back outside the app. Stored as an expense with

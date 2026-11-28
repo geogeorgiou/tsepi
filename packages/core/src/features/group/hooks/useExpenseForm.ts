@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useFairshare } from "#shared/hooks/useFairshare";
 import type { Group, Id } from "#shared/types";
+import { EXPENSE_ERRORS, MIN_SPLIT, expenseSchema } from "#shared/utils/expense";
 import { parseAmountToCents } from "#shared/utils/money";
 import { OTHER_CATEGORY } from "#shared/utils/store";
 
@@ -34,32 +35,26 @@ export function useExpenseForm(group: Group) {
     category === OTHER_CATEGORY ? customCategory.trim() || OTHER_CATEGORY : category;
   const orderedSplit = memberIds.filter((id) => splitAmong.includes(id));
 
-  const error =
-    group.members.length === 0
-      ? "Add people to the group first"
-      : amount && amountCents === null
-        ? "Enter a valid amount"
-        : orderedSplit.length === 0
-          ? "Pick at least one person to split with"
-          : null;
-  const canSubmit = !error && amountCents !== null && !!paidBy;
+  const parsed = expenseSchema(memberIds).safeParse({
+    description,
+    amountCents,
+    paidBy,
+    splitAmong: orderedSplit,
+    category: group.trackCategories ? resolvedCategory : undefined,
+  });
+  const issue = parsed.success
+    ? null
+    : parsed.error.issues.find((i) => amount || i.message !== EXPENSE_ERRORS.amount);
+
+  const error = memberIds.length < MIN_SPLIT ? EXPENSE_ERRORS.members : (issue?.message ?? null);
+  const canSubmit = parsed.success;
 
   const perPersonCents =
     amountCents && orderedSplit.length ? Math.floor(amountCents / orderedSplit.length) : 0;
 
   const submit = () => {
-    if (!canSubmit || amountCents === null) return false;
-    dispatch({
-      type: "addExpense",
-      groupId: group.id,
-      expense: {
-        description,
-        amountCents,
-        paidBy,
-        splitAmong: orderedSplit,
-        category: group.trackCategories ? resolvedCategory : undefined,
-      },
-    });
+    if (!parsed.success) return false;
+    dispatch({ type: "addExpense", groupId: group.id, expense: parsed.data });
     setDescription("");
     setAmount("");
     setCustomCategory("");

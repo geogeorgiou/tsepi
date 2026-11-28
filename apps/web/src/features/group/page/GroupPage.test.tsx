@@ -116,6 +116,24 @@ describe("GroupPage add expense", () => {
     expect(splitChips().map((c) => c.textContent)).toEqual(["✓ You", "✓ Ben", "✓ Cleo"]);
   });
 
+  it("won't add an expense split with only one person", async () => {
+    const { user, saved } = await renderGroup("Ana");
+    const form = addForm();
+    const submit = within(form).getByRole("button", { name: "Add expense" });
+    await user.type(within(form).getByLabelText("Amount (EUR)"), "10");
+    await user.click(within(form).getByRole("button", { name: "✓ Ben" }));
+    await user.click(within(form).getByRole("button", { name: "✓ Cleo" }));
+    expect(splitChips().map((c) => c.textContent)).toEqual(["✓ You", "Ben", "Cleo"]);
+    expect(form).toHaveTextContent("Pick at least 2 people to split with");
+    expect(submit).toBeDisabled();
+    await user.click(submit);
+    expect(saved().groups[0]!.expenses).toHaveLength(0);
+
+    await user.click(within(form).getByRole("button", { name: "Ben" }));
+    expect(form).not.toHaveTextContent("Pick at least 2 people to split with");
+    expect(submit).toBeEnabled();
+  });
+
   it("won't add with nobody to split with or an invalid amount", async () => {
     const { user } = await renderGroup("Ana");
     const form = addForm();
@@ -128,7 +146,7 @@ describe("GroupPage add expense", () => {
     for (const name of ["✓ You", "✓ Ben", "✓ Cleo"]) {
       await user.click(within(form).getByRole("button", { name }));
     }
-    expect(form).toHaveTextContent("Pick at least one person to split with");
+    expect(form).toHaveTextContent("Pick at least 2 people to split with");
     expect(submit).toBeDisabled();
   });
 

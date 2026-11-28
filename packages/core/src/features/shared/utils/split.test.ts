@@ -129,13 +129,19 @@ describe("reducer + summary", () => {
       type: "createGroup",
       id: "g",
       name: "Flat",
-      memberNames: ["A"],
+      memberNames: ["A", "B"],
     });
-    const a = s.groups[0]!.members[0]!.id;
+    const [a, b] = s.groups[0]!.members.map((m) => m.id) as [string, string];
     s = reducer(s, {
       type: "addExpense",
       groupId: "g",
-      expense: { description: "", amountCents: 100, paidBy: a, splitAmong: [a], category: "Food" },
+      expense: {
+        description: "",
+        amountCents: 100,
+        paidBy: a,
+        splitAmong: [a, b],
+        category: "Food",
+      },
     });
     expect(s.groups[0]!.expenses[0]).toMatchObject({ category: undefined, description: "Expense" });
   });

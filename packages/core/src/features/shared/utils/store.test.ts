@@ -122,6 +122,29 @@ const balances = (s: AppState) =>
     summarizeGroup(s.groups[0]!).members.map((m) => [m.member.name, m.balanceCents]),
   );
 
+describe("adding an expense", () => {
+  it("is ignored unless it splits among at least two distinct members", () => {
+    const { s: before, ana, ben } = anaPaid90ForDinnerSplitThreeWays();
+    for (const splitAmong of [[], [ana], [ana, ana], [ana, "stranger"]]) {
+      const s = reducer(before, {
+        type: "addExpense",
+        groupId: "g",
+        expense: { description: "Coffee", amountCents: 500, paidBy: ana, splitAmong },
+      });
+      expect(s.groups[0]!.expenses).toHaveLength(1);
+    }
+    const s = reducer(before, {
+      type: "addExpense",
+      groupId: "g",
+      expense: { description: "Coffee", amountCents: 500, paidBy: ana, splitAmong: [ana, ben] },
+    });
+    expect(s.groups[0]!.expenses[0]).toMatchObject({
+      description: "Coffee",
+      splitAmong: [ana, ben],
+    });
+  });
+});
+
 describe("mark as paid", () => {
   it("records a settlement that zeroes the pair's balances", () => {
     const { s: before, ana, ben } = anaPaid90ForDinnerSplitThreeWays();

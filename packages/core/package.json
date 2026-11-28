@@ -17,6 +17,9 @@
   "scripts": {
     "test": "vp test"
   },
+  "dependencies": {
+    "zod": "catalog:"
+  },
   "devDependencies": {
     "@types/react": "catalog:",
     "react": "catalog:",

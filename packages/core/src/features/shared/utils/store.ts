@@ -1,4 +1,5 @@
 import type { AppState, Expense, Group, Id } from "../types";
+import { expenseSchema } from "./expense";
 
 export const DEFAULT_CATEGORIES = ["Food", "Supermarket", "Gas"] as const;
 export const OTHER_CATEGORY = "Other";
@@ -109,10 +110,9 @@ export function reducer(state: AppState, action: Action): AppState {
 
     case "addExpense":
       return updateGroup(state, action.groupId, (g) => {
-        const e = action.expense;
-        const ids = new Set(g.members.map((m) => m.id));
-        const splitAmong = e.splitAmong.filter((id) => ids.has(id));
-        if (e.amountCents <= 0 || !ids.has(e.paidBy) || splitAmong.length === 0) return g;
+        const parsed = expenseSchema(g.members.map((m) => m.id)).safeParse(action.expense);
+        if (!parsed.success) return g;
+        const e = parsed.data;
 
         const category = e.category ? clean(e.category) : undefined;
         const categories =
@@ -125,7 +125,6 @@ export function reducer(state: AppState, action: Action): AppState {
         const expense: Expense = {
           ...e,
           description: clean(e.description) || "Expense",
-          splitAmong,
           category: g.trackCategories ? category : undefined,
           id: createId(),
           createdAt: Date.now(),
