@@ -10,7 +10,6 @@ const allowedDirectives = [
 const tripleSlashReference = /^\/\s*<reference\s[^>]*\/>\s*$/;
 
 const isAllowed = (comment: { type: string; value: string }) =>
-  comment.type === "Shebang" ||
   allowedDirectives.some((re) => re.test(comment.value)) ||
   (comment.type === "Line" && tripleSlashReference.test(comment.value));
 

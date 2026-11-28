@@ -52,6 +52,9 @@ fairshare/
 │   │       ├── react.ts          #   public entry "@fairshare/core/react": provider and hooks (re-export only)
 │   │       └── features/
 │   │           ├── shared/       #   types.ts, utils/{money,balanceWord,split,store,context}, FairshareProvider, useFairshare
+│   │           │   └── utils/
+│   │           │       ├── money.ts
+│   │           │       └── money.test.ts   # colocated test, beside the file it covers
 │   │           ├── overview/     #   utils/summarizeOverview, hooks/useOverview
 │   │           └── group/        #   utils/categoryInitials, hooks/{useGroup,useExpenseForm}
 │   └── theme/                    # @fairshare/theme — the look of both apps

@@ -10,8 +10,9 @@ the exact amount or nets drift by a cent.
 
 ## Decision
 
-- `simplifyDebts` is greedy: the biggest debtor pays the biggest creditor as much as they can, then the next pair,
-  until everyone is settled. It produces at most n − 1 transfers for n members.
+- `simplifyDebts` is greedy: debtors and creditors are each sorted once, largest first. The first debtor pays the
+  first creditor as much as they can, and whoever is settled steps aside for the next one in their list, until
+  everyone is settled. It produces at most n − 1 transfers for n members.
 - `splitEqually` gives each member the floor of the equal part and hands the leftover cents out one by one to the
   first members in the split's order.
 

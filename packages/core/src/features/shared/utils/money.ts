@@ -16,17 +16,6 @@ export function parseAmountToCents(input: string): number | null {
   return cents > 0 ? cents : null;
 }
 
-const formatters = new Map<string, Intl.NumberFormat>();
-
-export function formatCents(cents: number, currency = "EUR"): string {
-  let f = formatters.get(currency);
-  if (!f) {
-    f = new Intl.NumberFormat(undefined, { style: "currency", currency });
-    formatters.set(currency, f);
-  }
-  return f.format(cents / 100);
-}
-
 export const CURRENCIES = ["EUR", "USD", "GBP"] as const;
 
 export interface MoneyParts {
