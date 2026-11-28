@@ -1,6 +1,6 @@
 # Ember palette and ranked "Where it went"
 
-Status: ready-for-agent
+Status: resolved
 
 Design canvas: https://claude.ai/artifact/AYb1GN7Y4ozu4aRXC3mKEm. The artboards to match are row **B · Ember** (`MainEmber`, `GroupEmber`, `WebEmber`) and **Where it went · 1 Ranked list** (`WhereRanked`). Each Ember artboard has a `scheme` tweak (dark / light). This spec holds every value the implementer needs. Use the canvas to check the look.
 

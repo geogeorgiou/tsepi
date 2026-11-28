@@ -1,6 +1,6 @@
 # 02: "Where it went" as a ranked list
 
-Status: ready-for-agent
+Status: resolved
 
 **Blocked by:** None. It can run alongside 01, but merge 01 first so the screenshots use Ember.
 

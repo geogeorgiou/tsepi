@@ -1,6 +1,6 @@
 # 01: Ember palette in tokens and app shells
 
-Status: ready-for-agent
+Status: resolved
 
 **Blocked by:** None (can start immediately)
 
