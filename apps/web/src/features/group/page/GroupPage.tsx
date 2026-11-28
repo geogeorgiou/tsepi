@@ -13,6 +13,7 @@ import { Money } from "#shared/components/Money";
 import { PillButton } from "#shared/components/PillButton";
 import { href, type GroupFocus } from "#shared/utils/routes";
 import { AddExpense } from "../components/AddExpense";
+import { AvatarStack } from "../components/AvatarStack";
 import { Card } from "../components/Card";
 import { ExpenseRow } from "../components/ExpenseRow";
 import { OptionsMenu } from "../components/OptionsMenu";
@@ -58,21 +59,7 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
               <ChevronLeft size={20} strokeWidth={2.4} aria-hidden="true" />
             </Glass>
           </a>
-          <div className="flex" aria-label={`${group.members.length} people`} role="img">
-            {group.members.slice(0, 5).map((m, i) => (
-              <Avatar
-                key={m.id}
-                name={m.name}
-                size={32}
-                className={cn("border-2 border-canvas", i > 0 && "-ml-2.5")}
-              />
-            ))}
-            {group.members.length > 5 && (
-              <span className="-ml-2.5 flex size-8 items-center justify-center rounded-full border-2 border-canvas bg-surface-alt text-xs font-bold text-fg">
-                +{group.members.length - 5}
-              </span>
-            )}
-          </div>
+          <AvatarStack members={group.members} />
           <OptionsMenu group={group} />
         </div>
 

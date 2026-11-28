@@ -27,6 +27,7 @@ import { useFloatingBar } from "#shared/hooks/useFloatingBar";
 import { usePalette } from "#shared/hooks/usePalette";
 import type { GroupIntent } from "#shared/types";
 import { AddExpense } from "../components/AddExpense";
+import { AvatarStack } from "../components/AvatarStack";
 import { People } from "../components/People";
 
 type SheetKind = "add" | "settle" | "options" | "people";
@@ -108,24 +109,7 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
       >
         <View className="flex-row items-center justify-between">
           <IconButton icon={ChevronLeft} label="Back to home" onPress={onBack} />
-          <View
-            className="flex-row"
-            accessible
-            accessibilityLabel={`${group.members.length} people`}
-          >
-            {group.members.slice(0, 4).map((m, i) => (
-              <Avatar
-                key={m.id}
-                name={m.name}
-                className={cn("size-8 border-2 border-canvas", i > 0 && "-ml-2.5")}
-              />
-            ))}
-            {group.members.length > 4 && (
-              <View className="-ml-2.5 size-8 items-center justify-center rounded-full border-2 border-canvas bg-surface-alt">
-                <Text className="text-xs font-bold text-fg">+{group.members.length - 4}</Text>
-              </View>
-            )}
-          </View>
+          <AvatarStack members={group.members} />
           <IconButton icon={Ellipsis} label="Group options" onPress={() => show("options")} />
         </View>
 

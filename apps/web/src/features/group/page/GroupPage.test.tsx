@@ -36,6 +36,27 @@ async function openOptions(user: ReturnType<typeof renderWithFairshare>["user"])
   await user.click(screen.getByLabelText("Group options"));
 }
 
+describe("GroupPage header avatars", () => {
+  it("shows everyone in a small group, with no badge", async () => {
+    await renderGroup("Ana");
+    expect(screen.getByRole("img", { name: "3 people" })).toHaveTextContent(/^ABC$/);
+  });
+
+  it("shows at most four avatars and badges the rest", async () => {
+    renderWithFairshare(<GroupPage groupId="g" />, {
+      seed: (dispatch) =>
+        dispatch({
+          type: "createGroup",
+          id: "g",
+          name: "Big trip",
+          memberNames: ["Ana", "Ben", "Cleo", "Dan", "Eve", "Finn"],
+        }),
+    });
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.getByRole("img", { name: "6 people" })).toHaveTextContent(/^ABCD\+2$/);
+  });
+});
+
 describe("GroupPage members", () => {
   it("adds a member, who can then be removed", async () => {
     const { user, saved } = await renderGroup("Ana");
