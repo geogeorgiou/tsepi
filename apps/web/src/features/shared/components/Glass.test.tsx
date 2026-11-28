@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { Glass } from "./ui";
+import { Glass } from "./Glass";
 
 describe("Glass", () => {
   it("renders a frosted panel as the element it's asked for", () => {

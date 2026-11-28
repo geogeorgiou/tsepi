@@ -1,17 +1,17 @@
-import {
-  balanceWord,
-  overviewStatusLabel,
-  type ActivityItem,
-  type MyTransfer,
-  type OverviewGroup,
-} from "@fairshare/core";
-import { useFairshare, useOverview } from "@fairshare/core/react";
+import { overviewStatusLabel } from "@fairshare/core";
+import { useOverview } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { cn, text } from "@fairshare/theme/recipes";
 import { ArrowLeftRight, Plus, UserPlus, X } from "lucide-react";
 import { useRef } from "react";
-import { href, navigate, type GroupFocus } from "./routes";
-import { Avatar, Button, CategoryBar, Glass, Money, PillButton, Tile } from "./ui";
+import { Glass } from "../../shared/components/Glass";
+import { Money } from "../../shared/components/Money";
+import { PillButton } from "../../shared/components/PillButton";
+import { Tile } from "../../shared/components/Tile";
+import { href, navigate, type GroupFocus } from "../../shared/utils/routes";
+import { ActivityRow } from "../components/ActivityRow";
+import { GroupCard } from "../components/GroupCard";
+import { TransferRow } from "../components/TransferRow";
 
 const STATUS_CLASS = {
   owed: "border-positive/30 bg-positive-soft text-positive",
@@ -19,11 +19,8 @@ const STATUS_CLASS = {
   settled: "border-glass-border bg-glass text-fg-muted",
 } as const;
 
-const amountTone = (cents: number) =>
-  cents > 0 ? "text-positive" : cents < 0 ? "text-negative" : "text-fg-muted";
-
 /** Web home (artboard `WebHome`): net hero, group grid, Recent activity and To settle. */
-export function Dashboard() {
+export function HomePage() {
   const overview = useOverview({ activityLimit: 5 });
   const picker = useRef<HTMLDialogElement>(null);
   const pickerFocus = useRef<GroupFocus>("add");
@@ -182,108 +179,5 @@ export function Dashboard() {
         </Glass>
       </dialog>
     </>
-  );
-}
-
-function GroupCard({ group: g }: { group: OverviewGroup }) {
-  return (
-    <a href={href.group(g.id)} className="flex flex-1 rounded-xl">
-      <Glass className="flex-1 gap-4.5 p-5 hover:bg-glass-strong">
-        <div className="flex items-center justify-between gap-3">
-          <Tile color={swatchAt(g.swatchIndex)}>{g.initials}</Tile>
-          {g.myBalanceCents === null ? (
-            <span className="text-sm font-semibold text-primary">Pick who you are</span>
-          ) : (
-            <span className={cn("flex flex-col items-end", amountTone(g.myBalanceCents))}>
-              <Money
-                cents={g.myBalanceCents}
-                currency={g.currency}
-                signed
-                className="text-md font-bold"
-              />
-              <span className="text-xs font-medium">{balanceWord(g.myBalanceCents, true)}</span>
-            </span>
-          )}
-        </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-md font-semibold">{g.name}</span>
-          <span className="text-sm text-fg-muted">
-            {g.memberCount} {g.memberCount === 1 ? "person" : "people"} ·{" "}
-            <Money cents={g.totalCents} currency={g.currency} /> spent
-          </span>
-        </div>
-        <CategoryBar
-          parts={g.categories.map((c) => ({
-            key: c.category,
-            cents: c.totalCents,
-            color: swatchAt(c.swatchIndex),
-          }))}
-        />
-      </Glass>
-    </a>
-  );
-}
-
-function ActivityRow({ item: a, first }: { item: ActivityItem; first: boolean }) {
-  const payer = a.paidByMe ? "You" : a.paidByName;
-  const settlement = a.kind === "settlement";
-  const mine = a.mySignedCents;
-  return (
-    <li className={cn("flex items-center gap-3 py-3.5", !first && "border-t border-glass-divider")}>
-      <Avatar name={a.paidByName} size={40} />
-      <a
-        href={href.group(a.groupId)}
-        className="flex min-h-11 min-w-0 flex-1 flex-col justify-center gap-0.5"
-      >
-        <span className="truncate text-md font-semibold">
-          {settlement ? `${payer} paid ${a.toMe ? "you" : (a.toName ?? "?")}` : a.description}
-        </span>
-        <span className="truncate text-sm text-fg-muted">
-          {settlement ? "Settlement" : `${payer} paid`} · {a.groupName}
-        </span>
-      </a>
-      <Money
-        cents={mine ?? a.amountCents}
-        currency={a.currency}
-        signed={mine !== null}
-        className={cn("text-md font-bold", mine !== null && amountTone(mine))}
-      />
-    </li>
-  );
-}
-
-function TransferRow({ transfer: t }: { transfer: MyTransfer }) {
-  const { dispatch } = useFairshare();
-  const paysMe = t.direction === "pays-you";
-  return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-glass-divider py-3 first:border-t-0">
-      <Avatar name={t.counterpartyName} size={36} />
-      <span className="flex min-w-32 flex-1 flex-col">
-        <span className="text-md font-semibold">
-          {paysMe ? `${t.counterpartyName} pays you` : `You pay ${t.counterpartyName}`}
-        </span>
-        <span className="truncate text-sm text-fg-muted">{t.groupName}</span>
-      </span>
-      <Money
-        cents={t.amountCents}
-        currency={t.currency}
-        className={cn("text-md font-bold", paysMe ? "text-positive" : "text-negative")}
-      />
-      <Button
-        className="ml-auto rounded-full border-primary/40 bg-transparent px-4 text-sm text-primary hover:bg-nav-active"
-        aria-label={`Mark as paid: ${paysMe ? `${t.counterpartyName} pays you` : `you pay ${t.counterpartyName}`}, ${t.groupName}`}
-        onClick={() =>
-          dispatch({
-            type: "recordSettlement",
-            groupId: t.groupId,
-            from: t.fromId,
-            to: t.toId,
-            amountCents: t.amountCents,
-          })
-        }
-      >
-        Mark as paid
-      </Button>
-    </li>
   );
 }

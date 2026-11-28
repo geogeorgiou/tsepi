@@ -3,11 +3,14 @@ import { swatchAt } from "@fairshare/theme";
 import { text } from "@fairshare/theme/recipes";
 import { House, UserPlus } from "lucide-react";
 import { useEffect } from "react";
-import { Dashboard } from "./Dashboard";
-import { GroupView } from "./GroupView";
-import { NewGroupForm } from "./NewGroupForm";
-import { href, navigate, useRoute } from "./routes";
-import { BrandMark, NavLink, Orbs, SideNav, Tile } from "./ui";
+import { GroupPage } from "../features/group";
+import { HomePage, NewGroupPage } from "../features/home";
+import { Tile } from "../features/shared/components/Tile";
+import { href, navigate, useRoute } from "../features/shared/utils/routes";
+import { BrandMark } from "./components/BrandMark";
+import { NavLink } from "./components/NavLink";
+import { Orbs } from "./components/Orbs";
+import { SideNav } from "./components/SideNav";
 
 export function App() {
   const { state, ready } = useFairshare();
@@ -69,14 +72,11 @@ export function App() {
 
         <main className="@container flex min-w-0 flex-[999_1_560px] flex-col gap-6">
           {route.page === "new" || empty ? (
-            <NewGroupForm
-              onCreated={(id) => navigate(href.group(id))}
-              onCancel={empty ? undefined : () => history.back()}
-            />
+            <NewGroupPage onCancel={empty ? undefined : () => history.back()} />
           ) : route.page === "group" && !missing ? (
-            <GroupView key={route.id} groupId={route.id} focus={route.focus} />
+            <GroupPage key={route.id} groupId={route.id} focus={route.focus} />
           ) : (
-            <Dashboard />
+            <HomePage />
           )}
         </main>
       </div>

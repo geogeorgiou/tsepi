@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { GroupView } from "./GroupView";
-import { renderWithFairshare, type SeedDispatch } from "./test/renderWithFairshare";
+import { GroupPage } from "./GroupPage";
+import { renderWithFairshare, type SeedDispatch } from "../../../test/renderWithFairshare";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -19,7 +19,7 @@ const lisbon = (me?: string) => (dispatch: SeedDispatch) => {
 };
 
 async function renderGroup(me?: string) {
-  const r = renderWithFairshare(<GroupView groupId="g" />, { seed: lisbon(me) });
+  const r = renderWithFairshare(<GroupPage groupId="g" />, { seed: lisbon(me) });
   await screen.findByRole("heading", { level: 1 });
   return r;
 }
@@ -36,7 +36,7 @@ async function openOptions(user: ReturnType<typeof renderWithFairshare>["user"])
   await user.click(screen.getByLabelText("Group options"));
 }
 
-describe("GroupView members", () => {
+describe("GroupPage members", () => {
   it("adds a member, who can then be removed", async () => {
     const { user, saved } = await renderGroup("Ana");
     await user.type(within(people()).getByLabelText("Name"), "Dan");
@@ -81,7 +81,7 @@ describe("GroupView members", () => {
   });
 });
 
-describe("GroupView add expense", () => {
+describe("GroupPage add expense", () => {
   it("splits equally between everyone by default", async () => {
     const { user } = await renderGroup("Ana");
     const form = addForm();
@@ -170,7 +170,7 @@ describe("GroupView add expense", () => {
   });
 });
 
-describe("GroupView options", () => {
+describe("GroupPage options", () => {
   it("keeps the group when deleting isn't confirmed", async () => {
     const confirm = vi.fn(() => false);
     vi.stubGlobal("confirm", confirm);

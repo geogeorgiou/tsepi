@@ -122,7 +122,7 @@ module.exports = {
     },
   ],
   required: [
-    entryParsed("web-entry-parsed", "^apps/web/src/main\\.tsx$", "^apps/web/src/App\\.tsx$"),
+    entryParsed("web-entry-parsed", "^apps/web/src/main\\.tsx$", "^apps/web/src/app/App\\.tsx$"),
     entryParsed("mobile-entry-parsed", "^apps/mobile/index\\.ts$", "^apps/mobile/src/App\\.tsx$"),
     entryParsed(
       "core-entry-parsed",

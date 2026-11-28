@@ -1,7 +1,7 @@
 import { FairshareProvider, type StorageAdapter } from "@fairshare/core/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./App";
+import { App } from "./app/App";
 import "./styles.css";
 
 const KEY = "fairshare:v1";

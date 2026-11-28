@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
-import { Money } from "./ui";
+import { Money } from "./Money";
 
 describe("Money", () => {
   it("shows a plain amount on one line in the glass format", () => {

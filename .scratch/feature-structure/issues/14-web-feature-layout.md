@@ -1,7 +1,7 @@
 # Web feature layout
 
 Type: task
-Status: ready-for-agent
+Status: resolved
 Blocked by: 12, 13
 
 ## What to build

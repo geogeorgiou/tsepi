@@ -1,88 +1,39 @@
-import {
-  balanceWord,
-  canRemoveMember,
-  categorySwatchIndex,
-  type Expense,
-  type Group,
-  type Id,
-  categoryInitials,
-} from "@fairshare/core";
-import { useExpenseForm, useFairshare, useGroup } from "@fairshare/core/react";
+import { balanceWord, categorySwatchIndex, type Id } from "@fairshare/core";
+import { useFairshare, useGroup } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { cn, row, text } from "@fairshare/theme/recipes";
-import { ArrowLeftRight, ChevronLeft, Ellipsis, Plus, Receipt } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { href, navigate, type GroupFocus } from "./routes";
-import {
-  Avatar,
-  Button,
-  CategoryBar,
-  Chip,
-  Field,
-  Glass,
-  IconButton,
-  Input,
-  Money,
-  PillButton,
-  Select,
-  Tile,
-} from "./ui";
+import { ArrowLeftRight, ChevronLeft, Plus } from "lucide-react";
+import { useEffect } from "react";
+import { Avatar } from "../../shared/components/Avatar";
+import { Button } from "../../shared/components/Button";
+import { CategoryBar } from "../../shared/components/CategoryBar";
+import { Chip } from "../../shared/components/Chip";
+import { Glass } from "../../shared/components/Glass";
+import { Money } from "../../shared/components/Money";
+import { PillButton } from "../../shared/components/PillButton";
+import { href, type GroupFocus } from "../../shared/utils/routes";
+import { AddExpense } from "../components/AddExpense";
+import { Card } from "../components/Card";
+import { ExpenseRow } from "../components/ExpenseRow";
+import { OptionsMenu } from "../components/OptionsMenu";
+import { People } from "../components/People";
+import { ADD_ID, reveal, SETTLE_ID } from "../utils/reveal";
 
 const pill = "rounded-full px-3 py-1.5 text-sm";
-const ADD_ID = "add-expense";
-const SETTLE_ID = "settle-up";
 
 const tone = (cents: number) =>
   cents > 0 ? "text-positive" : cents < 0 ? "text-negative" : "text-fg-muted";
 
-function Card({
-  id,
-  title,
-  aside,
-  children,
-  className,
-}: {
-  id?: string;
-  title: string;
-  aside?: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <Glass
-      as="section"
-      id={id}
-      aria-labelledby={id && `${id}-heading`}
-      className={cn("gap-3 p-4", className)}
-    >
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id={id && `${id}-heading`} tabIndex={-1} className="text-md font-bold">
-          {title}
-        </h2>
-        {aside && <span className="text-xs text-fg-muted">{aside}</span>}
-      </div>
-      {children}
-    </Glass>
-  );
-}
-
-/** Scrolls a section into view and moves focus to it (its first field or heading). */
-function reveal(sectionId: string) {
-  const section = document.getElementById(sectionId);
-  if (!section) return;
-  section.scrollIntoView({ behavior: "smooth", block: "start" });
-  const target =
-    sectionId === ADD_ID
-      ? section.querySelector<HTMLElement>("input")
-      : document.getElementById(`${sectionId}-heading`);
-  target?.focus({ preventScroll: true });
+export interface GroupPageProps {
+  groupId: string;
+  focus?: GroupFocus;
 }
 
 /**
  * Group page (artboard `Group`, web layout): a centred 720px column, or two columns once the
  * main area is wide enough. `focus` scrolls to the add form or Settle up on arrival.
  */
-export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFocus }) {
+export function GroupPage({ groupId, focus }: GroupPageProps) {
   const { dispatch } = useFairshare();
   const { group, summary } = useGroup(groupId);
 
@@ -334,264 +285,5 @@ export function GroupView({ groupId, focus }: { groupId: string; focus?: GroupFo
         <People group={group} onSetMe={setMe} />
       </div>
     </div>
-  );
-}
-
-function ExpenseRow({
-  expense: e,
-  first,
-  currency,
-  who,
-  color,
-  onDelete,
-}: {
-  expense: Expense;
-  first: boolean;
-  currency: string;
-  who: (id: Id, subject?: boolean) => string;
-  color?: string;
-  onDelete: () => void;
-}) {
-  const settlement = e.kind === "settlement";
-  const to = e.splitAmong[0] ?? "";
-  const n = e.splitAmong.length;
-  return (
-    <li className={cn("flex items-center gap-3 py-3", !first && "border-t border-glass-divider")}>
-      {settlement ? (
-        <Tile className="bg-positive-soft text-positive">
-          <ArrowLeftRight size={18} strokeWidth={2.6} />
-        </Tile>
-      ) : e.category ? (
-        <Tile color={color}>{categoryInitials(e.category)}</Tile>
-      ) : (
-        <Tile className="border border-glass-border bg-glass text-fg">
-          <Receipt size={18} strokeWidth={2.4} />
-        </Tile>
-      )}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-md font-semibold">
-          {settlement ? `${who(e.paidBy)} paid ${who(to, false)}` : e.description}
-        </span>
-        <span className="truncate text-xs text-fg-muted">
-          {settlement ? "Settlement" : `${who(e.paidBy)} paid · split ${n}`}
-          {e.category && ` · ${e.category}`}
-        </span>
-      </div>
-      <Money cents={e.amountCents} currency={currency} className="text-md font-bold" />
-      <IconButton
-        aria-label={settlement ? "Delete settlement" : `Delete ${e.description}`}
-        onClick={onDelete}
-      />
-    </li>
-  );
-}
-
-/** The "⋯" circle: track categories and delete the group. Closes on outside click or Escape. */
-function OptionsMenu({ group }: { group: Group }) {
-  const { dispatch } = useFairshare();
-  const ref = useRef<HTMLDetailsElement>(null);
-
-  useEffect(() => {
-    const close = (e: Event) => {
-      const el = ref.current;
-      if (!el?.open) return;
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !el.contains(e.target as Node)) {
-        el.open = false;
-      }
-    };
-    document.addEventListener("click", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("click", close);
-      document.removeEventListener("keydown", close);
-    };
-  }, []);
-
-  return (
-    <details ref={ref} className="relative shrink-0">
-      <summary
-        aria-label="Group options"
-        className="flex cursor-pointer list-none rounded-full [&::-webkit-details-marker]:hidden"
-      >
-        <Glass radius="full" className="size-11 items-center justify-center">
-          <Ellipsis size={20} strokeWidth={2.4} aria-hidden="true" />
-        </Glass>
-      </summary>
-      <Glass
-        strong
-        radius="lg"
-        className="absolute top-13 right-0 z-10 w-60 gap-1 p-2 no-backdrop:bg-surface"
-      >
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 text-sm font-medium hover:bg-glass">
-          <input
-            type="checkbox"
-            className="size-4 accent-primary"
-            checked={group.trackCategories}
-            onChange={(e) =>
-              dispatch({ type: "setTrackCategories", groupId: group.id, enabled: e.target.checked })
-            }
-          />
-          Track categories
-        </label>
-        <button
-          type="button"
-          className="flex min-h-11 items-center rounded-md px-3 text-left text-sm font-semibold text-danger hover:bg-glass"
-          onClick={() => {
-            if (!confirm(`Delete "${group.name}"?`)) return;
-            dispatch({ type: "deleteGroup", groupId: group.id });
-            navigate(href.home);
-          }}
-        >
-          Delete group
-        </button>
-      </Glass>
-    </details>
-  );
-}
-
-function People({ group, onSetMe }: { group: Group; onSetMe: (id: Id) => void }) {
-  const { dispatch } = useFairshare();
-  const [newMember, setNewMember] = useState("");
-  return (
-    <Card id="people" title="People" aside={`${group.members.length}`}>
-      <ul>
-        {group.members.map((m) => (
-          <li key={m.id} className="flex min-h-11 items-center gap-3 py-1">
-            <Avatar name={m.name} size={32} />
-            <span className="min-w-0 flex-1 truncate font-medium">{m.name}</span>
-            {m.id === group.meId ? (
-              <span className="px-2 text-xs font-semibold text-primary">You</span>
-            ) : (
-              <button
-                type="button"
-                className="min-h-11 rounded-full px-3 text-xs font-semibold text-primary hover:bg-nav-active"
-                onClick={() => onSetMe(m.id)}
-              >
-                That's me
-              </button>
-            )}
-            {canRemoveMember(group, m.id) && (
-              <IconButton
-                aria-label={`Remove ${m.name}`}
-                onClick={() =>
-                  dispatch({ type: "removeMember", groupId: group.id, memberId: m.id })
-                }
-              />
-            )}
-          </li>
-        ))}
-      </ul>
-      <form
-        className={row()}
-        onSubmit={(e) => {
-          e.preventDefault();
-          dispatch({ type: "addMember", groupId: group.id, name: newMember });
-          setNewMember("");
-        }}
-      >
-        <Input
-          aria-label="Name"
-          value={newMember}
-          onChange={(e) => setNewMember(e.target.value)}
-          placeholder="Add person"
-        />
-        <Button disabled={!newMember.trim()}>Add</Button>
-      </form>
-    </Card>
-  );
-}
-
-function AddExpense({ group }: { group: Group }) {
-  const f = useExpenseForm(group);
-
-  return (
-    <Glass
-      as="form"
-      id={ADD_ID}
-      aria-labelledby={`${ADD_ID}-heading`}
-      className="scroll-mt-6 gap-3 p-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        f.submit();
-      }}
-    >
-      <h2 id={`${ADD_ID}-heading`} className="text-md font-bold">
-        Add expense
-      </h2>
-      <div className="grid gap-3 @min-[560px]:grid-cols-2 @min-[960px]:grid-cols-1">
-        <Field label="What for?">
-          <Input
-            value={f.fields.description}
-            onChange={(e) => f.set.setDescription(e.target.value)}
-            placeholder="Dinner at Ramiro"
-          />
-        </Field>
-        <Field label={`Amount (${group.currency})`}>
-          <Input
-            inputMode="decimal"
-            value={f.fields.amount}
-            onChange={(e) => f.set.setAmount(e.target.value)}
-            placeholder="0.00"
-          />
-        </Field>
-        <Field label="Paid by">
-          <Select value={f.fields.paidBy} onChange={(e) => f.set.setPaidBy(e.target.value)}>
-            {group.members.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.id === group.meId ? `${m.name} (you)` : m.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        {group.trackCategories && (
-          <Field label="Category">
-            <Select value={f.fields.category} onChange={(e) => f.set.setCategory(e.target.value)}>
-              {f.categoryOptions.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </Select>
-          </Field>
-        )}
-        {group.trackCategories && f.showCustomCategory && (
-          <Field label="Custom category">
-            <Input
-              value={f.fields.customCategory}
-              onChange={(e) => f.set.setCustomCategory(e.target.value)}
-              placeholder="e.g. Transport"
-            />
-          </Field>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <span className={text({ variant: "label" })}>Split equally between</span>
-        <div className={row({ wrap: true })}>
-          {group.members.map((m) => (
-            <Chip
-              key={m.id}
-              label={m.id === group.meId ? "You" : m.name}
-              selected={f.fields.splitAmong.includes(m.id)}
-              onClick={() => f.set.toggleSplitMember(m.id)}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className={row({ between: true, wrap: true })}>
-        <span className={f.error ? "text-xs text-danger" : text({ variant: "caption" })}>
-          {f.error ??
-            (f.perPersonCents ? (
-              <>
-                ≈ <Money cents={f.perPersonCents} currency={group.currency} /> each
-              </>
-            ) : (
-              " "
-            ))}
-        </span>
-        <Button intent="primary" type="submit" disabled={!f.canSubmit} className="rounded-full">
-          Add expense
-        </Button>
-      </div>
-    </Glass>
   );
 }

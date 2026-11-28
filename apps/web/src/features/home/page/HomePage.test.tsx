@@ -1,7 +1,11 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
-import { Dashboard } from "./Dashboard";
-import { memberId, renderWithFairshare, type SeedDispatch } from "./test/renderWithFairshare";
+import { HomePage } from "./HomePage";
+import {
+  memberId,
+  renderWithFairshare,
+  type SeedDispatch,
+} from "../../../test/renderWithFairshare";
 
 /** Me +60 in Lisbon (Ana and Ben owe me 30 each), Me −20 in Flat (I owe Dana), Old has no me. */
 function seedWorld(dispatch: SeedDispatch) {
@@ -42,9 +46,9 @@ function seedWorld(dispatch: SeedDispatch) {
   dispatch({ type: "createGroup", id: "old", name: "Old", memberNames: ["Ana", "Ben"] });
 }
 
-describe("Dashboard", () => {
+describe("HomePage", () => {
   it("shows the net across groups where I'm set, with its status label", async () => {
-    renderWithFairshare(<Dashboard />, { seed: seedWorld });
+    renderWithFairshare(<HomePage />, { seed: seedWorld });
     const hero = await screen.findByRole("region", { name: "Net across 2 groups" });
     expect(within(hero).getByLabelText("+40.00 €")).toBeInTheDocument();
     expect(within(hero).getByText("You're owed overall")).toBeInTheDocument();
@@ -54,7 +58,7 @@ describe("Dashboard", () => {
   });
 
   it("says I owe overall when the net is negative", async () => {
-    renderWithFairshare(<Dashboard />, {
+    renderWithFairshare(<HomePage />, {
       seed: (dispatch) => {
         const s = dispatch({
           type: "createGroup",
@@ -79,7 +83,7 @@ describe("Dashboard", () => {
   });
 
   it("lists each group as a card linking to it, with my balance or a prompt to pick me", async () => {
-    renderWithFairshare(<Dashboard />, { seed: seedWorld });
+    renderWithFairshare(<HomePage />, { seed: seedWorld });
     const groups = await screen.findByRole("region", { name: "Groups" });
     const lisbon = within(groups).getByRole("link", { name: /Lisbon trip/ });
     expect(lisbon).toHaveAttribute("href", "#/group/lisbon");
@@ -91,7 +95,7 @@ describe("Dashboard", () => {
   });
 
   it("shows recent activity across groups, linking to each group", async () => {
-    renderWithFairshare(<Dashboard />, { seed: seedWorld });
+    renderWithFairshare(<HomePage />, { seed: seedWorld });
     const activity = await screen.findByRole("region", { name: "Recent activity" });
     const dinner = within(activity).getByRole("link", { name: /Dinner/ });
     expect(dinner).toHaveAttribute("href", "#/group/lisbon");
@@ -102,7 +106,7 @@ describe("Dashboard", () => {
   });
 
   it("lists transfers involving me, and marking one as paid settles it", async () => {
-    const { user } = renderWithFairshare(<Dashboard />, { seed: seedWorld });
+    const { user } = renderWithFairshare(<HomePage />, { seed: seedWorld });
     const settle = await screen.findByRole("region", { name: /To settle/ });
     expect(within(settle).getByText("3 transfers")).toBeInTheDocument();
     expect(within(settle).getByText("Ana pays you")).toBeInTheDocument();
