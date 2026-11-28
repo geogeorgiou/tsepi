@@ -1,7 +1,7 @@
 # Mobile feature layout
 
 Type: task
-Status: ready-for-agent
+Status: ready-for-human
 Blocked by: 12
 
 ## What to build
@@ -23,11 +23,13 @@ See `spec.md` → Layout.
 
 ## Acceptance criteria
 
-- [ ] Mobile's file tree matches ticket 01. `ui.tsx`, `rows.tsx`, `OverviewTabs.tsx` and the root screen files are gone.
-- [ ] `pnpm lint:boundaries` is green with mobile isolation and the `app/` rules in force.
+- [x] Mobile's file tree matches ticket 01. `ui.tsx`, `rows.tsx`, `OverviewTabs.tsx` and the root screen files are gone.
+- [x] `pnpm lint:boundaries` is green with mobile isolation and the `app/` rules in force.
 - [ ] The app starts in the iOS simulator. The Home, Activity and Settle up tabs work, and so do a group's add-expense and People sheets.
-- [ ] `pnpm ready` is green.
+- [x] `pnpm ready` is green.
 
 ## Comments
 
 Path aliases landed with issues 12–14 (spec → Layout). Give mobile an `imports` map in `apps/mobile/package.json` like web's: `#shared/components/*` → `./src/features/shared/components/*.tsx`, `#shared/hooks/*` and `#shared/utils/*` → `*.ts`, `#shared/types` → `./src/features/shared/types.ts`, `#features/*` → `./src/features/*/index.ts`. The `no-restricted-imports` rule already applies to mobile, so `../../` imports won't lint. Metro 0.87 resolves subpath imports, and the mobile export already bundles core's `#shared/…` imports.
+
+Code criteria met: tree matches ticket 01, `imports` map added, `required` rule repointed, `pnpm ready` green (iOS and Android bundles export). Left for a human: the iOS simulator run of the Home, Activity and Settle up tabs and a group's add-expense and People sheets.

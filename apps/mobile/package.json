@@ -3,6 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "main": "index.ts",
+  "imports": {
+    "#features/*": "./src/features/*/index.ts",
+    "#shared/components/*": "./src/features/shared/components/*.tsx",
+    "#shared/hooks/*": "./src/features/shared/hooks/*.ts",
+    "#shared/types": "./src/features/shared/types.ts",
+    "#shared/utils/*": "./src/features/shared/utils/*.ts"
+  },
   "scripts": {
     "start": "expo start --go",
     "ios": "expo start --go --ios",

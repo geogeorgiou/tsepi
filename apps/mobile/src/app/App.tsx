@@ -1,4 +1,4 @@
-import "./global.css";
+import "../global.css";
 import { FairshareProvider, type StorageAdapter } from "@fairshare/core/react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { StatusBar } from "expo-status-bar";
@@ -7,10 +7,13 @@ import { useEffect, useState } from "react";
 import { BackHandler, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView as RawSafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
-import { GroupScreen, type GroupIntent } from "./GroupScreen";
-import { HomeScreen } from "./HomeScreen";
-import { ActivityScreen, SettleScreen } from "./OverviewTabs";
-import { Orbs, TabBar, type TabItem } from "./ui";
+import { ActivityPage } from "#features/activity";
+import { GroupPage } from "#features/group";
+import { HomePage } from "#features/home";
+import { SettleUpPage } from "#features/settle-up";
+import type { GroupIntent } from "#shared/types";
+import { Orbs } from "./components/Orbs";
+import { TabBar, type TabItem } from "./components/TabBar";
 
 // Third-party components need withUniwind to accept className.
 const SafeAreaView = withUniwind(RawSafeAreaView);
@@ -55,18 +58,18 @@ export default function App() {
             {/* "auto" follows the system colour scheme, like the theme does. */}
             <StatusBar style="auto" />
             {open ? (
-              <GroupScreen
+              <GroupPage
                 key={open.id}
                 groupId={open.id}
                 intent={open.intent}
                 onBack={() => setOpen(null)}
               />
             ) : tab === "home" ? (
-              <HomeScreen onOpen={openGroup} />
+              <HomePage onOpen={openGroup} />
             ) : tab === "activity" ? (
-              <ActivityScreen onOpen={openGroup} />
+              <ActivityPage onOpen={openGroup} />
             ) : (
-              <SettleScreen />
+              <SettleUpPage />
             )}
           </SafeAreaView>
           {/* The group screen has its own floating bar (Settle up / Add expense). */}

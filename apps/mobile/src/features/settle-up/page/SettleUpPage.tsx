@@ -1,45 +1,14 @@
-/** The Activity and Settle up tabs: thin renderers over the cross-group overview. */
 import { useFairshare, useOverview } from "@fairshare/core/react";
 import { cn, text } from "@fairshare/theme/recipes";
-import type { ReactNode } from "react";
-import { ScrollView, Text, View } from "react-native";
-import { ActivityRow, TransferRow } from "./rows";
-import { Glass, H1, Money, Muted, useFloatingBar } from "./ui";
-
-function TabPage({ title, children }: { title: string; children: ReactNode }) {
-  const { contentPadding } = useFloatingBar();
-  return (
-    <ScrollView
-      contentContainerClassName="gap-4 px-5 pt-4"
-      contentContainerStyle={{ paddingBottom: contentPadding }}
-    >
-      <View className="min-h-11 justify-center">
-        <H1>{title}</H1>
-      </View>
-      {children}
-    </ScrollView>
-  );
-}
-
-export function ActivityScreen({ onOpen }: { onOpen: (groupId: string) => void }) {
-  const { activity } = useOverview({ activityLimit: Infinity });
-  return (
-    <TabPage title="Activity">
-      {activity.length === 0 ? (
-        <Muted>Nothing yet. Expenses and settlements from every group show up here.</Muted>
-      ) : (
-        <Glass className="px-4 py-1.5">
-          {activity.map((a, i) => (
-            <ActivityRow key={a.id} item={a} first={i === 0} onPress={() => onOpen(a.groupId)} />
-          ))}
-        </Glass>
-      )}
-    </TabPage>
-  );
-}
+import { Text } from "react-native";
+import { Glass } from "#shared/components/Glass";
+import { Money } from "#shared/components/Money";
+import { Muted } from "#shared/components/Muted";
+import { TabPage } from "#shared/components/TabPage";
+import { TransferRow } from "#shared/components/TransferRow";
 
 /** Every transfer involving me, across the groups that know who I am. */
-export function SettleScreen() {
+export function SettleUpPage() {
   const { state, dispatch } = useFairshare();
   const { toSettle, groups } = useOverview();
   const unknown = groups.filter((g) => g.myBalanceCents === null).length;

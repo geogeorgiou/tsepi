@@ -1,15 +1,9 @@
-/**
- * List rows shared by the home screen, the Activity and Settle up tabs and the group's Settle up
- * sheet. They go inside one `Glass` list (`px-4 py-1.5`); `first` drops the top divider.
- */
 import type { ActivityItem } from "@fairshare/core";
 import { cn, text } from "@fairshare/theme/recipes";
-import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
-import { Avatar, Money } from "./ui";
-
-const rowClass = (first?: boolean) =>
-  cn("flex-row items-center gap-3 py-3", !first && "border-t border-glass-divider");
+import { rowClass } from "../utils/rowClass";
+import { Avatar } from "./Avatar";
+import { Money } from "./Money";
 
 /** "Pingo Doce · Cleo paid · Lisbon trip", or "Ben paid you · Ski weekend" for a settlement. */
 export function ActivityRow({
@@ -59,41 +53,5 @@ export function ActivityRow({
         />
       )}
     </Pressable>
-  );
-}
-
-/** One suggested transfer with its "Mark as paid" button. `title` is phrased from my side. */
-export function TransferRow({
-  avatar,
-  title,
-  label,
-  caption,
-  first,
-  onMarkPaid,
-}: {
-  avatar: string;
-  title: ReactNode;
-  /** Plain-text title for the button's accessibility label. */
-  label: string;
-  caption?: string;
-  first?: boolean;
-  onMarkPaid: () => void;
-}) {
-  return (
-    <View className={rowClass(first)}>
-      <Avatar name={avatar} className="size-10" labelClassName="text-sm" />
-      <View className="flex-1 gap-0.5">
-        <Text className={text({ variant: "strong" })}>{title}</Text>
-        {caption && <Text className={text({ variant: "caption" })}>{caption}</Text>}
-      </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Mark as paid: ${label}`}
-        onPress={onMarkPaid}
-        className="min-h-11 justify-center rounded-full bg-primary px-4 active:opacity-80"
-      >
-        <Text className="text-sm font-bold text-on-primary">Mark as paid</Text>
-      </Pressable>
-    </View>
   );
 }

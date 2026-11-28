@@ -1,11 +1,5 @@
-import {
-  balanceWord,
-  canRemoveMember,
-  categorySwatchIndex,
-  type Group,
-  type Id,
-} from "@fairshare/core";
-import { useExpenseForm, useFairshare, useGroup } from "@fairshare/core/react";
+import { balanceWord, categorySwatchIndex, type Id } from "@fairshare/core";
+import { useFairshare, useGroup } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { balanceTone, cn, row, text } from "@fairshare/theme/recipes";
 import {
@@ -16,31 +10,24 @@ import {
   Receipt,
   Trash2,
   Users,
-  X,
 } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, Switch, Text, View } from "react-native";
-import { TransferRow } from "./rows";
-import {
-  Avatar,
-  Button,
-  Card,
-  Chip,
-  Dropdown,
-  Field,
-  Glass,
-  H2,
-  IconButton,
-  Input,
-  Money,
-  Muted,
-  Sheet,
-  useFloatingBar,
-  usePalette,
-} from "./ui";
-
-/** What a group opens straight into, when it's opened from a home quick action. */
-export type GroupIntent = "add" | "settle";
+import { Avatar } from "#shared/components/Avatar";
+import { Card } from "#shared/components/Card";
+import { Chip } from "#shared/components/Chip";
+import { Glass } from "#shared/components/Glass";
+import { H2 } from "#shared/components/H2";
+import { IconButton } from "#shared/components/IconButton";
+import { Money } from "#shared/components/Money";
+import { Muted } from "#shared/components/Muted";
+import { Sheet } from "#shared/components/Sheet";
+import { TransferRow } from "#shared/components/TransferRow";
+import { useFloatingBar } from "#shared/hooks/useFloatingBar";
+import { usePalette } from "#shared/hooks/usePalette";
+import type { GroupIntent } from "#shared/types";
+import { AddExpense } from "../components/AddExpense";
+import { People } from "../components/People";
 
 type SheetKind = "add" | "settle" | "options" | "people";
 const SHEET_TITLE: Record<SheetKind, string> = {
@@ -53,16 +40,14 @@ const SHEET_TITLE: Record<SheetKind, string> = {
 const pill = "rounded-full px-3 py-1.5";
 const TONE = { positive: "text-positive", negative: "text-negative", settled: "text-fg-muted" };
 
-export function GroupScreen({
-  groupId,
-  intent,
-  onBack,
-}: {
+export interface GroupPageProps {
   groupId: string;
   /** Open straight into the add-expense or Settle up sheet (home quick actions). */
   intent?: GroupIntent;
   onBack: () => void;
-}) {
+}
+
+export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
   const { dispatch } = useFairshare();
   const { group, summary } = useGroup(groupId);
   const palette = usePalette();
@@ -436,150 +421,6 @@ export function GroupScreen({
 
         {sheet === "people" && <People group={group} />}
       </Sheet>
-    </View>
-  );
-}
-
-function People({ group }: { group: Group }) {
-  const { dispatch } = useFairshare();
-  const palette = usePalette();
-  const [newMember, setNewMember] = useState("");
-  const groupId = group.id;
-
-  return (
-    <View className="gap-1">
-      {group.members.map((m) => (
-        <View key={m.id} className="min-h-11 flex-row items-center gap-2">
-          <Avatar name={m.name} className="size-8" />
-          <Text className={text({ class: "flex-1" })}>{m.name}</Text>
-          {m.id === group.meId ? (
-            <Text className="px-2 text-sm font-semibold text-primary">You</Text>
-          ) : (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${m.name} is me`}
-              onPress={() => dispatch({ type: "setMe", groupId, memberId: m.id })}
-              className="min-h-11 justify-center px-2"
-            >
-              <Text className="text-sm font-semibold text-primary">That's me</Text>
-            </Pressable>
-          )}
-          {canRemoveMember(group, m.id) && (
-            <Pressable
-              onPress={() => dispatch({ type: "removeMember", groupId, memberId: m.id })}
-              accessibilityRole="button"
-              accessibilityLabel={`Remove ${m.name}`}
-              className="size-11 items-center justify-center"
-            >
-              <X size={18} strokeWidth={2.4} color={palette.fgMuted} />
-            </Pressable>
-          )}
-        </View>
-      ))}
-      <View className={row({ class: "mt-2" })}>
-        <Input
-          className="w-auto min-w-0 flex-1"
-          value={newMember}
-          onChangeText={setNewMember}
-          placeholder="Add person"
-          autoCapitalize="words"
-        />
-        <Button
-          title="Add"
-          disabled={!newMember.trim()}
-          onPress={() => {
-            dispatch({ type: "addMember", groupId, name: newMember });
-            setNewMember("");
-          }}
-        />
-      </View>
-    </View>
-  );
-}
-
-function AddExpense({ group, onAdded }: { group: Group; onAdded: () => void }) {
-  // Same hook the web form uses — only the rendering differs.
-  const f = useExpenseForm(group);
-  const memberIds = group.members.map((m) => m.id);
-
-  return (
-    <View className="gap-3">
-      <Field label="What for?">
-        <Input
-          value={f.fields.description}
-          onChangeText={f.set.setDescription}
-          placeholder="Dinner at Ramiro"
-        />
-      </Field>
-      <Field label={`Amount (${group.currency})`}>
-        <Input
-          value={f.fields.amount}
-          onChangeText={f.set.setAmount}
-          placeholder="0.00"
-          keyboardType="decimal-pad"
-        />
-      </Field>
-      {memberIds.length > 0 && (
-        <Field label="Paid by">
-          <Dropdown
-            value={f.fields.paidBy}
-            options={memberIds}
-            onChange={f.set.setPaidBy}
-            labelFor={(id) => {
-              const name = group.members.find((m) => m.id === id)?.name ?? "?";
-              return id === group.meId ? `${name} (you)` : name;
-            }}
-          />
-        </Field>
-      )}
-      {group.trackCategories && (
-        <Field label="Category">
-          <Dropdown
-            value={f.fields.category}
-            options={f.categoryOptions}
-            onChange={f.set.setCategory}
-          />
-        </Field>
-      )}
-      {group.trackCategories && f.showCustomCategory && (
-        <Field label="Custom category">
-          <Input
-            value={f.fields.customCategory}
-            onChangeText={f.set.setCustomCategory}
-            placeholder="e.g. Transport"
-          />
-        </Field>
-      )}
-      <Field label="Split equally between">
-        <View className={row({ wrap: true })}>
-          {group.members.map((m) => (
-            <Chip
-              key={m.id}
-              label={m.id === group.meId ? "You" : m.name}
-              selected={f.fields.splitAmong.includes(m.id)}
-              onPress={() => f.set.toggleSplitMember(m.id)}
-            />
-          ))}
-        </View>
-      </Field>
-      <Text className={f.error ? "text-xs text-danger" : text({ variant: "caption" })}>
-        {f.error ??
-          (f.perPersonCents ? (
-            <>
-              ≈ <Money cents={f.perPersonCents} currency={group.currency} /> each
-            </>
-          ) : (
-            " "
-          ))}
-      </Text>
-      <Button
-        title="Add expense"
-        intent="primary"
-        disabled={!f.canSubmit}
-        onPress={() => {
-          if (f.submit()) onAdded();
-        }}
-      />
     </View>
   );
 }

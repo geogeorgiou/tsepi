@@ -1,27 +1,21 @@
-import { balanceWord, CURRENCIES, overviewStatusLabel } from "@fairshare/core";
+import { balanceWord, overviewStatusLabel } from "@fairshare/core";
 import { useFairshare, useOverview } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
-import { balance, balanceTone, brandMark, cn, row, text } from "@fairshare/theme/recipes";
+import { balance, balanceTone, brandMark, cn, text } from "@fairshare/theme/recipes";
 import { ArrowLeftRight, Plus, UserPlus } from "lucide-react-native";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
-import type { GroupIntent } from "./GroupScreen";
-import { ActivityRow } from "./rows";
-import {
-  ActionButton,
-  Button,
-  Card,
-  Chip,
-  Dropdown,
-  Field,
-  Glass,
-  H2,
-  Input,
-  Money,
-  Muted,
-  Sheet,
-  useFloatingBar,
-} from "./ui";
+import { ActionButton } from "#shared/components/ActionButton";
+import { ActivityRow } from "#shared/components/ActivityRow";
+import { Card } from "#shared/components/Card";
+import { Glass } from "#shared/components/Glass";
+import { H2 } from "#shared/components/H2";
+import { Money } from "#shared/components/Money";
+import { Muted } from "#shared/components/Muted";
+import { Sheet } from "#shared/components/Sheet";
+import { useFloatingBar } from "#shared/hooks/useFloatingBar";
+import type { GroupIntent } from "#shared/types";
+import { NewGroupForm } from "../components/NewGroupForm";
 
 const STATUS = {
   owed: {
@@ -38,11 +32,11 @@ const SHEET_TITLE = {
   settle: "Settle which group?",
 } as const;
 
-export function HomeScreen({
-  onOpen,
-}: {
+export interface HomePageProps {
   onOpen: (groupId: string, intent?: GroupIntent) => void;
-}) {
+}
+
+export function HomePage({ onOpen }: HomePageProps) {
   const { state, ready } = useFairshare();
   const overview = useOverview({ activityLimit: 3 });
   const { contentPadding } = useFloatingBar();
@@ -250,59 +244,5 @@ export function HomeScreen({
         )}
       </Sheet>
     </KeyboardAvoidingView>
-  );
-}
-
-/** Name, people, which one is me, currency. Calls `onCreated` with the new group's id. */
-function NewGroupForm({ onCreated }: { onCreated: (id: string) => void }) {
-  const { createGroup } = useFairshare();
-  const [name, setName] = useState("");
-  const [people, setPeople] = useState("");
-  const [me, setMe] = useState(0);
-  const [currency, setCurrency] = useState<(typeof CURRENCIES)[number]>("EUR");
-
-  const names = people
-    .split(/[,\n]/)
-    .map((n) => n.trim())
-    .filter(Boolean);
-  const meIndex = Math.min(me, names.length - 1);
-
-  return (
-    <View className="gap-3">
-      <Field label="Group name">
-        <Input value={name} onChangeText={setName} placeholder="Lisbon trip" />
-      </Field>
-      <Field label="People (comma separated)">
-        <Input
-          value={people}
-          onChangeText={setPeople}
-          placeholder="Ana, Ben, Cleo"
-          autoCapitalize="words"
-        />
-      </Field>
-      {names.length > 0 && (
-        <Field label="Which one is you?">
-          <View className={row({ wrap: true })}>
-            {names.map((n, i) => (
-              <Chip key={i} label={n} selected={i === meIndex} onPress={() => setMe(i)} />
-            ))}
-          </View>
-        </Field>
-      )}
-      <Field label="Currency">
-        <Dropdown value={currency} options={CURRENCIES} onChange={setCurrency} />
-      </Field>
-      <Button
-        title="Create group"
-        intent="primary"
-        disabled={!name.trim()}
-        onPress={() => {
-          onCreated(createGroup(name, names, currency, names.length ? meIndex : undefined));
-          setName("");
-          setPeople("");
-          setMe(0);
-        }}
-      />
-    </View>
   );
 }
