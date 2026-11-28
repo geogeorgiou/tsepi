@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  categorySwatchIndex,
-  type Group,
-  initialState,
-  parseAmountToCents,
-  reducer,
-  simplifyDebts,
-  splitEqually,
-  summarizeGroup,
-} from "../src/index";
+import type { Group } from "../types";
+import { parseAmountToCents } from "./money";
+import { categorySwatchIndex, simplifyDebts, splitEqually, summarizeGroup } from "./split";
+import { initialState, reducer } from "./store";
 
 describe("splitEqually", () => {
   it("splits evenly", () => {

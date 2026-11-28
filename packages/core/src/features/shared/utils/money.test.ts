@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { currencySymbol, formatCentsParts, formatMoney } from "../src/index";
+import { currencySymbol, formatCentsParts, formatMoney } from "./money";
 
 describe("formatCentsParts", () => {
   it("splits a positive amount into integer and decimals, unsigned by default", () => {

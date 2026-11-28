@@ -1,4 +1,4 @@
-import { balanceWord, CURRENCIES } from "@fairshare/core";
+import { balanceWord, CURRENCIES, overviewStatusLabel } from "@fairshare/core";
 import { useFairshare, useOverview } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { balance, balanceTone, brandMark, cn, row, text } from "@fairshare/theme/recipes";
@@ -25,12 +25,11 @@ import {
 
 const STATUS = {
   owed: {
-    label: "You're owed overall",
     pill: "border border-positive bg-positive-soft",
     tone: "text-positive",
   },
-  owes: { label: "You owe overall", pill: "border border-glass-border", tone: "text-negative" },
-  settled: { label: "All settled", pill: "border border-glass-border", tone: "text-fg-muted" },
+  owes: { pill: "border border-glass-border", tone: "text-negative" },
+  settled: { pill: "border border-glass-border", tone: "text-fg-muted" },
 } as const;
 
 const SHEET_TITLE = {
@@ -100,7 +99,9 @@ export function HomeScreen({
               </Text>
               <Money cents={overview.net.cents} signed hero />
               <View className={cn("mt-2 rounded-full px-3.5 py-1.5", status.pill)}>
-                <Text className={cn("text-sm font-semibold", status.tone)}>{status.label}</Text>
+                <Text className={cn("text-sm font-semibold", status.tone)}>
+                  {overviewStatusLabel(overview.net.status)}
+                </Text>
               </View>
               {overview.net.groupCount === 0 && (
                 <Muted className="mt-1 text-center">

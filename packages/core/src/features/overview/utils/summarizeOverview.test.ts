@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { type Action, type AppState, initialState, reducer, summarizeOverview } from "../src/index";
+import type { AppState } from "../../shared/types";
+import { type Action, initialState, reducer } from "../../shared/utils/store";
+import { overviewStatusLabel, summarizeOverview } from "./summarizeOverview";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -85,6 +87,18 @@ describe("overview net", () => {
       expense("old", "X", 10, "Ana", ["Ben"]),
     ]);
     expect(summarizeOverview(nobody).net).toEqual({ cents: 0, groupCount: 0, status: "settled" });
+  });
+});
+
+describe("overview status label", () => {
+  it("names each net status the way both home screens show it", () => {
+    expect(overviewStatusLabel(summarizeOverview(world()).net.status)).toBe("You're owed overall");
+    const owes = build([
+      group("flat", "Flat", ["Me", "Dana"], "Me"),
+      expense("flat", "Internet", 40, "Dana", ["Me", "Dana"]),
+    ]);
+    expect(overviewStatusLabel(summarizeOverview(owes).net.status)).toBe("You owe overall");
+    expect(overviewStatusLabel(summarizeOverview(initialState).net.status)).toBe("All settled");
   });
 });
 

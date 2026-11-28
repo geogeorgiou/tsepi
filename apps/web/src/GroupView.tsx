@@ -5,6 +5,7 @@ import {
   type Expense,
   type Group,
   type Id,
+  categoryInitials,
 } from "@fairshare/core";
 import { useExpenseForm, useFairshare, useGroup } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
@@ -383,16 +384,6 @@ function ExpenseRow({
       />
     </li>
   );
-}
-
-/** "Food" → "FD", "Eating out" → "EO": first and last letter, or the first two words' initials. */
-function categoryInitials(category: string) {
-  const words = category.trim().split(/\s+/);
-  const letters =
-    words.length > 1
-      ? words[0]!.charAt(0) + words[1]!.charAt(0)
-      : category.charAt(0) + category.slice(-1);
-  return letters.toUpperCase();
 }
 
 /** The "⋯" circle: track categories and delete the group. Closes on outside click or Escape. */

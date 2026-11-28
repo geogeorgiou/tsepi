@@ -1,5 +1,5 @@
-import { categorySwatchIndex, summarizeGroup } from "./split";
-import type { AppState, Expense, Group, Id } from "./types";
+import { categorySwatchIndex, summarizeGroup } from "../../shared/utils/split";
+import type { AppState, Expense, Group, Id } from "../../shared/types";
 
 /**
  * The cross-group overview behind the mobile home screen and the web dashboard: everything those
@@ -19,6 +19,17 @@ export interface Overview {
 }
 
 export type OverviewStatus = "owed" | "owes" | "settled";
+
+const STATUS_LABELS: Record<OverviewStatus, string> = {
+  owed: "You're owed overall",
+  owes: "You owe overall",
+  settled: "All settled",
+};
+
+/** The words for the net status pill on both home screens; apps add their own styling. */
+export function overviewStatusLabel(status: OverviewStatus): string {
+  return STATUS_LABELS[status];
+}
 
 export interface OverviewGroup {
   id: Id;

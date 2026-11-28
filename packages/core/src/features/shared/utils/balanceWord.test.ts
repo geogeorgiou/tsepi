@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { balanceWord } from "../src/index";
+import { balanceWord } from "./balanceWord";
 
 describe("balanceWord", () => {
   it("says settled at zero, for me and for others", () => {

@@ -1,7 +1,7 @@
 # Core feature layout
 
 Type: task
-Status: ready-for-agent
+Status: resolved
 Blocked by: 11
 
 ## What to build
@@ -30,8 +30,8 @@ See `spec.md` → Layout and Tests.
 
 ## Acceptance criteria
 
-- [ ] Core's file tree matches ticket 01. `packages/core/tests/` is gone.
-- [ ] Every existing core test still passes from its colocated file, with no test removed.
-- [ ] `categoryInitials` and the status labels have tests, and no app still holds its own copy.
-- [ ] `pnpm lint:boundaries` is green with core feature isolation now in force.
-- [ ] `pnpm ready` is green, and both apps run unchanged.
+- [x] Core's file tree matches ticket 01. `packages/core/tests/` is gone.
+- [x] Every existing core test still passes from its colocated file, with no test removed.
+- [x] `categoryInitials` and the status labels have tests, and no app still holds its own copy.
+- [x] `pnpm lint:boundaries` is green with core feature isolation now in force.
+- [x] `pnpm ready` is green, and both apps run unchanged.

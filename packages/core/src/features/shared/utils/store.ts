@@ -1,4 +1,4 @@
-import type { AppState, Expense, Group, Id } from "./types";
+import type { AppState, Expense, Group, Id } from "../types";
 
 export const DEFAULT_CATEGORIES = ["Food", "Supermarket", "Gas"] as const;
 /** Sentinel option in the category dropdown that reveals a free-text field. */

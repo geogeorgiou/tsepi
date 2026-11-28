@@ -1,5 +1,6 @@
 import {
   balanceWord,
+  overviewStatusLabel,
   type ActivityItem,
   type MyTransfer,
   type OverviewGroup,
@@ -12,13 +13,10 @@ import { useRef } from "react";
 import { href, navigate, type GroupFocus } from "./routes";
 import { Avatar, Button, CategoryBar, Glass, Money, PillButton, Tile } from "./ui";
 
-const STATUS = {
-  owed: {
-    label: "You're owed overall",
-    className: "border-positive/30 bg-positive-soft text-positive",
-  },
-  owes: { label: "You owe overall", className: "border-negative/30 bg-negative/10 text-negative" },
-  settled: { label: "All settled", className: "border-glass-border bg-glass text-fg-muted" },
+const STATUS_CLASS = {
+  owed: "border-positive/30 bg-positive-soft text-positive",
+  owes: "border-negative/30 bg-negative/10 text-negative",
+  settled: "border-glass-border bg-glass text-fg-muted",
 } as const;
 
 const amountTone = (cents: number) =>
@@ -31,7 +29,6 @@ export function Dashboard() {
   const pickerFocus = useRef<GroupFocus>("add");
   const settleRef = useRef<HTMLHeadingElement>(null);
   const { net, groups, activity, toSettle } = overview;
-  const status = STATUS[net.status];
   const unpicked = groups.filter((g) => g.myBalanceCents === null).length;
 
   /** Add expense goes straight to the only group, or asks which one. */
@@ -57,10 +54,10 @@ export function Dashboard() {
           <span
             className={cn(
               "mt-1.5 self-start rounded-full border px-3.5 py-1.5 text-sm font-semibold",
-              status.className,
+              STATUS_CLASS[net.status],
             )}
           >
-            {status.label}
+            {overviewStatusLabel(net.status)}
           </span>
           {unpicked > 0 && (
             <span className={text({ variant: "caption" })}>

@@ -120,7 +120,7 @@ module.exports = {
     entryParsed(
       "core-entry-parsed",
       "^packages/core/src/index\\.ts$",
-      "^packages/core/src/types\\.ts$",
+      "^packages/core/src/features/shared/types\\.ts$",
     ),
   ],
   options: {

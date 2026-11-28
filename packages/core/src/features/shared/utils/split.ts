@@ -1,4 +1,4 @@
-import type { Group, GroupSummary, Id, MemberStats, Settlement } from "./types";
+import type { Group, GroupSummary, Id, MemberStats, Settlement } from "../types";
 
 /**
  * Split an amount equally. Leftover cents (e.g. €10 / 3) go one-by-one to the
