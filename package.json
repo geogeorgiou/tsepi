@@ -11,12 +11,15 @@
     "android": "pnpm --filter @fairshare/mobile android",
     "test": "vp run -r test",
     "build": "vp run -r build",
-    "ready": "vp check && vp run -r test && vp run -r build",
+    "lint:boundaries": "depcruise apps packages",
+    "ready": "vp check && pnpm lint:boundaries && vp run -r test && vp run -r build",
     "prepare": "vp config --no-agent"
   },
   "devDependencies": {
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
+    "@swc/core": "catalog:",
+    "dependency-cruiser": "catalog:",
     "vite-plus": "catalog:"
   },
   "devEngines": {
