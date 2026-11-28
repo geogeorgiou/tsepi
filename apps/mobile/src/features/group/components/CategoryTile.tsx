@@ -1,13 +1,11 @@
 import { categoryEmoji } from "@fairshare/core";
+import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
-export function CategoryTile({ category, color }: { category?: string; color?: string }) {
+export function CategoryTile({ category, children }: { category?: string; children?: ReactNode }) {
   return (
-    <View
-      className="size-10 items-center justify-center rounded-md border-[1.5px] border-glass-border bg-transparent"
-      style={color ? { borderColor: color } : undefined}
-    >
-      <Text className="text-lg">{categoryEmoji(category)}</Text>
+    <View className="size-10 items-center justify-center rounded-md border border-glass-border bg-transparent">
+      {children ?? <Text className="text-lg">{categoryEmoji(category)}</Text>}
     </View>
   );
 }

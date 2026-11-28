@@ -202,7 +202,6 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
                   first={i === 0}
                   currency={cur}
                   who={who}
-                  color={e.category ? categorySwatch(e.category) : undefined}
                   onDelete={() => dispatch({ type: "deleteExpense", groupId, expenseId: e.id })}
                 />
               ))}

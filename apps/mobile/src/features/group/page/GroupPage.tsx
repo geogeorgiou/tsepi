@@ -233,16 +233,11 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
                   i > 0 && "border-t border-glass-divider",
                 )}
               >
-                {settlement ? (
-                  <View className="size-10 items-center justify-center rounded-md bg-positive-soft">
+                <CategoryTile category={e.category}>
+                  {settlement ? (
                     <ArrowLeftRight size={18} strokeWidth={2.6} color={palette.positive} />
-                  </View>
-                ) : (
-                  <CategoryTile
-                    category={e.category}
-                    color={e.category ? categorySwatch(e.category) : undefined}
-                  />
-                )}
+                  ) : undefined}
+                </CategoryTile>
                 <View className="flex-1 gap-0.5">
                   <Text className={text({ variant: "strong" })} numberOfLines={1}>
                     {title}

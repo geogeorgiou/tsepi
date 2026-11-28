@@ -1,13 +1,13 @@
 import { categoryEmoji } from "@fairshare/core";
+import type { ReactNode } from "react";
 
-export function CategoryTile({ category, color }: { category?: string; color?: string }) {
+export function CategoryTile({ category, children }: { category?: string; children?: ReactNode }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-10 shrink-0 items-center justify-center rounded-[12px] border-[1.5px] border-glass-border bg-transparent text-lg"
-      style={color ? { borderColor: color } : undefined}
+      className="flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-glass-border bg-transparent text-lg"
     >
-      {categoryEmoji(category)}
+      {children ?? categoryEmoji(category)}
     </span>
   );
 }
