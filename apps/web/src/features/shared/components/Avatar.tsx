@@ -1,7 +1,6 @@
 import { swatchFor } from "@fairshare/theme";
 import { avatar, cn } from "@fairshare/theme/recipes";
 
-/** Round initial in the member's swatch colour. `size` in px (default 24). Decorative. */
 export function Avatar({
   name,
   size = 24,

@@ -5,11 +5,6 @@ import { Text } from "react-native";
 
 const tabular = { fontVariant: ["tabular-nums" as const] };
 
-/**
- * An amount in the glass format, € after the number, tabular digits. `hero` draws the big
- * balance: integer at `size`, muted decimals at ~0.57×, the symbol at 0.5×. Nests inside
- * another `<Text>`.
- */
 export function Money({
   cents,
   currency = "EUR",

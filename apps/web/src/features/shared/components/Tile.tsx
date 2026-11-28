@@ -1,7 +1,6 @@
 import { cn } from "@fairshare/theme/recipes";
 import type { ReactNode } from "react";
 
-/** Rounded square tile (group initials, category) on a swatch colour. Decorative. */
 export function Tile({
   color,
   size = 40,

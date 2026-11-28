@@ -1,4 +1,3 @@
-/** "Food" → "FD", "Eating out" → "EO": first and last letter, or the first two words' initials. */
 export function categoryInitials(category: string): string {
   const words = category.trim().split(/\s+/);
   const letters =

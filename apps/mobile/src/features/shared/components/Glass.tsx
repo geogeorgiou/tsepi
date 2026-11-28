@@ -8,12 +8,6 @@ import { useScheme } from "../hooks/useScheme";
 
 const InsideGlass = createContext(false);
 
-/**
- * Frosted glass panel: expo-blur `BlurView` inside a bordered, translucent `View` that clips to
- * its radius. Solid `surface` + `border` instead when the OS reduces transparency, and on
- * Android by default (blur there is costly and uneven). Never nest glass: an inner Glass
- * renders as a plain View so blurs don't stack.
- */
 export function Glass({
   radius,
   strong,

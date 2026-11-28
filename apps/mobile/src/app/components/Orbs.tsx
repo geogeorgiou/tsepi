@@ -4,11 +4,6 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 import { useReduceTransparency } from "#shared/hooks/useReduceTransparency";
 import { useScheme } from "#shared/hooks/useScheme";
 
-/**
- * Soft circles of colour behind the glass, drawn as SVG radial gradients (RN has no CSS blur).
- * Put it first inside a `relative` full-screen container. Decorative: ignores touches, hidden
- * from screen readers, and gone when transparency is reduced.
- */
 export function Orbs() {
   const scheme = useScheme();
   const reduce = useReduceTransparency();

@@ -10,10 +10,6 @@ import {
 import { FairshareContext } from "../utils/context";
 import { createId, deserialize, initialState, reducer } from "../utils/store";
 
-/**
- * The only platform-specific bit of state: where to persist it.
- * Web passes localStorage, mobile passes AsyncStorage.
- */
 export interface StorageAdapter {
   load(): Promise<string | null> | string | null;
   save(value: string): Promise<void> | void;
@@ -32,7 +28,6 @@ export function FairshareProvider({
 
   useEffect(() => {
     let cancelled = false;
-    // Unreadable storage should fall back to an empty state, not hang on load.
     void Promise.resolve()
       .then(() => storageRef.current.load())
       .catch(() => null)

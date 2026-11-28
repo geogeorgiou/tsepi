@@ -1,6 +1,5 @@
 import type { ButtonHTMLAttributes } from "react";
 
-/** "×" delete button, 44×44; give it an `aria-label`. */
 export function IconButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button

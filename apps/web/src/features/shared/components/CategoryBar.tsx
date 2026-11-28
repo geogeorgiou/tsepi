@@ -1,6 +1,5 @@
 import { cn } from "@fairshare/theme/recipes";
 
-/** One segmented bar of spending by category. Decorative: pair it with a legend or totals. */
 export function CategoryBar({
   parts,
   className,

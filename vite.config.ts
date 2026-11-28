@@ -63,9 +63,13 @@ export default defineConfig({
   fmt: { ignorePatterns: generatedFiles },
   lint: {
     ignorePatterns: generatedFiles,
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
+    jsPlugins: [
+      { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
+      "./lint/fairshare-plugin.ts",
+    ],
     rules: {
       "vite-plus/prefer-vite-plus-imports": "error",
+      "fairshare/no-comments": "error",
       "no-restricted-imports": [
         "error",
         {

@@ -16,9 +16,7 @@ const storage: StorageAdapter = {
   save: (v) => {
     try {
       localStorage.setItem(KEY, v);
-    } catch {
-      /* private mode / quota — keep working in memory */
-    }
+    } catch {}
   },
 };
 

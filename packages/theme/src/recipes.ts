@@ -1,13 +1,3 @@
-/**
- * Class recipes shared by web (<div>, <button>) and mobile (<View>, <Pressable>).
- *
- * Rules for this file:
- * - Only classes Uniwind supports on React Native: no grid, hover, cursor or other web-only
- *   utilities. Web adds those itself at the call site, e.g. `cn(button(), "cursor-pointer")`.
- * - Say `flex` explicitly when a layout matters: RN views are flex by default, divs are not.
- * - Slots exist because RN can't style text through a container: the web applies
- *   `root` and `label` to one element, mobile puts `label` on the inner <Text>.
- */
 import { cn, tv, type VariantProps } from "tailwind-variants";
 
 export { cn };
@@ -72,7 +62,6 @@ export const chip = tv({
   },
 });
 
-/** Background colour comes from `swatchFor(name)` as an inline style. */
 export const avatar = tv({
   slots: {
     root: "flex size-6 shrink-0 items-center justify-center rounded-full",
@@ -80,7 +69,6 @@ export const avatar = tv({
   },
 });
 
-/** Category pill; background from `swatchAt(i)` as an inline style. */
 export const tag = tv({
   base: "overflow-hidden rounded-full px-2 text-xs font-semibold text-on-swatch",
 });
@@ -124,7 +112,6 @@ export const listItem = tv({
   variants: { first: { true: "border-t-0" } },
 });
 
-/** Radius variants shared by `glassCard` and its solid stand-in, so both keep the same shape. */
 const glassRadius = {
   lg: "rounded-lg",
   xl: "rounded-xl",
@@ -132,21 +119,15 @@ const glassRadius = {
   full: "rounded-full",
 } as const;
 
-/**
- * Frosted glass surface. The platform `Glass` component adds the blur (web: `backdrop-blur-lg`
- * plus fallbacks; mobile: expo-blur) and the solid fallback. Never put glass inside glass.
- */
 export const glassCard = tv({
   base: "flex flex-col overflow-hidden rounded-xl border border-glass-border bg-glass",
   variants: {
     radius: glassRadius,
-    /** Denser fill: tab bar, floating buttons. */
     strong: { true: "bg-glass-strong" },
   },
 });
 export type GlassRadius = NonNullable<VariantProps<typeof glassCard>["radius"]>;
 
-/** Solid stand-in for glass when transparency is reduced: same shape, opaque colours. */
 export const solidCard = tv({
   base: "flex flex-col overflow-hidden rounded-xl border border-border bg-surface",
   variants: {
@@ -154,10 +135,6 @@ export const solidCard = tv({
   },
 });
 
-/**
- * Round quick action: 48px circle with an icon, 12px label below. The default circle is only a
- * shape: put it on the platform `Glass` (radius "full"), which supplies the surface and fallback.
- */
 export const actionButton = tv({
   slots: {
     root: "flex w-18 flex-col items-center gap-2 active:opacity-80 disabled:opacity-45",
@@ -173,7 +150,6 @@ export const actionButton = tv({
   defaultVariants: { intent: "default" },
 });
 
-/** Tab bar / side nav item: 44px tall; the active item sits on a green pill. */
 export const navItem = tv({
   slots: {
     root: "flex h-11 min-w-13 flex-row items-center justify-center gap-3 rounded-full px-3",
@@ -184,7 +160,6 @@ export const navItem = tv({
   },
 });
 
-/** Fill width + colour are inline styles. */
 export const bar = tv({
   slots: {
     track: "h-2 overflow-hidden rounded-full bg-surface-alt",

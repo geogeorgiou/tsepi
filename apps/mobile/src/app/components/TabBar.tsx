@@ -11,10 +11,6 @@ export interface TabItem<T extends string> {
   icon: LucideIcon;
 }
 
-/**
- * Floating glass tab bar: 64px pill, 20px side inset, 52×44 items, the active one on the green
- * `nav-active` pill. Render it last inside a full-screen container; content scrolls under it.
- */
 export function TabBar<T extends string>({
   items,
   active,

@@ -1,15 +1,9 @@
 import { categorySwatchIndex, summarizeGroup } from "#shared/utils/split";
 import type { AppState, Expense, Group, Id } from "#shared/types";
 
-/**
- * The cross-group overview behind the mobile home screen and the web dashboard: everything those
- * screens render, so both apps stay thin renderers. Currencies are never added together: the net
- * covers EUR groups only, and only groups that know which member is me.
- */
 export interface Overview {
   net: {
     cents: number;
-    /** The N in "Net across N groups": EUR groups with "me" set. */
     groupCount: number;
     status: OverviewStatus;
   };
@@ -26,7 +20,6 @@ const STATUS_LABELS: Record<OverviewStatus, string> = {
   settled: "All settled",
 };
 
-/** The words for the net status pill on both home screens; apps add their own styling. */
 export function overviewStatusLabel(status: OverviewStatus): string {
   return STATUS_LABELS[status];
 }
@@ -37,20 +30,15 @@ export interface OverviewGroup {
   currency: string;
   memberCount: number;
   totalCents: number;
-  /** One or two letters for the group's tile: "Lisbon trip" → "LT", "Flat" → "FL". */
   initials: string;
-  /** Stable per group (survives reordering); pass to `swatchAt()`. */
   swatchIndex: number;
-  /** My balance in the group's own currency; null until "me" is picked. */
   myBalanceCents: number | null;
-  /** Spending by category, biggest first; empty unless the group tracks categories. */
   categories: OverviewCategory[];
 }
 
 export interface OverviewCategory {
   category: string;
   totalCents: number;
-  /** The category's position in the group's list; pass to `swatchAt()`. */
   swatchIndex: number;
 }
 
@@ -65,18 +53,12 @@ export interface ActivityItem {
   paidById: Id;
   paidByName: string;
   paidByMe: boolean;
-  /** Settlements only: who received the money. */
   toName?: string;
   toMe?: boolean;
-  /**
-   * A settlement I'm part of, signed from my side: +amount when I received it, −amount when I
-   * paid it. Show it signed and toned; null for expenses and for settlements between others.
-   */
   mySignedCents: number | null;
   createdAt: number;
 }
 
-/** A suggested transfer involving me, phrased from my side ("Ben pays you", "You pay Ana"). */
 export interface MyTransfer {
   groupId: Id;
   groupName: string;
@@ -85,13 +67,11 @@ export interface MyTransfer {
   counterpartyId: Id;
   counterpartyName: string;
   amountCents: number;
-  /** Who pays and who receives: what `recordSettlement` takes for "Mark as paid". */
   fromId: Id;
   toId: Id;
 }
 
 export interface OverviewOptions {
-  /** How many activity items to return. Mobile shows 3. */
   activityLimit?: number;
 }
 

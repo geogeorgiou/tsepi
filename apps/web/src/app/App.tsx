@@ -18,12 +18,10 @@ export function App() {
   const route = useRoute();
   const missing = route.page === "group" && !state.groups.some((g) => g.id === route.id);
 
-  // A deleted (or mistyped) group falls back to the dashboard.
   useEffect(() => {
     if (ready && missing) navigate(href.home);
   }, [ready, missing]);
 
-  // Each page starts at the top, unless it asked to scroll somewhere.
   const key = route.page === "group" ? `group/${route.id}` : route.page;
   useEffect(() => {
     scrollTo({ top: 0 });

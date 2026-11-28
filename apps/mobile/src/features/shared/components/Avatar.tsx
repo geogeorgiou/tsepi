@@ -2,7 +2,6 @@ import { swatchFor } from "@fairshare/theme";
 import { avatar } from "@fairshare/theme/recipes";
 import { Text, View } from "react-native";
 
-/** A member's initial on their swatch. Decorative; `className` sizes it (default 24px). */
 export function Avatar({
   name,
   className,

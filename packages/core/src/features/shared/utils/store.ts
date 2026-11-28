@@ -1,13 +1,11 @@
 import type { AppState, Expense, Group, Id } from "../types";
 
 export const DEFAULT_CATEGORIES = ["Food", "Supermarket", "Gas"] as const;
-/** Sentinel option in the category dropdown that reveals a free-text field. */
 export const OTHER_CATEGORY = "Other";
 
 export const initialState: AppState = { version: 1, groups: [] };
 
 export function createId(): Id {
-  // crypto.randomUUID isn't guaranteed on Hermes; this is plenty for local data.
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
 
@@ -19,7 +17,6 @@ export type Action =
       name: string;
       memberNames: string[];
       currency?: string;
-      /** Which member is me: an index into `memberNames`, or a name among them. */
       me?: number | string;
     }
   | { type: "setMe"; groupId: Id; memberId: Id }
@@ -28,7 +25,6 @@ export type Action =
   | { type: "addMember"; groupId: Id; name: string }
   | { type: "removeMember"; groupId: Id; memberId: Id }
   | { type: "addExpense"; groupId: Id; expense: Omit<Expense, "id" | "createdAt"> }
-  /** "Mark as paid": `from` paid `to` back outside the app. Deleted like an expense. */
   | { type: "recordSettlement"; groupId: Id; from: Id; to: Id; amountCents: number }
   | { type: "deleteExpense"; groupId: Id; expenseId: Id }
   | { type: "setTrackCategories"; groupId: Id; enabled: boolean };
@@ -39,15 +35,10 @@ function updateGroup(state: AppState, groupId: Id, fn: (g: Group) => Group): App
 
 const clean = (s: string) => s.trim().replace(/\s+/g, " ");
 
-/** A member can only be removed if no expense references them. */
 export function canRemoveMember(group: Group, memberId: Id): boolean {
   return !group.expenses.some((e) => e.paidBy === memberId || e.splitAmong.includes(memberId));
 }
 
-/**
- * Groups saved before a default category existed get it appended on load. Appending (not
- * inserting) keeps existing categories' positions, so their swatch colours don't change.
- */
 function withDefaultCategories(g: Group): Group {
   const has = new Set(g.categories.map((c) => c.toLowerCase()));
   const missing = DEFAULT_CATEGORIES.filter((c) => !has.has(c.toLowerCase()));
@@ -128,7 +119,7 @@ export function reducer(state: AppState, action: Action): AppState {
           category &&
           category.toLowerCase() !== OTHER_CATEGORY.toLowerCase() &&
           !g.categories.some((c) => c.toLowerCase() === category.toLowerCase())
-            ? [...g.categories, category] // remember custom "Other" entries
+            ? [...g.categories, category]
             : g.categories;
 
         const expense: Expense = {
@@ -170,7 +161,6 @@ export function reducer(state: AppState, action: Action): AppState {
   }
 }
 
-/** Parse persisted JSON defensively — bad data should never brick the app. */
 export function deserialize(raw: string | null): AppState {
   if (!raw) return initialState;
   try {

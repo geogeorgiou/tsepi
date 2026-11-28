@@ -7,7 +7,6 @@ const subscribeScheme = (cb: () => void) => {
   mq.addEventListener("change", cb);
   return () => mq.removeEventListener("change", cb);
 };
-/** The system colour scheme, for the few things CSS variables can't swap (orb colours). */
 export function useColorScheme(): ColorScheme {
   return useSyncExternalStore(
     subscribeScheme,

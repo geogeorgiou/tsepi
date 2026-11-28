@@ -5,7 +5,6 @@ import { useEffect, useRef } from "react";
 import { Glass } from "#shared/components/Glass";
 import { href, navigate } from "#shared/utils/routes";
 
-/** The "⋯" circle: track categories and delete the group. Closes on outside click or Escape. */
 export function OptionsMenu({ group }: { group: Group }) {
   const { dispatch } = useFairshare();
   const ref = useRef<HTMLDetailsElement>(null);

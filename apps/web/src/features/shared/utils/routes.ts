@@ -1,10 +1,5 @@
 import { useSyncExternalStore } from "react";
 
-/**
- * Hash routes, so pages are real links and the back button works:
- * `#/` dashboard, `#/new` new group, `#/group/<id>` a group, `#/group/<id>/add|settle` a group
- * scrolled to its add-expense form or its Settle up list.
- */
 export type Route =
   | { page: "home" }
   | { page: "new" }

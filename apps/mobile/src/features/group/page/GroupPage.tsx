@@ -42,7 +42,6 @@ const TONE = { positive: "text-positive", negative: "text-negative", settled: "t
 
 export interface GroupPageProps {
   groupId: string;
-  /** Open straight into the add-expense or Settle up sheet (home quick actions). */
   intent?: GroupIntent;
   onBack: () => void;
 }
@@ -52,19 +51,17 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
   const { group, summary } = useGroup(groupId);
   const palette = usePalette();
   const bar = useFloatingBar();
-  // Kept apart from `open` so the sheet keeps its content while it slides away.
-  const [sheet, setSheet] = useState<SheetKind>(intent ?? "add");
+  const [sheetContent, setSheetContent] = useState<SheetKind>(intent ?? "add");
   const [open, setOpen] = useState(intent !== undefined);
   if (!group || !summary) return null;
 
   const show = (kind: SheetKind) => {
-    setSheet(kind);
+    setSheetContent(kind);
     setOpen(true);
   };
   const cur = group.currency;
   const categorySwatch = (c: string) => swatchAt(categorySwatchIndex(group, c));
   const nameOf = (id: Id) => group.members.find((m) => m.id === id)?.name ?? "?";
-  /** "You" for me, the name for anyone else. Lower-case when it isn't the subject. */
   const who = (id: Id, subject = true) =>
     id === group.meId ? (subject ? "You" : "you") : nameOf(id);
   const mine = summary.members.find((m) => m.member.id === group.meId);
@@ -109,7 +106,6 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
         contentContainerStyle={{ paddingBottom: bar.contentPadding }}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Top bar */}
         <View className="flex-row items-center justify-between">
           <IconButton icon={ChevronLeft} label="Back to home" onPress={onBack} />
           <View
@@ -133,7 +129,6 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
           <IconButton icon={Ellipsis} label="Group options" onPress={() => show("options")} />
         </View>
 
-        {/* Hero */}
         <View className="gap-1 px-1 pt-2 pb-1">
           <Text className={text({ variant: "label" })}>
             {group.name} · {expenseCount} expense{expenseCount === 1 ? "" : "s"}
@@ -179,7 +174,6 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
           </Card>
         )}
 
-        {/* Member balances: three across, sideways scroll past three */}
         {manyMembers ? (
           <ScrollView
             horizontal
@@ -234,7 +228,6 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
           </Glass>
         )}
 
-        {/* Expenses */}
         <Glass className="px-4 py-1">
           {group.expenses.length === 0 && (
             <Muted className="py-4">Nothing yet. Tap Add expense to log the first one.</Muted>
@@ -303,7 +296,6 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
         )}
       </ScrollView>
 
-      {/* Floating actions */}
       <View className="absolute right-5 left-5 flex-row gap-2.5" style={{ bottom: bar.bottom }}>
         <Pressable
           accessibilityRole="button"
@@ -325,10 +317,10 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
         </Pressable>
       </View>
 
-      <Sheet open={open} title={SHEET_TITLE[sheet]} onClose={() => setOpen(false)}>
-        {sheet === "add" && <AddExpense group={group} onAdded={() => setOpen(false)} />}
+      <Sheet open={open} title={SHEET_TITLE[sheetContent]} onClose={() => setOpen(false)}>
+        {sheetContent === "add" && <AddExpense group={group} onAdded={() => setOpen(false)} />}
 
-        {sheet === "settle" &&
+        {sheetContent === "settle" &&
           (summary.settlements.length === 0 ? (
             <Muted>Everyone is square.</Muted>
           ) : (
@@ -372,11 +364,11 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
             </View>
           ))}
 
-        {sheet === "options" && (
+        {sheetContent === "options" && (
           <View>
             <Pressable
               accessibilityRole="button"
-              onPress={() => setSheet("people")}
+              onPress={() => setSheetContent("people")}
               className="min-h-14 flex-row items-center gap-3 active:opacity-80"
             >
               <Users size={20} strokeWidth={2.4} color={palette.fg} />
@@ -419,7 +411,7 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
           </View>
         )}
 
-        {sheet === "people" && <People group={group} />}
+        {sheetContent === "people" && <People group={group} />}
       </Sheet>
     </View>
   );

@@ -2,10 +2,6 @@ import { currencySymbol, formatCentsParts, formatMoney } from "@fairshare/core";
 import { fontSize } from "@fairshare/theme";
 import { cn } from "@fairshare/theme/recipes";
 
-/**
- * An amount in the glass format, € after the number, tabular digits. `hero` draws the big
- * balance: integer at `size`, muted decimals at ~0.57×, the symbol at 0.5×.
- */
 export function Money({
   cents,
   currency = "EUR",
@@ -18,7 +14,6 @@ export function Money({
   currency?: string;
   signed?: boolean;
   hero?: boolean;
-  /** Integer size: px, or any CSS length such as `clamp(48px, 14vw, 72px)`. */
   size?: number | string;
   className?: string;
 }) {

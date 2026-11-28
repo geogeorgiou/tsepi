@@ -9,8 +9,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-/** Builds state through the reducer, one tick per action so createdAt orders activity. */
-function build(actions: ((s: AppState) => Action)[]): AppState {
+function reduceOneSecondApart(actions: ((s: AppState) => Action)[]): AppState {
   return actions.reduce((s, a) => {
     vi.advanceTimersByTime(1000);
     return reducer(s, a(s));
@@ -44,11 +43,8 @@ const settle =
     amountCents: euros * 100,
   });
 
-/**
- * Me = "Me" in Lisbon (+60) and Flat (−20). Ski is in USD (+10 for me). Old has no "me".
- */
-function world(): AppState {
-  return build([
+function meUp60InLisbonDown20InFlatUp10InUsdSkiAndOldWithoutMe(): AppState {
+  return reduceOneSecondApart([
     group("lisbon", "Lisbon trip", ["Me", "Ben", "Cleo"], "Me"),
     expense("lisbon", "Dinner", 90, "Me", ["Me", "Ben", "Cleo"]),
     group("flat", "Flat", ["Me", "Dana"], "Me"),
@@ -62,12 +58,12 @@ function world(): AppState {
 
 describe("overview net", () => {
   it("adds my balances across EUR groups where I'm set, and counts them", () => {
-    const o = summarizeOverview(world());
+    const o = summarizeOverview(meUp60InLisbonDown20InFlatUp10InUsdSkiAndOldWithoutMe());
     expect(o.net).toEqual({ cents: 6000 - 2000, groupCount: 2, status: "owed" });
   });
 
   it("says I owe overall when the net is negative", () => {
-    const s = build([
+    const s = reduceOneSecondApart([
       group("flat", "Flat", ["Me", "Dana"], "Me"),
       expense("flat", "Internet", 40, "Dana", ["Me", "Dana"]),
     ]);
@@ -75,14 +71,14 @@ describe("overview net", () => {
   });
 
   it("is all settled at zero, and with no groups where I'm set", () => {
-    const settled = build([
+    const settled = reduceOneSecondApart([
       group("flat", "Flat", ["Me", "Dana"], "Me"),
       expense("flat", "Internet", 40, "Dana", ["Me", "Dana"]),
       settle("flat", "Me", "Dana", 20),
     ]);
     expect(summarizeOverview(settled).net).toEqual({ cents: 0, groupCount: 1, status: "settled" });
 
-    const nobody = build([
+    const nobody = reduceOneSecondApart([
       group("old", "Old", ["Ana", "Ben"]),
       expense("old", "X", 10, "Ana", ["Ben"]),
     ]);
@@ -92,8 +88,12 @@ describe("overview net", () => {
 
 describe("overview status label", () => {
   it("names each net status the way both home screens show it", () => {
-    expect(overviewStatusLabel(summarizeOverview(world()).net.status)).toBe("You're owed overall");
-    const owes = build([
+    expect(
+      overviewStatusLabel(
+        summarizeOverview(meUp60InLisbonDown20InFlatUp10InUsdSkiAndOldWithoutMe()).net.status,
+      ),
+    ).toBe("You're owed overall");
+    const owes = reduceOneSecondApart([
       group("flat", "Flat", ["Me", "Dana"], "Me"),
       expense("flat", "Internet", 40, "Dana", ["Me", "Dana"]),
     ]);
@@ -104,7 +104,12 @@ describe("overview status label", () => {
 
 describe("overview groups", () => {
   it("lists every group with my balance in its own currency, or null without me", () => {
-    const byId = Object.fromEntries(summarizeOverview(world()).groups.map((g) => [g.id, g]));
+    const byId = Object.fromEntries(
+      summarizeOverview(meUp60InLisbonDown20InFlatUp10InUsdSkiAndOldWithoutMe()).groups.map((g) => [
+        g.id,
+        g,
+      ]),
+    );
     expect(byId.lisbon).toMatchObject({
       name: "Lisbon trip",
       currency: "EUR",
@@ -119,8 +124,10 @@ describe("overview groups", () => {
   });
 
   it("keeps a group's swatch when other groups are added", () => {
-    const before = summarizeOverview(world()).groups.find((g) => g.id === "lisbon")!;
-    const s = reducer(world(), {
+    const before = summarizeOverview(
+      meUp60InLisbonDown20InFlatUp10InUsdSkiAndOldWithoutMe(),
+    ).groups.find((g) => g.id === "lisbon")!;
+    const s = reducer(meUp60InLisbonDown20InFlatUp10InUsdSkiAndOldWithoutMe(), {
       type: "createGroup",
       id: "new",
       name: "New",
@@ -147,7 +154,7 @@ describe("overview group categories", () => {
     });
 
   it("breaks a tracked group's spending down by category, biggest first, coloured by position", () => {
-    const s = build([
+    const s = reduceOneSecondApart([
       group("trip", "Trip", ["Me", "Ben"], "Me"),
       (): Action => ({ type: "setTrackCategories", groupId: "trip", enabled: true }),
       categorized("trip", "Fuel", 30, "Gas"),
@@ -156,7 +163,6 @@ describe("overview group categories", () => {
       settle("trip", "Ben", "Me", 10),
     ]);
     const trip = summarizeOverview(s).groups[0]!;
-    // Default categories are Food, Supermarket, Gas: Food is swatch 0, Gas swatch 2.
     expect(trip.categories).toEqual([
       { category: "Food", totalCents: 7000, swatchIndex: 0 },
       { category: "Gas", totalCents: 3000, swatchIndex: 2 },
@@ -164,13 +170,17 @@ describe("overview group categories", () => {
   });
 
   it("has no breakdown when the group doesn't track categories", () => {
-    expect(summarizeOverview(world()).groups.every((g) => g.categories.length === 0)).toBe(true);
+    expect(
+      summarizeOverview(meUp60InLisbonDown20InFlatUp10InUsdSkiAndOldWithoutMe()).groups.every(
+        (g) => g.categories.length === 0,
+      ),
+    ).toBe(true);
   });
 });
 
 describe("overview activity", () => {
   it("shows the latest expenses and settlements across groups, newest first, up to the limit", () => {
-    const w = world();
+    const w = meUp60InLisbonDown20InFlatUp10InUsdSkiAndOldWithoutMe();
     vi.advanceTimersByTime(1000);
     const s = reducer(w, settle("lisbon", "Ben", "Me", 30)(w));
     const activity = summarizeOverview(s, { activityLimit: 3 }).activity;
@@ -192,7 +202,7 @@ describe("overview activity", () => {
   });
 
   it("signs a settlement from my side: + when I received it, − when I paid it", () => {
-    const s = build([
+    const s = reduceOneSecondApart([
       group("trip", "Trip", ["Me", "Ben", "Cleo"], "Me"),
       expense("trip", "Dinner", 90, "Me", ["Me", "Ben", "Cleo"]),
       expense("trip", "Taxi", 30, "Ben", ["Me", "Ben", "Cleo"]),
@@ -214,7 +224,7 @@ describe("overview activity", () => {
   });
 
   it("leaves settlements unsigned in groups without me", () => {
-    const s = build([
+    const s = reduceOneSecondApart([
       group("old", "Old", ["Ana", "Ben"]),
       expense("old", "Taxi", 50, "Ana", ["Ana", "Ben"]),
       settle("old", "Ben", "Ana", 25),
@@ -223,13 +233,17 @@ describe("overview activity", () => {
   });
 
   it("honours a bigger limit", () => {
-    expect(summarizeOverview(world(), { activityLimit: 10 }).activity).toHaveLength(4);
+    expect(
+      summarizeOverview(meUp60InLisbonDown20InFlatUp10InUsdSkiAndOldWithoutMe(), {
+        activityLimit: 10,
+      }).activity,
+    ).toHaveLength(4);
   });
 });
 
 describe("overview to settle", () => {
   it("lists every transfer involving me, phrased from my side", () => {
-    const o = summarizeOverview(world());
+    const o = summarizeOverview(meUp60InLisbonDown20InFlatUp10InUsdSkiAndOldWithoutMe());
     expect(
       o.toSettle.map((t) => [t.groupName, t.direction, t.counterpartyName, t.amountCents]),
     ).toEqual(
@@ -245,7 +259,7 @@ describe("overview to settle", () => {
   });
 
   it("carries who pays whom, so marking it as paid clears it", () => {
-    const w = world();
+    const w = meUp60InLisbonDown20InFlatUp10InUsdSkiAndOldWithoutMe();
     const flat = summarizeOverview(w).toSettle.find((t) => t.groupId === "flat")!;
     expect(flat).toMatchObject({ fromId: id(w, "flat", "Me"), toId: id(w, "flat", "Dana") });
 
@@ -262,7 +276,7 @@ describe("overview to settle", () => {
   });
 
   it("leaves out groups without me and transfers between other people", () => {
-    const s = build([
+    const s = reduceOneSecondApart([
       group("trip", "Trip", ["Me", "Ben", "Cleo"], "Me"),
       expense("trip", "Taxi", 20, "Ben", ["Cleo"]),
       group("old", "Old", ["Ana", "Ben"]),

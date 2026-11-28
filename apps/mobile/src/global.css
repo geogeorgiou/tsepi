@@ -2,5 +2,4 @@
 @import "uniwind";
 @import "@fairshare/theme/theme.css";
 
-/* Shared class recipes live outside this app; let Tailwind see them. */
 @source "../../../packages/theme/src";

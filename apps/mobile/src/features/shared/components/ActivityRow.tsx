@@ -5,7 +5,6 @@ import { rowClass } from "../utils/rowClass";
 import { Avatar } from "./Avatar";
 import { Money } from "./Money";
 
-/** "Pingo Doce · Cleo paid · Lisbon trip", or "Ben paid you · Ski weekend" for a settlement. */
 export function ActivityRow({
   item,
   first,
@@ -21,7 +20,6 @@ export function ActivityRow({
     ? `${payer} paid ${item.toMe ? "you" : (item.toName ?? "?")}`
     : item.description;
   const caption = settlement ? item.groupName : `${payer} paid · ${item.groupName}`;
-  /** Settlements I'm in: signed and toned from my side, like the web dashboard. */
   const mine = item.mySignedCents;
   return (
     <Pressable

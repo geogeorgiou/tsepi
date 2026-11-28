@@ -3,7 +3,6 @@ import { Pressable } from "react-native";
 import { usePalette } from "../hooks/usePalette";
 import { Glass } from "./Glass";
 
-/** 44px glass circle holding one icon. Icon-only, so `label` is its accessibility label. */
 export function IconButton({
   icon: Icon,
   label,

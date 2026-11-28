@@ -1,9 +1,5 @@
 import type { Group, GroupSummary, Id, MemberStats, Settlement } from "../types";
 
-/**
- * Split an amount equally. Leftover cents (e.g. €10 / 3) go one-by-one to the
- * first members in the list, so shares always sum to exactly the total.
- */
 export function splitEqually(amountCents: number, memberIds: Id[]): Map<Id, number> {
   const shares = new Map<Id, number>();
   const n = memberIds.length;
@@ -17,10 +13,6 @@ export function splitEqually(amountCents: number, memberIds: Id[]): Map<Id, numb
   return shares;
 }
 
-/**
- * "Simplify debts": turn everyone's net balance into the smallest practical set
- * of payments. Greedy: biggest debtor pays biggest creditor until one is settled.
- */
 export function simplifyDebts(balances: { id: Id; balanceCents: number }[]): Settlement[] {
   const debtors = balances
     .filter((b) => b.balanceCents < 0)
@@ -47,10 +39,6 @@ export function simplifyDebts(balances: { id: Id; balanceCents: number }[]): Set
   return settlements;
 }
 
-/**
- * A category's colour slot: its position in the group's list (pass to `swatchAt()`), so colours
- * stay put when spending reorders the breakdown. Categories not in the list take the next slot.
- */
 export function categorySwatchIndex(group: Pick<Group, "categories">, category: string): number {
   const i = group.categories.indexOf(category);
   return i === -1 ? group.categories.length : i;
@@ -61,7 +49,6 @@ export function summarizeGroup(group: Group): GroupSummary {
     group.members.map((m) => [m.id, { member: m, paidCents: 0, shareCents: 0, balanceCents: 0 }]),
   );
   const categories = new Map<string, number>();
-  /** Net settlements per member: paid back (+) minus received (−). */
   const settled = new Map<Id, number>();
   let totalCents = 0;
 

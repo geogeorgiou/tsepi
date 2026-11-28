@@ -15,10 +15,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePalette } from "../hooks/usePalette";
 import { Glass } from "./Glass";
 
-/**
- * A glass bottom sheet over a dimmed screen. Use one `Sheet` per screen and switch its content
- * with state: iOS can't present a second Modal while the first one is still dismissing.
- */
 export function Sheet({
   open,
   title,

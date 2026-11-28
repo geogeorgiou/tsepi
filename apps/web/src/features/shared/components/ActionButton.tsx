@@ -3,7 +3,6 @@ import type { LucideIcon } from "lucide-react";
 import type { ButtonHTMLAttributes } from "react";
 import { Glass } from "./Glass";
 
-/** Round glass quick action with a label underneath. Icon: Lucide, stroke 2.6. */
 export function ActionButton({
   icon: Icon,
   label,

@@ -6,15 +6,6 @@ const colorVars = (p: Palette, indent: string) =>
     .map(([k, v]) => `${indent}--color-${kebab(k)}: ${v.toLowerCase()};`)
     .join("\n");
 
-/**
- * Tailwind v4 theme shared by web (Tailwind) and mobile (Uniwind).
- *
- * - `@theme` registers the utilities (`bg-surface`, `rounded-md`, `text-lg`) and wipes
- *   Tailwind's default colours, radii, font sizes and blurs so only ours exist
- *   (`backdrop-blur-lg` reads `--blur-lg`).
- * - `@layer theme` swaps the colour variables per scheme. `light`/`dark` are variants
- *   that both Uniwind and the web stylesheet define (system colour scheme).
- */
 export function toThemeCss(): string {
   const px = (o: Record<string, number>, prefix: string) =>
     Object.entries(o)

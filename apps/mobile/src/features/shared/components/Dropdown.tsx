@@ -2,7 +2,6 @@ import { cn, input, text } from "@fairshare/theme/recipes";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
-/** RN has no <select>; this is a minimal inline dropdown. */
 export function Dropdown<T extends string>({
   value,
   options,

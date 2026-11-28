@@ -3,8 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { HomePage } from "./HomePage";
 import { memberId, renderWithFairshare, type SeedDispatch } from "#test/renderWithFairshare";
 
-/** Me +60 in Lisbon (Ana and Ben owe me 30 each), Me −20 in Flat (I owe Dana), Old has no me. */
-function seedWorld(dispatch: SeedDispatch) {
+function seedUp60InLisbonDown20InFlatAndOldWithoutMe(dispatch: SeedDispatch) {
   let s = dispatch({
     type: "createGroup",
     id: "lisbon",
@@ -44,7 +43,7 @@ function seedWorld(dispatch: SeedDispatch) {
 
 describe("HomePage", () => {
   it("shows the net across groups where I'm set, with its status label", async () => {
-    renderWithFairshare(<HomePage />, { seed: seedWorld });
+    renderWithFairshare(<HomePage />, { seed: seedUp60InLisbonDown20InFlatAndOldWithoutMe });
     const hero = await screen.findByRole("region", { name: "Net across 2 groups" });
     expect(within(hero).getByLabelText("+40.00 €")).toBeInTheDocument();
     expect(within(hero).getByText("You're owed overall")).toBeInTheDocument();
@@ -79,7 +78,7 @@ describe("HomePage", () => {
   });
 
   it("lists each group as a card linking to it, with my balance or a prompt to pick me", async () => {
-    renderWithFairshare(<HomePage />, { seed: seedWorld });
+    renderWithFairshare(<HomePage />, { seed: seedUp60InLisbonDown20InFlatAndOldWithoutMe });
     const groups = await screen.findByRole("region", { name: "Groups" });
     const lisbon = within(groups).getByRole("link", { name: /Lisbon trip/ });
     expect(lisbon).toHaveAttribute("href", "#/group/lisbon");
@@ -91,7 +90,7 @@ describe("HomePage", () => {
   });
 
   it("shows recent activity across groups, linking to each group", async () => {
-    renderWithFairshare(<HomePage />, { seed: seedWorld });
+    renderWithFairshare(<HomePage />, { seed: seedUp60InLisbonDown20InFlatAndOldWithoutMe });
     const activity = await screen.findByRole("region", { name: "Recent activity" });
     const dinner = within(activity).getByRole("link", { name: /Dinner/ });
     expect(dinner).toHaveAttribute("href", "#/group/lisbon");
@@ -102,7 +101,9 @@ describe("HomePage", () => {
   });
 
   it("lists transfers involving me, and marking one as paid settles it", async () => {
-    const { user } = renderWithFairshare(<HomePage />, { seed: seedWorld });
+    const { user } = renderWithFairshare(<HomePage />, {
+      seed: seedUp60InLisbonDown20InFlatAndOldWithoutMe,
+    });
     const settle = await screen.findByRole("region", { name: /To settle/ });
     expect(within(settle).getByText("3 transfers")).toBeInTheDocument();
     expect(within(settle).getByText("Ana pays you")).toBeInTheDocument();

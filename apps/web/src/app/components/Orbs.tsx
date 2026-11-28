@@ -1,10 +1,6 @@
 import { orbs } from "@fairshare/theme";
 import { useColorScheme } from "#shared/hooks/useColorScheme";
 
-/**
- * Soft blurred circles of colour behind the glass, fixed to the viewport. Decorative: hidden
- * from screen readers, ignores the pointer, and disappears when transparency is reduced.
- */
 export function Orbs({ scale = 1.6 }: { scale?: number }) {
   const scheme = useColorScheme();
   return (

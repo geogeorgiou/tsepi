@@ -1,7 +1,7 @@
 # Comment ban and knowledge relocation
 
 Type: task
-Status: ready-for-agent
+Status: resolved
 Blocked by: 16
 
 ## What to build
@@ -32,8 +32,12 @@ See `spec.md` → Comment ban, `issues/05-lint-rule-lists.md` (allowed and banne
 
 ## Acceptance criteria
 
-- [ ] `GLOSSARY.md` and ADRs `0001`–`0005` exist with the content above.
-- [ ] Every non-README destination in ticket 08's Answer is done.
-- [ ] `vp check` reports no `fairshare/no-comments` violations. A throwaway `// note` in any workspace fails `vp check`, while `// oxlint-disable-next-line …` and `// @ts-expect-error` pass.
-- [ ] `rg -n '//|/\*' --type ts --type js apps packages` finds only the allowed directives, string or regex literals, and URLs.
-- [ ] `pnpm ready` is green.
+- [x] `GLOSSARY.md` and ADRs `0001`–`0005` exist with the content above.
+- [x] Every non-README destination in ticket 08's Answer is done.
+- [x] `vp check` reports no `fairshare/no-comments` violations. A throwaway `// note` in any workspace fails `vp check`, while `// oxlint-disable-next-line …` and `// @ts-expect-error` pass.
+- [x] `rg -n '//|/\*' --type ts --type js apps packages` finds only the allowed directives, string or regex literals, and URLs.
+- [x] `pnpm ready` is green.
+
+## Comments
+
+Done. Plugin at `lint/fairshare-plugin.ts`. Probes: `// note` failed `vp check` in core, theme, web and mobile; `// oxlint-disable-next-line …`, `/* oxlint-disable … */`, `/* oxlint-enable … */`, `// @ts-expect-error` and `/// <reference lib=… />` passed; `-- reason` suffixes, `eslint-*`, `@ts-ignore`, `@ts-expect-error because` and JSDoc were reported. The parse tests moved from `split.test` to `money.test`, beside `parseAmountToCents`. The GroupPage split-selection test already existed from issue 13.

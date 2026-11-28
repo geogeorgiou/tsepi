@@ -1,18 +1,8 @@
-/**
- * Web twins of apps/mobile/src/ui.tsx. Styling comes from the shared recipes in
- * @fairshare/theme/recipes; web-only extras (hover, grid) are added here.
- */
 import { cn, glassCard, type GlassRadius } from "@fairshare/theme/recipes";
 import { createContext, useContext, type HTMLAttributes } from "react";
 
 const InsideGlass = createContext(false);
 
-/**
- * Frosted glass panel: translucent fill, white hairline, backdrop blur. Clips to its radius.
- * Fallbacks are CSS (styles.css): reduced transparency → solid `surface` + `border`; no
- * `backdrop-filter` support → `glassStrong` fill. Never nest glass: an inner Glass renders as a
- * plain box so blurs don't stack.
- */
 export function Glass({
   radius,
   strong,

@@ -3,7 +3,6 @@ import type { LucideIcon } from "lucide-react";
 import type { ButtonHTMLAttributes } from "react";
 import { Glass } from "./Glass";
 
-/** 44px round glass button with only an icon; `label` becomes its accessible name. */
 export function IconCircle({
   icon: Icon,
   label,

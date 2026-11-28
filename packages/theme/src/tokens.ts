@@ -1,36 +1,25 @@
-/**
- * Single source of truth for the look of both apps.
- *
- * Colours are semantic and come in a light and a dark palette with the same keys.
- * `scripts/generate-css.ts` turns this file into `theme.css`, which Tailwind (web) and
- * Uniwind (mobile) both import, so `bg-surface` / `text-fg-muted` mean the same thing
- * everywhere. Spacing uses Tailwind's default 4px scale (p-1 = 4, p-4 = 16, …).
- */
-
 const light = {
-  canvas: "#F6F3EC", // warm paper: the page/screen background
-  surface: "#FFFFFF", // cards, inputs
-  surfaceAlt: "#EFEBE2", // sidebar, chips, bar tracks
+  canvas: "#F6F3EC",
+  surface: "#FFFFFF",
+  surfaceAlt: "#EFEBE2",
   border: "#E2DDD2",
-  fg: "#1C2420", // body text
+  fg: "#1C2420",
   fgMuted: "#626963",
-  primary: "#2E6B4F", // forest green
+  primary: "#2E6B4F",
   onPrimary: "#FFFFFF",
   primarySoft: "#DDEBE3",
-  accent: "#E8A33D", // amber
-  positive: "#2F855A", // is owed
-  negative: "#C2410C", // owes
+  accent: "#E8A33D",
+  positive: "#2F855A",
+  negative: "#C2410C",
   danger: "#B42318",
-  onSwatch: "#FFFFFF", // text on avatar / category swatches
-  // Frosted glass: translucent panels over the orbs. Text on `glass` is checked against
-  // `glass` composited over `canvas`.
+  onSwatch: "#FFFFFF",
   glass: "rgba(255, 255, 255, 0.55)",
-  glassStrong: "rgba(255, 255, 255, 0.7)", // tab bar, floating buttons, no-blur fallback
-  glassBorder: "rgba(255, 255, 255, 0.9)", // 1px hairline
-  glassDivider: "#E2DDD2", // rows inside a glass card
-  positiveSoft: "#DDEBE3", // "you get back" pill
-  navActive: "rgba(46, 107, 79, 0.16)", // active nav pill
-  scrim: "rgba(0, 0, 0, 0.35)", // dims the page behind a modal sheet or dialog
+  glassStrong: "rgba(255, 255, 255, 0.7)",
+  glassBorder: "rgba(255, 255, 255, 0.9)",
+  glassDivider: "#E2DDD2",
+  positiveSoft: "#DDEBE3",
+  navActive: "rgba(46, 107, 79, 0.16)",
+  scrim: "rgba(0, 0, 0, 0.35)",
 } as const;
 
 export type ColorName = keyof typeof light;
@@ -63,21 +52,18 @@ const dark: Palette = {
 export const palettes = { light, dark } as const;
 export type ColorScheme = keyof typeof palettes;
 
-/** Rotating palette for categories and member avatars. Each keeps white text ≥ 4.5:1 and stays visible on both canvases. */
 export const swatches = [
-  "#3A7A5C", // green
-  "#9C6414", // amber
-  "#3E6FB0", // blue
-  "#B5527A", // rose
-  "#7A5CB8", // violet
-  "#327A7A", // teal
-  "#B4483A", // brick
+  "#3A7A5C",
+  "#9C6414",
+  "#3E6FB0",
+  "#B5527A",
+  "#7A5CB8",
+  "#327A7A",
+  "#B4483A",
 ] as const;
 
-/** px. Exposed as `rounded-sm … rounded-2xl` (`rounded-full` is Tailwind's built-in pill). */
 export const radius = { sm: 6, md: 10, lg: 16, xl: 24, "2xl": 32 } as const;
 
-/** px. Exposed as `text-xs … text-4xl`. T-shirt names so class merging recognises them as sizes. */
 export const fontSize = {
   xs: 12,
   sm: 14,
@@ -85,22 +71,12 @@ export const fontSize = {
   lg: 20,
   xl: 26,
   "2xl": 34,
-  "3xl": 56, // mobile hero balance
-  "4xl": 72, // web hero balance
+  "3xl": 56,
+  "4xl": 72,
 } as const;
 
-/**
- * Backdrop blur radii in px. Web: `--blur-*` theme variables (`backdrop-blur-lg`).
- * Mobile: the number is passed to expo-blur's `BlurView` as `intensity`.
- */
 export const blur = { md: 20, lg: 24, xl: 28 } as const;
 
-/**
- * A soft blurred circle of colour drawn behind the glass.
- * `x` is the centre as a fraction of the container width (so it adapts to any width),
- * `y` the centre in px from the top, `size` the diameter and `blur` the softness, both px.
- * Sizes are for a ~390px phone; web scales them up.
- */
 export interface Orb {
   color: string;
   size: number;
@@ -110,7 +86,6 @@ export interface Orb {
   opacity: number;
 }
 
-/** 2–3 orbs per scheme in `primary`, `accent` and swatch blue. Hidden when transparency is reduced. */
 export const orbs: Record<"light" | "dark", readonly Orb[]> = {
   dark: [
     { color: "#6CC197", size: 340, x: 0.2, y: 110, blur: 70, opacity: 0.5 },
@@ -124,14 +99,12 @@ export const orbs: Record<"light" | "dark", readonly Orb[]> = {
   ],
 };
 
-/** Stable colour for a string (member name, category). */
 export function swatchFor(key: string): string {
   let h = 0;
   for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
   return swatches[h % swatches.length]!;
 }
 
-/** Colour by position — use for ordered lists (e.g. a group's categories) so neighbours never clash. */
 export function swatchAt(index: number): string {
   return swatches[((index % swatches.length) + swatches.length) % swatches.length]!;
 }

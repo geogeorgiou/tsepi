@@ -4,7 +4,6 @@ import { Pressable, Text, View } from "react-native";
 import { usePalette } from "../hooks/usePalette";
 import { Glass } from "./Glass";
 
-/** Round glass quick action with a label underneath. Icon: Lucide, stroke 2.6. */
 export function ActionButton({
   icon: Icon,
   label,

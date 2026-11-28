@@ -10,7 +10,6 @@ import { Input } from "#shared/components/Input";
 import { Money } from "#shared/components/Money";
 
 export function AddExpense({ group, onAdded }: { group: Group; onAdded: () => void }) {
-  // Same hook the web form uses — only the rendering differs.
   const f = useExpenseForm(group);
   const memberIds = group.members.map((m) => m.id);
 

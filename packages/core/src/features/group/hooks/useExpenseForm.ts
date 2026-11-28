@@ -4,10 +4,6 @@ import type { Group, Id } from "#shared/types";
 import { parseAmountToCents } from "#shared/utils/money";
 import { OTHER_CATEGORY } from "#shared/utils/store";
 
-/**
- * All the add-expense form logic, shared verbatim by web and mobile.
- * The platform only renders inputs and wires them to these setters.
- */
 export function useExpenseForm(group: Group) {
   const { dispatch } = useFairshare();
   const memberIds = group.members.map((m) => m.id);
@@ -19,16 +15,15 @@ export function useExpenseForm(group: Group) {
   const [category, setCategory] = useState<string>(group.categories[0] ?? OTHER_CATEGORY);
   const [customCategory, setCustomCategory] = useState("");
 
-  // Keep selections valid when members are added/removed.
   const membersKey = memberIds.join("|");
   useEffect(() => {
     setPaidBy((p) => (memberIds.includes(p) ? p : (memberIds[0] ?? "")));
     setSplitAmong((s) => {
       const kept = s.filter((id) => memberIds.includes(id));
       const added = memberIds.filter((id) => !s.includes(id));
-      return [...kept, ...added]; // new members join the split by default
+      return [...kept, ...added];
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [membersKey]);
 
   const toggleSplitMember = (id: Id) =>

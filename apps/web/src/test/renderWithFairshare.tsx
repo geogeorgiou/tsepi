@@ -6,12 +6,6 @@ import type { ReactElement } from "react";
 
 export type SeedDispatch = (action: Action) => AppState;
 
-/**
- * Renders `ui` inside a FairshareProvider backed by in-memory storage. `seed` dispatches real
- * actions to build the starting state; each dispatch returns the state so far, and the returned
- * `state` is the seeded state, so tests can read the ids the reducer generated. `saved()` reads
- * back whatever the app last persisted.
- */
 export function renderWithFairshare(
   ui: ReactElement,
   { seed }: { seed?: (dispatch: SeedDispatch) => void } = {},

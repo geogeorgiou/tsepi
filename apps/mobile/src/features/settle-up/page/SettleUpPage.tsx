@@ -7,7 +7,6 @@ import { Muted } from "#shared/components/Muted";
 import { TabPage } from "#shared/components/TabPage";
 import { TransferRow } from "#shared/components/TransferRow";
 
-/** Every transfer involving me, across the groups that know who I am. */
 export function SettleUpPage() {
   const { state, dispatch } = useFairshare();
   const { toSettle, groups } = useOverview();

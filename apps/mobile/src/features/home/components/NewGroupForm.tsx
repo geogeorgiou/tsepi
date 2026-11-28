@@ -9,7 +9,6 @@ import { Dropdown } from "#shared/components/Dropdown";
 import { Field } from "#shared/components/Field";
 import { Input } from "#shared/components/Input";
 
-/** Name, people, which one is me, currency. Calls `onCreated` with the new group's id. */
 export function NewGroupForm({ onCreated }: { onCreated: (id: string) => void }) {
   const { createGroup } = useFairshare();
   const [name, setName] = useState("");

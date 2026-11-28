@@ -77,8 +77,24 @@ describe("who is me in a group", () => {
   });
 });
 
-/** Ana paid 90 for dinner split three ways: Ben and Cleo each owe her 30. */
-function lisbon(): { s: AppState; ana: string; ben: string; cleo: string } {
+describe("deserialize", () => {
+  it.each([
+    ["nothing saved", null],
+    ["not JSON", "{not json"],
+    ["JSON null", "null"],
+    ["an unknown version", JSON.stringify({ version: 2, groups: [] })],
+    ["groups that aren't a list", JSON.stringify({ version: 1, groups: {} })],
+  ])("falls back to the empty state for %s", (_, raw) => {
+    expect(deserialize(raw)).toEqual(initialState);
+  });
+});
+
+function anaPaid90ForDinnerSplitThreeWays(): {
+  s: AppState;
+  ana: string;
+  ben: string;
+  cleo: string;
+} {
   let s = reducer(initialState, {
     type: "createGroup",
     id: "g",
@@ -108,7 +124,7 @@ const balances = (s: AppState) =>
 
 describe("mark as paid", () => {
   it("records a settlement that zeroes the pair's balances", () => {
-    const { s: before, ana, ben } = lisbon();
+    const { s: before, ana, ben } = anaPaid90ForDinnerSplitThreeWays();
     const s = reducer(before, {
       type: "recordSettlement",
       groupId: "g",
@@ -124,7 +140,7 @@ describe("mark as paid", () => {
   });
 
   it("doesn't change total spent, categories, or what anyone paid or consumed", () => {
-    const { s: before, ana, ben } = lisbon();
+    const { s: before, ana, ben } = anaPaid90ForDinnerSplitThreeWays();
     const s = reducer(before, {
       type: "recordSettlement",
       groupId: "g",
@@ -142,7 +158,7 @@ describe("mark as paid", () => {
   });
 
   it("shows in the expense list as a settlement and can be deleted to restore balances", () => {
-    const { s: before, ana, ben } = lisbon();
+    const { s: before, ana, ben } = anaPaid90ForDinnerSplitThreeWays();
     let s = reducer(before, {
       type: "recordSettlement",
       groupId: "g",
@@ -163,7 +179,7 @@ describe("mark as paid", () => {
   });
 
   it("ignores nonsense transfers", () => {
-    const { s: before, ana, ben } = lisbon();
+    const { s: before, ana, ben } = anaPaid90ForDinnerSplitThreeWays();
     for (const bad of [
       { from: ben, to: ben, amountCents: 100 },
       { from: ben, to: ana, amountCents: 0 },

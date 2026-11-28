@@ -19,7 +19,6 @@ const STATUS_CLASS = {
   settled: "border-glass-border bg-glass text-fg-muted",
 } as const;
 
-/** Web home (artboard `WebHome`): net hero, group grid, Recent activity and To settle. */
 export function HomePage() {
   const overview = useOverview({ activityLimit: 5 });
   const picker = useRef<HTMLDialogElement>(null);
@@ -28,7 +27,6 @@ export function HomePage() {
   const { net, groups, activity, toSettle } = overview;
   const unpicked = groups.filter((g) => g.myBalanceCents === null).length;
 
-  /** Add expense goes straight to the only group, or asks which one. */
   const toGroup = (focus: GroupFocus) => {
     if (groups.length === 1) return navigate(href.group(groups[0]!.id, focus));
     pickerFocus.current = focus;

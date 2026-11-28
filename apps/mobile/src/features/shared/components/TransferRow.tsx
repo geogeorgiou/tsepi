@@ -4,7 +4,6 @@ import { Pressable, Text, View } from "react-native";
 import { rowClass } from "../utils/rowClass";
 import { Avatar } from "./Avatar";
 
-/** One suggested transfer with its "Mark as paid" button. `title` is phrased from my side. */
 export function TransferRow({
   avatar,
   title,
@@ -15,7 +14,6 @@ export function TransferRow({
 }: {
   avatar: string;
   title: ReactNode;
-  /** Plain-text title for the button's accessibility label. */
   label: string;
   caption?: string;
   first?: boolean;

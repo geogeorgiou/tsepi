@@ -2,7 +2,6 @@ import { cn, navItem } from "@fairshare/theme/recipes";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-/** A side nav link, 44px tall, white icon stroke 2.4; the active one sits on the green pill. */
 export function NavLink({
   href,
   active,
@@ -13,7 +12,6 @@ export function NavLink({
   href: string;
   active?: boolean;
   icon?: LucideIcon;
-  /** Shown instead of an icon, e.g. a group's tile. */
   lead?: ReactNode;
   label: string;
 }) {

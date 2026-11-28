@@ -49,15 +49,13 @@ describe("orbs", () => {
   });
 });
 
-// WCAG relative luminance contrast, so palette edits can't silently become unreadable.
 type Rgba = [number, number, number, number];
 const parse = (color: string): Rgba => {
   const m = color.match(/^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/);
   if (m) return [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
   return [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)).concat(1) as Rgba;
 };
-/** Alpha-blend a (possibly translucent) colour over an opaque one, as the screen shows it. */
-const over = (top: string, bottom: string): string => {
+const alphaBlendOver = (top: string, bottom: string): string => {
   const [r, g, b, a] = parse(top);
   const [R, G, B] = parse(bottom);
   const mix = (x: number, y: number) =>
@@ -80,27 +78,30 @@ const contrast = (a: string, b: string) => {
   return (hi! + 0.05) / (lo! + 0.05);
 };
 
-describe.each(Object.entries(palettes))("%s palette contrast", (_, p) => {
-  it.each([
-    ["fg", "canvas", 7],
-    ["fg", "surface", 7],
-    ["fgMuted", "surface", 4.5],
-    ["fgMuted", "surfaceAlt", 4.5],
-    ["onPrimary", "primary", 4.5],
-    ["primarySoft", "primary", 4.5],
-    ["primary", "primarySoft", 4.5],
-    ["primary", "surface", 4.5],
-    ["positive", "surface", 4.5],
-    ["negative", "surface", 4.5],
-    ["danger", "surface", 4.5],
-  ] as const)("%s on %s ≥ %d:1", (fg, bg, min) => {
-    expect(contrast(p[fg], p[bg])).toBeGreaterThanOrEqual(min);
-  });
+describe.each(Object.entries(palettes))(
+  "%s palette meets WCAG contrast, so edits can't make text unreadable",
+  (_, p) => {
+    it.each([
+      ["fg", "canvas", 7],
+      ["fg", "surface", 7],
+      ["fgMuted", "surface", 4.5],
+      ["fgMuted", "surfaceAlt", 4.5],
+      ["onPrimary", "primary", 4.5],
+      ["primarySoft", "primary", 4.5],
+      ["primary", "primarySoft", 4.5],
+      ["primary", "surface", 4.5],
+      ["positive", "surface", 4.5],
+      ["negative", "surface", 4.5],
+      ["danger", "surface", 4.5],
+    ] as const)("%s on %s ≥ %d:1", (fg, bg, min) => {
+      expect(contrast(p[fg], p[bg])).toBeGreaterThanOrEqual(min);
+    });
 
-  it.each(["fg", "fgMuted"] as const)("%s on glass over canvas ≥ 4.5:1", (fg) => {
-    expect(contrast(p[fg], over(p.glass, p.canvas))).toBeGreaterThanOrEqual(4.5);
-  });
-});
+    it.each(["fg", "fgMuted"] as const)("%s on glass over canvas ≥ 4.5:1", (fg) => {
+      expect(contrast(p[fg], alphaBlendOver(p.glass, p.canvas))).toBeGreaterThanOrEqual(4.5);
+    });
+  },
+);
 
 describe("swatches", () => {
   it.each(swatches)("white text on %s ≥ 4.5:1", (s) => {

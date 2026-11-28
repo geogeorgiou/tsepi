@@ -40,11 +40,10 @@ export function HomePage({ onOpen }: HomePageProps) {
   const { state, ready } = useFairshare();
   const overview = useOverview({ activityLimit: 3 });
   const { contentPadding } = useFloatingBar();
-  // Kept apart from `open` so the sheet keeps its content while it slides away.
-  const [sheet, setSheet] = useState<"new" | GroupIntent>("new");
+  const [sheetContent, setSheetContent] = useState<"new" | GroupIntent>("new");
   const [open, setOpen] = useState(false);
   const show = (kind: "new" | GroupIntent) => {
-    setSheet(kind);
+    setSheetContent(kind);
     setOpen(true);
   };
 
@@ -53,7 +52,6 @@ export function HomePage({ onOpen }: HomePageProps) {
   const status = STATUS[overview.net.status];
   const mark = brandMark();
 
-  /** Add / Settle: straight into the only group, else ask which one. */
   const quick = (intent: GroupIntent) => {
     const only = overview.groups.length === 1 ? overview.groups[0] : undefined;
     if (only) onOpen(only.id, intent);
@@ -70,7 +68,6 @@ export function HomePage({ onOpen }: HomePageProps) {
         contentContainerStyle={{ paddingBottom: contentPadding }}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Search and profile buttons stay hidden until those features exist. */}
         <View className="min-h-11 flex-row items-center gap-2.5">
           <View className={mark.root({ class: "size-9" })}>
             <Text className={mark.label({ class: "font-extrabold" })}>⅓</Text>
@@ -191,8 +188,8 @@ export function HomePage({ onOpen }: HomePageProps) {
         )}
       </ScrollView>
 
-      <Sheet open={open} title={SHEET_TITLE[sheet]} onClose={() => setOpen(false)}>
-        {sheet === "new" ? (
+      <Sheet open={open} title={SHEET_TITLE[sheetContent]} onClose={() => setOpen(false)}>
+        {sheetContent === "new" ? (
           <NewGroupForm
             onCreated={(id) => {
               setOpen(false);
@@ -207,7 +204,7 @@ export function HomePage({ onOpen }: HomePageProps) {
                 accessibilityRole="button"
                 onPress={() => {
                   setOpen(false);
-                  onOpen(g.id, sheet);
+                  onOpen(g.id, sheetContent);
                 }}
                 className={cn(
                   "min-h-14 flex-row items-center gap-3 py-2.5 active:opacity-80",

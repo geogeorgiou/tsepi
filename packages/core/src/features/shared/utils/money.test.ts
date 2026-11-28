@@ -1,5 +1,33 @@
 import { describe, expect, it } from "vite-plus/test";
-import { currencySymbol, formatCentsParts, formatMoney } from "./money";
+import { currencySymbol, formatCentsParts, formatMoney, parseAmountToCents } from "./money";
+
+describe("parseAmountToCents", () => {
+  it.each([
+    ["12", 1200],
+    ["12.5", 1250],
+    [" 7.05 ", 705],
+  ])("%s → %i", (input, expected) => {
+    expect(parseAmountToCents(input)).toBe(expected);
+  });
+
+  it("treats the last separator as the decimal when both are present", () => {
+    expect(parseAmountToCents("1,234.56")).toBe(123456);
+    expect(parseAmountToCents("1.234,56")).toBe(123456);
+  });
+
+  it("reads a lone comma before two digits as the decimal separator", () => {
+    expect(parseAmountToCents("12,50")).toBe(1250);
+    expect(parseAmountToCents("12,5")).toBe(1250);
+  });
+
+  it("reads a lone comma before three digits as the thousands separator", () => {
+    expect(parseAmountToCents("1,234")).toBe(123400);
+  });
+
+  it.each(["", "abc", "-5", "0", "1.234.5", "12.345"])("rejects %j", (input) => {
+    expect(parseAmountToCents(input)).toBeNull();
+  });
+});
 
 describe("formatCentsParts", () => {
   it("splits a positive amount into integer and decimals, unsigned by default", () => {

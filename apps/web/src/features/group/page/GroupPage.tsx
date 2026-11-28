@@ -29,10 +29,6 @@ export interface GroupPageProps {
   focus?: GroupFocus;
 }
 
-/**
- * Group page (artboard `Group`, web layout): a centred 720px column, or two columns once the
- * main area is wide enough. `focus` scrolls to the add form or Settle up on arrival.
- */
 export function GroupPage({ groupId, focus }: GroupPageProps) {
   const { dispatch } = useFairshare();
   const { group, summary } = useGroup(groupId);
@@ -45,7 +41,6 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
 
   const cur = group.currency;
   const nameOf = (id: Id) => group.members.find((m) => m.id === id)?.name ?? "?";
-  /** "You" for me, the name for anyone else. Lower-case when it isn't the subject. */
   const who = (id: Id, subject = true) =>
     id === group.meId ? (subject ? "You" : "you") : nameOf(id);
   const mine = summary.members.find((m) => m.member.id === group.meId);
@@ -57,7 +52,6 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
   return (
     <div className="mx-auto grid w-full max-w-[720px] items-start gap-4 @min-[960px]:max-w-none @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] @min-[960px]:gap-6">
       <div className="flex min-w-0 flex-col gap-4">
-        {/* Top bar */}
         <div className="flex items-center justify-between gap-3">
           <a href={href.home} aria-label="Back to home" className="shrink-0 rounded-full">
             <Glass radius="full" className="size-11 items-center justify-center">
@@ -82,7 +76,6 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
           <OptionsMenu group={group} />
         </div>
 
-        {/* Hero */}
         <div className="flex flex-col gap-1 px-1 pt-2 pb-1">
           <h1 className="text-sm font-medium text-fg-muted">
             {group.name} · {spending} expense{spending === 1 ? "" : "s"}
@@ -150,7 +143,6 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
           </Glass>
         )}
 
-        {/* Member balances: 3 across, scrolling sideways past 3. */}
         <ul aria-label="Balances" className="-mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1">
           {summary.members.map((m) => {
             const word = balanceWord(m.balanceCents, m.member.id === group.meId);

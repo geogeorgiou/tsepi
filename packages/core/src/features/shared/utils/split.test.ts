@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { Group } from "../types";
-import { parseAmountToCents } from "./money";
 import { categorySwatchIndex, simplifyDebts, splitEqually, summarizeGroup } from "./split";
 import { initialState, reducer } from "./store";
 
@@ -15,23 +14,6 @@ describe("splitEqually", () => {
   });
   it("returns nothing for an empty split", () => {
     expect(splitEqually(1000, []).size).toBe(0);
-  });
-});
-
-describe("parseAmountToCents", () => {
-  it.each([
-    ["12", 1200],
-    ["12.5", 1250],
-    ["12,50", 1250],
-    ["1,234.56", 123456],
-    ["1.234,56", 123456],
-    ["1,234", 123400],
-    [" 7.05 ", 705],
-  ])("%s → %i", (input, expected) => {
-    expect(parseAmountToCents(input)).toBe(expected);
-  });
-  it.each(["", "abc", "-5", "0", "1.234.5", "12.345"])("rejects %j", (input) => {
-    expect(parseAmountToCents(input)).toBeNull();
   });
 });
 
@@ -113,8 +95,8 @@ describe("reducer + summary", () => {
       "Gas",
     ]);
     expect(s.groups[1]!.categories).toEqual(["Food", "Supermarket", "Transport", "Gas"]);
-    // Already there under another casing: left alone.
-    expect(s.groups[2]!.categories).toEqual(["Food", "GAS", "Supermarket"]);
+    const gasUnderAnotherCasing = s.groups[2]!;
+    expect(gasUnderAnotherCasing.categories).toEqual(["Food", "GAS", "Supermarket"]);
   });
 
   it("computes totals, per-person balances and settlements", () => {
@@ -165,7 +147,6 @@ describe("categorySwatchIndex", () => {
       .groups[0]!;
 
   it("is the category's position in the group's list, whatever the spending order", () => {
-    // Default categories: Food, Supermarket, Gas.
     expect(categorySwatchIndex(flat(), "Food")).toBe(0);
     expect(categorySwatchIndex(flat(), "Gas")).toBe(2);
   });

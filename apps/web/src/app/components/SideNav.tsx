@@ -2,10 +2,6 @@ import { cn } from "@fairshare/theme/recipes";
 import type { ReactNode } from "react";
 import { Glass } from "#shared/components/Glass";
 
-/**
- * Glass side navigation, `flex: 1 1 220px` up to 260px, for the `flex-wrap` shell in App. Below
- * 840px it spans the full width above the content and its items run in a scrolling row.
- */
 export function SideNav({ children }: { children: ReactNode }) {
   return (
     <Glass
