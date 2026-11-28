@@ -35,7 +35,11 @@ A spec at `.scratch/feature-structure/spec.md` plus numbered implementation issu
 
 ## Not yet specified
 
-- README rewrite: Layout tree, "How reuse works", new commands (`lint:boundaries`), comment policy, test commands.
+Nothing. README content is settled by tickets 07 and 08 and specified in implementation issue 16.
+
+## Destination reached
+
+- [Spec](spec.md) and implementation issues [09](issues/09-ignore-uniwind-types.md)–[17](issues/17-comment-ban.md), all `ready-for-agent`. Start with 09, 10 and 11 (unblocked, independent).
 
 ## Out of scope
 
