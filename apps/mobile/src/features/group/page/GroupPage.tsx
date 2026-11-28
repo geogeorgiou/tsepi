@@ -1,4 +1,4 @@
-import { balanceWord, categoryEmoji, categorySwatchIndex, type Id } from "@fairshare/core";
+import { balanceWord, categorySwatchIndex, type Id } from "@fairshare/core";
 import { useFairshare, useGroup } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { balanceTone, cn, row, text } from "@fairshare/theme/recipes";
@@ -20,6 +20,7 @@ import { usePalette } from "#shared/hooks/usePalette";
 import type { GroupIntent } from "#shared/types";
 import { AddExpense } from "../components/AddExpense";
 import { AvatarStack } from "../components/AvatarStack";
+import { CategoryTile } from "../components/CategoryTile";
 import { People } from "../components/People";
 
 type SheetKind = "add" | "settle" | "options" | "people";
@@ -236,17 +237,11 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
                   <View className="size-10 items-center justify-center rounded-md bg-positive-soft">
                     <ArrowLeftRight size={18} strokeWidth={2.6} color={palette.positive} />
                   </View>
-                ) : e.category ? (
-                  <View
-                    className="size-10 items-center justify-center rounded-md"
-                    style={{ backgroundColor: categorySwatch(e.category) }}
-                  >
-                    <Text className="text-lg">{categoryEmoji(e.category)}</Text>
-                  </View>
                 ) : (
-                  <View className="size-10 items-center justify-center rounded-md bg-primary-soft">
-                    <Text className="text-lg">{categoryEmoji()}</Text>
-                  </View>
+                  <CategoryTile
+                    category={e.category}
+                    color={e.category ? categorySwatch(e.category) : undefined}
+                  />
                 )}
                 <View className="flex-1 gap-0.5">
                   <Text className={text({ variant: "strong" })} numberOfLines={1}>
