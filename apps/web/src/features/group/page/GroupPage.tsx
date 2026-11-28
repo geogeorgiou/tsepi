@@ -1,4 +1,4 @@
-import { balanceWord, categorySwatchIndex, type Id } from "@fairshare/core";
+import { balanceWord, categorySwatchIndex, rankCategories, type Id } from "@fairshare/core";
 import { useFairshare, useGroup } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { cn, row, text } from "@fairshare/theme/recipes";
@@ -6,7 +6,6 @@ import { ArrowLeftRight, ChevronLeft, Plus } from "lucide-react";
 import { useEffect } from "react";
 import { Avatar } from "#shared/components/Avatar";
 import { Button } from "#shared/components/Button";
-import { CategoryBar } from "#shared/components/CategoryBar";
 import { Chip } from "#shared/components/Chip";
 import { Glass } from "#shared/components/Glass";
 import { Money } from "#shared/components/Money";
@@ -15,6 +14,7 @@ import { href, type GroupFocus } from "#shared/utils/routes";
 import { AddExpense } from "../components/AddExpense";
 import { AvatarStack } from "../components/AvatarStack";
 import { Card } from "../components/Card";
+import { CategoryTile } from "../components/CategoryTile";
 import { ExpenseRow } from "../components/ExpenseRow";
 import { OptionsMenu } from "../components/OptionsMenu";
 import { People } from "../components/People";
@@ -161,24 +161,40 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
             title="Where it went"
             aside={`${summary.byCategory.length} categor${summary.byCategory.length === 1 ? "y" : "ies"}`}
           >
-            <CategoryBar
-              className="h-2.5"
-              parts={summary.byCategory.map((c) => ({
-                key: c.category,
-                cents: c.totalCents,
-                color: categorySwatch(c.category),
-              }))}
-            />
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-              {summary.byCategory.map((c) => (
-                <li key={c.category} className="flex min-w-0 items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="size-2 shrink-0 rounded-full"
-                    style={{ background: categorySwatch(c.category) }}
-                  />
-                  <span className="min-w-0 flex-1 truncate">{c.category}</span>
-                  <Money cents={c.totalCents} currency={cur} className="font-semibold" />
+            <ul aria-label="Spending by category" className="flex flex-col">
+              {rankCategories(summary).map((c, i) => (
+                <li
+                  key={c.category}
+                  className={cn(
+                    "flex items-center gap-3 py-2.5",
+                    i > 0 && "border-t border-glass-divider",
+                  )}
+                >
+                  <CategoryTile category={c.category} />
+                  <div className="flex min-w-0 flex-1 flex-col gap-[7px]">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="min-w-0 truncate">
+                        <span className="text-[15px] font-semibold text-fg">{c.category}</span>{" "}
+                        <span className="text-[13px] font-medium text-fg-muted">
+                          · {c.tiny ? "<1" : c.percent}%
+                        </span>
+                      </span>
+                      <Money
+                        cents={c.totalCents}
+                        currency={cur}
+                        className="text-[15px] font-bold text-fg"
+                      />
+                    </div>
+                    <div aria-hidden="true" className="h-1.5 rounded-full bg-fg/8">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${c.barRatio * 100}%`,
+                          background: categorySwatch(c.category),
+                        }}
+                      />
+                    </div>
+                  </div>
                 </li>
               ))}
             </ul>

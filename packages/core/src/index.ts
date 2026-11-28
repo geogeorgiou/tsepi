@@ -7,3 +7,4 @@ export * from "./features/shared/utils/balanceWord";
 export * from "./features/overview/utils/summarizeOverview";
 export * from "./features/group/utils/categoryEmoji";
 export * from "./features/group/utils/avatarStack";
+export * from "./features/shared/utils/rankCategories";

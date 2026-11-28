@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { GroupPage } from "./GroupPage";
-import { renderWithFairshare, type SeedDispatch } from "#test/renderWithFairshare";
+import { memberId, renderWithFairshare, type SeedDispatch } from "#test/renderWithFairshare";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -206,6 +206,43 @@ describe("GroupPage add expense", () => {
     await user.click(within(form).getByRole("button", { name: "Add expense" }));
     expect(within(expenses()).getByText("You paid · split 3")).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Balances" })).toHaveTextContent("Dan");
+  });
+});
+
+describe("GroupPage where it went", () => {
+  it("ranks categories biggest first with share and amount", async () => {
+    renderWithFairshare(<GroupPage groupId="g" />, {
+      seed: (dispatch) => {
+        lisbon("Ana")(dispatch);
+        const state = dispatch({ type: "setTrackCategories", groupId: "g", enabled: true });
+        const ana = memberId(state, "g", "Ana");
+        const ben = memberId(state, "g", "Ben");
+        for (const [category, amountCents] of [
+          ["Gas", 3000],
+          ["Food", 6000],
+          ["Supermarket", 1000],
+        ] as const) {
+          dispatch({
+            type: "addExpense",
+            groupId: "g",
+            expense: {
+              description: category,
+              amountCents,
+              paidBy: ana,
+              splitAmong: [ana, ben],
+              category,
+            },
+          });
+        }
+      },
+    });
+    const list = await screen.findByRole("list", { name: "Spending by category" });
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows.map((r) => r.textContent)).toEqual([
+      "🍽️Food · 60%60.00 €",
+      "⛽Gas · 30%30.00 €",
+      "🛒Supermarket · 10%10.00 €",
+    ]);
   });
 });
 
