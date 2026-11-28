@@ -48,24 +48,26 @@ The source of truth for the look is the [Fairshare glass explorations canvas](ht
 
 **Visual rules**
 
-- Glass sits on colour, never on flat grey. Each screen has 2–3 blurred circles in `primary`, `accent` and swatch blue `#3E6FB0` behind the content.
+- Glass sits on colour, never on flat grey. Each screen has 2–3 blurred circles in `primary`, cobalt and magenta behind the content.
 - One glass recipe everywhere: a translucent white fill, a 1 px white hairline border, a backdrop blur.
 - Big, heavy numbers: hero balance 56 px / weight 800 on mobile, 72 px on web, decimals muted at about 0.57×.
-- Icons are 2.4–2.6 stroke-width line icons. Navigation icons are white; the active item is shown by a green pill, not by icon colour.
+- Icons are 2.4–2.6 stroke-width line icons. Navigation icons are white; the active item is shown by an orange (`navActive`) pill, not by icon colour.
 - Inter as the reference face (close to the system font both apps use today). Tabular numerals on all money.
 
 ## Token changes
+
+Palette updated to Ember, see `.scratch/ember-palette/spec.md`.
 
 Add glass tokens to `tokens.ts`, generate them into `theme.css`, and extend the theme test. Every new colour gets a light and a dark value under the same key, as the existing palette does.
 
 | Token                                     | Light                    | Dark                     | Tailwind name          |
 | ----------------------------------------- | ------------------------ | ------------------------ | ---------------------- |
 | `glass`                                   | `rgba(255,255,255,0.55)` | `rgba(255,255,255,0.07)` | `bg-glass`             |
-| `glassStrong` (tab bar, floating buttons) | `rgba(255,255,255,0.70)` | `rgba(28,35,32,0.55)`    | `bg-glass-strong`      |
+| `glassStrong` (tab bar, floating buttons) | `rgba(255,255,255,0.72)` | `rgba(16,24,44,0.55)`    | `bg-glass-strong`      |
 | `glassBorder`                             | `rgba(255,255,255,0.90)` | `rgba(255,255,255,0.14)` | `border-glass-border`  |
-| `glassDivider`                            | `#E2DDD2`                | `rgba(255,255,255,0.10)` | `border-glass-divider` |
-| `positiveSoft`                            | `#DDEBE3`                | `rgba(108,211,154,0.16)` | `bg-positive-soft`     |
-| `navActive`                               | `rgba(46,107,79,0.16)`   | `rgba(108,193,151,0.32)` | `bg-nav-active`        |
+| `glassDivider`                            | `#DCE2EC`                | `rgba(255,255,255,0.10)` | `border-glass-divider` |
+| `positiveSoft`                            | `rgba(26,93,192,0.10)`   | `rgba(140,200,255,0.16)` | `bg-positive-soft`     |
+| `navActive`                               | `rgba(194,65,12,0.14)`   | `rgba(255,138,76,0.34)`  | `bg-nav-active`        |
 
 Non-colour tokens:
 

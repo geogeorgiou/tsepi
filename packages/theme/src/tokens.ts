@@ -1,24 +1,24 @@
 const light = {
-  canvas: "#F6F3EC",
+  canvas: "#F2F5FA",
   surface: "#FFFFFF",
-  surfaceAlt: "#EFEBE2",
-  border: "#E2DDD2",
-  fg: "#1C2420",
-  fgMuted: "#626963",
-  primary: "#2E6B4F",
+  surfaceAlt: "#E8EDF5",
+  border: "#D6DDE8",
+  fg: "#111A2E",
+  fgMuted: "#556079",
+  primary: "#C2410C",
   onPrimary: "#FFFFFF",
-  primarySoft: "#DDEBE3",
-  accent: "#E8A33D",
-  positive: "#2F855A",
-  negative: "#C2410C",
+  primarySoft: "#FFF2EB",
+  accent: "#2F6BFF",
+  positive: "#1A5DC0",
+  negative: "#BE1854",
   danger: "#B42318",
   onSwatch: "#FFFFFF",
   glass: "rgba(255, 255, 255, 0.55)",
-  glassStrong: "rgba(255, 255, 255, 0.7)",
+  glassStrong: "rgba(255, 255, 255, 0.72)",
   glassBorder: "rgba(255, 255, 255, 0.9)",
-  glassDivider: "#E2DDD2",
-  positiveSoft: "#DDEBE3",
-  navActive: "rgba(46, 107, 79, 0.16)",
+  glassDivider: "#DCE2EC",
+  positiveSoft: "rgba(26, 93, 192, 0.1)",
+  navActive: "rgba(194, 65, 12, 0.14)",
   scrim: "rgba(0, 0, 0, 0.35)",
 } as const;
 
@@ -26,26 +26,26 @@ export type ColorName = keyof typeof light;
 export type Palette = Record<ColorName, string>;
 
 const dark: Palette = {
-  canvas: "#141917",
-  surface: "#1C2320",
-  surfaceAlt: "#252E2A",
-  border: "#34403A",
-  fg: "#ECE9E2",
-  fgMuted: "#A1A9A4",
-  primary: "#6CC197",
-  onPrimary: "#0F1F17",
-  primarySoft: "#1E3A2C",
-  accent: "#F0B357",
-  positive: "#6CD39A",
-  negative: "#F59162",
-  danger: "#F47A6E",
+  canvas: "#0B1222",
+  surface: "#141C2E",
+  surfaceAlt: "#1D2639",
+  border: "#2E3A52",
+  fg: "#EAF0FA",
+  fgMuted: "#9DA8BE",
+  primary: "#FF8A4C",
+  onPrimary: "#2A1003",
+  primarySoft: "#3A1F12",
+  accent: "#5B8CFF",
+  positive: "#8CC8FF",
+  negative: "#FF8FA8",
+  danger: "#FF7A6E",
   onSwatch: "#FFFFFF",
   glass: "rgba(255, 255, 255, 0.07)",
-  glassStrong: "rgba(28, 35, 32, 0.55)",
+  glassStrong: "rgba(16, 24, 44, 0.55)",
   glassBorder: "rgba(255, 255, 255, 0.14)",
   glassDivider: "rgba(255, 255, 255, 0.1)",
-  positiveSoft: "rgba(108, 211, 154, 0.16)",
-  navActive: "rgba(108, 193, 151, 0.32)",
+  positiveSoft: "rgba(140, 200, 255, 0.16)",
+  navActive: "rgba(255, 138, 76, 0.34)",
   scrim: "rgba(0, 0, 0, 0.55)",
 };
 
@@ -53,12 +53,12 @@ export const palettes = { light, dark } as const;
 export type ColorScheme = keyof typeof palettes;
 
 export const swatches = [
-  "#3A7A5C",
+  "#5A5FC8",
   "#9C6414",
   "#3E6FB0",
   "#B5527A",
+  "#8A5A00",
   "#7A5CB8",
-  "#327A7A",
   "#B4483A",
 ] as const;
 
@@ -88,14 +88,14 @@ export interface Orb {
 
 export const orbs: Record<"light" | "dark", readonly Orb[]> = {
   dark: [
-    { color: "#6CC197", size: 340, x: 0.2, y: 110, blur: 70, opacity: 0.5 },
-    { color: "#F0B357", size: 280, x: 0.95, y: 290, blur: 80, opacity: 0.5 },
-    { color: "#3E6FB0", size: 300, x: 0.5, y: 670, blur: 90, opacity: 0.5 },
+    { color: "#FF7A3D", size: 340, x: 0.2, y: 110, blur: 70, opacity: 0.5 },
+    { color: "#2F6BFF", size: 280, x: 0.95, y: 290, blur: 80, opacity: 0.5 },
+    { color: "#C026D3", size: 300, x: 0.5, y: 670, blur: 90, opacity: 0.5 },
   ],
   light: [
-    { color: "#6CC197", size: 340, x: 0.2, y: 110, blur: 70, opacity: 0.55 },
-    { color: "#E8A33D", size: 280, x: 0.95, y: 290, blur: 80, opacity: 0.55 },
-    { color: "#3E6FB0", size: 300, x: 0.5, y: 670, blur: 90, opacity: 0.35 },
+    { color: "#FFB088", size: 340, x: 0.2, y: 110, blur: 70, opacity: 0.6 },
+    { color: "#8DB0FF", size: 280, x: 0.95, y: 290, blur: 80, opacity: 0.6 },
+    { color: "#F0ABFC", size: 300, x: 0.5, y: 670, blur: 90, opacity: 0.6 },
   ],
 };
 

@@ -7,14 +7,14 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#F6F3EC",
+    "backgroundColor": "#F2F5FA",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "dev.fairshare.app"
     },
     "android": {
       "package": "dev.fairshare.app",
-      "adaptiveIcon": { "backgroundColor": "#2E6B4F" },
+      "adaptiveIcon": { "backgroundColor": "#C2410C" },
       "predictiveBackGestureEnabled": false
     }
   }

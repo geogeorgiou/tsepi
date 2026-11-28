@@ -110,6 +110,34 @@ describe("swatches", () => {
   });
 });
 
+const hueAndSaturation = (color: string): [number, number] => {
+  const [r, g, b] = parse(color)
+    .slice(0, 3)
+    .map((v) => v / 255) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  const l = (max + min) / 2;
+  if (d === 0) return [0, 0];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, s];
+};
+
+describe("no green", () => {
+  const colours = [
+    ...Object.entries(palettes).flatMap(([scheme, p]) =>
+      Object.entries(p).map(([name, c]) => [`${scheme}.${name}`, c] as const),
+    ),
+    ...swatches.map((c, i) => [`swatches[${i}]`, c] as const),
+  ];
+
+  it.each(colours)("%s (%s) has no green hue", (_, c) => {
+    const [h, s] = hueAndSaturation(c);
+    if (s > 0.15) expect(h < 75 || h > 165, `hue ${h.toFixed(0)}°`).toBe(true);
+  });
+});
+
 describe("recipes", () => {
   it("custom font sizes merge as sizes, not colours", () => {
     expect(cn("text-sm text-fg-muted", "text-lg")).toBe("text-fg-muted text-lg");
@@ -144,7 +172,7 @@ describe("recipes", () => {
     },
   );
 
-  it("active nav item gets the green pill, inactive stays transparent", () => {
+  it("active nav item gets the primary pill, inactive stays transparent", () => {
     expect(navItem({ active: true }).root()).toContain("bg-nav-active");
     expect(navItem().root()).not.toContain("bg-nav-active");
   });
