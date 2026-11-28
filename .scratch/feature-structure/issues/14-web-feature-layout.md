@@ -1,7 +1,7 @@
 # Web feature layout
 
 Type: task
-Status: resolved
+Status: ready-for-human
 Blocked by: 12, 13
 
 ## What to build
@@ -36,8 +36,12 @@ See `spec.md` → Layout.
 
 ## Acceptance criteria
 
-- [ ] Web's file tree matches ticket 01, and the test files match the list in ticket 06.
-- [ ] `ui.tsx`, `Dashboard.tsx`, `GroupView.tsx` and root `NewGroupForm.tsx` are gone.
-- [ ] All web tests pass, including `reveal.test.ts`.
-- [ ] `pnpm lint:boundaries` is green with web isolation and the `app/` rules in force.
+- [x] Web's file tree matches ticket 01, and the test files match the list in ticket 06.
+- [x] `ui.tsx`, `Dashboard.tsx`, `GroupView.tsx` and root `NewGroupForm.tsx` are gone.
+- [x] All web tests pass, including `reveal.test.ts`.
+- [x] `pnpm lint:boundaries` is green with web isolation and the `app/` rules in force.
 - [ ] `pnpm ready` is green. A manual check of the dashboard, the new group page and a group page in the dev server matches the current app.
+
+## Comments
+
+All code criteria met and `pnpm ready` is green. Left for a human: the manual dev-server check of the dashboard, new group page and a group page.

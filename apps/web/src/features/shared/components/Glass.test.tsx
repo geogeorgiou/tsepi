@@ -16,7 +16,7 @@ describe("Glass", () => {
   });
 
   it("renders a nested Glass as a plain box, so blurs never stack", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn");
     render(
       <Glass data-testid="outer">
         <Glass data-testid="inner" className="p-4">
