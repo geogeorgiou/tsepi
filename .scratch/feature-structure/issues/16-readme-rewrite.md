@@ -1,7 +1,7 @@
 # README rewrite
 
 Type: task
-Status: ready-for-agent
+Status: resolved
 Blocked by: 12, 14, 15
 
 ## What to build
@@ -31,11 +31,13 @@ See `spec.md` → Docs, and the README list in `issues/08-comment-knowledge.md` 
 
 ## Acceptance criteria
 
-- [ ] Every README item in ticket 08's Answer appears in README.
-- [ ] The layout tree matches the actual tree after issues 12, 14 and 15.
-- [ ] The commands named in README run as described.
-- [ ] `pnpm ready` is green.
+- [x] Every README item in ticket 08's Answer appears in README.
+- [x] The layout tree matches the actual tree after issues 12, 14 and 15.
+- [x] The commands named in README run as described.
+- [x] `pnpm ready` is green.
 
 ## Comments
 
 Cover the path aliases in the layout section: `#shared/…`, `#features/<name>`, `#test/…` via `package.json` `imports`; relative imports only inside one feature; why each pattern carries an extension (spec → Layout).
+
+README rewritten. Layout tree checked against the tree after issues 12, 14 and 15; `pnpm test`, per-workspace `vp test` and a scoped `vp test src/features/home` run as described. The GLOSSARY.md and docs/adr/ links land with issue 17.
