@@ -47,33 +47,27 @@ const coreOnlyGlobals = [
   },
 ];
 
-const generated = ["apps/mobile/src/uniwind-types.d.ts"];
+const restrictGlobals = (files: string, globals: { name: string; message: string }[]) => ({
+  files: [files],
+  rules: {
+    "no-restricted-globals": ["error", { globals, checkGlobalObject: true }] as [
+      "error",
+      { globals: typeof globals; checkGlobalObject: boolean },
+    ],
+  },
+});
+
+const generatedFiles = ["apps/mobile/src/uniwind-types.d.ts"];
 
 export default defineConfig({
-  fmt: { ignorePatterns: generated },
+  fmt: { ignorePatterns: generatedFiles },
   lint: {
-    ignorePatterns: generated,
+    ignorePatterns: generatedFiles,
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     overrides: [
-      {
-        files: ["apps/mobile/**"],
-        rules: {
-          "no-restricted-globals": [
-            "error",
-            { globals: mobileAndCoreGlobals, checkGlobalObject: true },
-          ],
-        },
-      },
-      {
-        files: ["packages/core/**"],
-        rules: {
-          "no-restricted-globals": [
-            "error",
-            { globals: [...mobileAndCoreGlobals, ...coreOnlyGlobals], checkGlobalObject: true },
-          ],
-        },
-      },
+      restrictGlobals("apps/mobile/**", mobileAndCoreGlobals),
+      restrictGlobals("packages/core/**", [...mobileAndCoreGlobals, ...coreOnlyGlobals]),
     ],
     options: { typeAware: true, typeCheck: true },
   },

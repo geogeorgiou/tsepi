@@ -1,7 +1,7 @@
 # Ignore generated uniwind types in lint and fmt
 
 Type: task
-Status: ready-for-agent
+Status: resolved
 Blocked by:
 
 ## What to build
@@ -15,6 +15,12 @@ See `spec.md` → Formatting and hooks, and `research/02-oxlint-capabilities.md`
 
 ## Acceptance criteria
 
-- [ ] Deliberately misformatting `uniwind-types.d.ts` leaves `vp fmt --check` green. Revert the change afterwards.
-- [ ] `vp check apps/mobile/src/uniwind-types.d.ts --no-error-on-unmatched-pattern` exits 0.
-- [ ] `pnpm ready` is green.
+- [x] Deliberately misformatting `uniwind-types.d.ts` leaves `vp fmt --check` green. Revert the change afterwards.
+- [x] `vp check apps/mobile/src/uniwind-types.d.ts --no-error-on-unmatched-pattern` exits 0.
+- [x] `pnpm ready` is green.
+
+## Comments
+
+### Implementation (2026-11-28)
+
+Done as specified. The mobile build regenerates the file in uniwind's raw format (single quotes, 4-space indent). That output is now committed as-is, so builds no longer leave it dirty.

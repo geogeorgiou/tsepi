@@ -6,14 +6,23 @@ try {
   );
 }
 
-const pkg = (names, tail) => `(^|(^|/)node_modules/)(${names})${tail}`;
+const nodeModuleRegex = (names, tail = "(/|$)") => `(^|(^|/)node_modules/)(${names})${tail}`;
 
-const WEB_BANNED = pkg(
+const WEB_BANNED = nodeModuleRegex(
   "react-native|@react-native|@react-native-async-storage|expo|@expo|uniwind|lucide-react-native",
   "(/|-|$)",
 );
-const MOBILE_BANNED = [pkg("react-dom", "(/|$)"), pkg("lucide-react", "(/|$)")];
-const WORKSPACE = "^((?:apps|packages)/[^/]+)";
+const MOBILE_BANNED = [nodeModuleRegex("react-dom"), nodeModuleRegex("lucide-react")];
+const WORKSPACE_ROOT = "^((?:apps|packages)/[^/]+)";
+const workspacePackage = (name) => [`^packages/${name}/`, `^@fairshare/${name}(/|$)`];
+
+const entryParsed = (name, entry, firstImport) => ({
+  name,
+  comment: "Fails if the cruise extracted no dependencies from the entry file.",
+  severity: "error",
+  module: { path: entry },
+  to: { path: firstImport },
+});
 
 module.exports = {
   forbidden: [
@@ -37,8 +46,8 @@ module.exports = {
       severity: "error",
       from: { path: "^packages/core/", pathNot: "\\.test\\.tsx?$" },
       to: {
-        dependencyTypesNot: ["local", "core"],
-        pathNot: ["(^|/)node_modules/react/", "^packages/", "^@fairshare/"],
+        dependencyTypesNot: ["local"],
+        pathNot: ["(^|/)node_modules/react/", ...workspacePackage("theme")],
       },
     },
     {
@@ -46,7 +55,7 @@ module.exports = {
       comment: "Core is platform-agnostic logic and must not depend on the theme.",
       severity: "error",
       from: { path: "^packages/core/" },
-      to: { path: ["^packages/theme/", "^@fairshare/theme(/|$)"] },
+      to: { path: workspacePackage("theme") },
     },
     {
       name: "theme-platform-agnostic",
@@ -60,7 +69,7 @@ module.exports = {
       comment: "Theme must not depend on core.",
       severity: "error",
       from: { path: "^packages/theme/" },
-      to: { path: ["^packages/core/", "^@fairshare/core(/|$)"] },
+      to: { path: workspacePackage("core") },
     },
     {
       name: "app-no-other-app",
@@ -80,7 +89,7 @@ module.exports = {
       name: "feature-isolation",
       comment: "A feature may import only itself and features/shared. Shared imports no feature.",
       severity: "error",
-      from: { path: `${WORKSPACE}/src/features/([^/]+)/` },
+      from: { path: `${WORKSPACE_ROOT}/src/features/([^/]+)/` },
       to: {
         path: "^$1/src/features/",
         pathNot: ["^$1/src/features/$2/", "^$1/src/features/shared/"],
@@ -90,7 +99,7 @@ module.exports = {
       name: "feature-no-app",
       comment: "Features must not import the app shell.",
       severity: "error",
-      from: { path: `${WORKSPACE}/src/features/` },
+      from: { path: `${WORKSPACE_ROOT}/src/features/` },
       to: { path: "^$1/src/app/" },
     },
     {
@@ -98,7 +107,7 @@ module.exports = {
       comment:
         "The app shell imports a feature only through its index.ts. Shared is imported by deep path.",
       severity: "error",
-      from: { path: `${WORKSPACE}/src/app/` },
+      from: { path: `${WORKSPACE_ROOT}/src/app/` },
       to: {
         path: "^$1/src/features/",
         pathNot: ["^$1/src/features/[^/]+/index\\.ts$", "^$1/src/features/shared/"],
@@ -106,30 +115,13 @@ module.exports = {
     },
   ],
   required: [
-    {
-      name: "web-entry-parsed",
-      comment:
-        "Fails if the cruise parsed nothing, e.g. when no TypeScript-capable parser is available.",
-      severity: "error",
-      module: { path: "^apps/web/src/main\\.tsx$" },
-      to: { path: "^apps/web/src/App\\.tsx$" },
-    },
-    {
-      name: "mobile-entry-parsed",
-      comment:
-        "Fails if the cruise parsed nothing, e.g. when no TypeScript-capable parser is available.",
-      severity: "error",
-      module: { path: "^apps/mobile/index\\.ts$" },
-      to: { path: "^apps/mobile/src/App\\.tsx$" },
-    },
-    {
-      name: "core-entry-parsed",
-      comment:
-        "Fails if the cruise parsed nothing, e.g. when no TypeScript-capable parser is available.",
-      severity: "error",
-      module: { path: "^packages/core/src/index\\.ts$" },
-      to: { path: "^packages/core/src/types\\.ts$" },
-    },
+    entryParsed("web-entry-parsed", "^apps/web/src/main\\.tsx$", "^apps/web/src/App\\.tsx$"),
+    entryParsed("mobile-entry-parsed", "^apps/mobile/index\\.ts$", "^apps/mobile/src/App\\.tsx$"),
+    entryParsed(
+      "core-entry-parsed",
+      "^packages/core/src/index\\.ts$",
+      "^packages/core/src/types\\.ts$",
+    ),
   ],
   options: {
     doNotFollow: { path: "(^|/)node_modules/" },
