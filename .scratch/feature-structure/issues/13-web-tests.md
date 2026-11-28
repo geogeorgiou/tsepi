@@ -1,7 +1,7 @@
 # Web test setup and tests
 
 Type: task
-Status: ready-for-agent
+Status: resolved
 Blocked by: 11
 
 ## What to build
@@ -35,8 +35,8 @@ See `spec.md` → Tests, `issues/04-web-test-setup.md`, `issues/06-web-test-cove
 
 ## Acceptance criteria
 
-- [ ] `vp run -r test` runs web tests alongside core and theme.
-- [ ] Every flow listed above has a test, and all pass.
-- [ ] No stubs besides `confirm` (and `scrollIntoView` only if happy-dom lacks it).
-- [ ] Importing `src/test/` from a non-test file fails `lint:boundaries`. Check with a throwaway import.
-- [ ] `pnpm ready` is green.
+- [x] `vp run -r test` runs web tests alongside core and theme.
+- [x] Every flow listed above has a test, and all pass.
+- [x] No stubs besides `confirm` (and `scrollIntoView` only if happy-dom lacks it).
+- [x] Importing `src/test/` from a non-test file fails `lint:boundaries`. Check with a throwaway import.
+- [x] `pnpm ready` is green.

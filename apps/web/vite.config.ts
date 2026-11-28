@@ -4,4 +4,5 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  test: { environment: "happy-dom", setupFiles: ["./src/test/setup.ts"] },
 });

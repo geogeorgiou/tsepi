@@ -113,6 +113,13 @@ module.exports = {
         pathNot: ["^$1/src/features/[^/]+/index\\.ts$", "^$1/src/features/shared/"],
       },
     },
+    {
+      name: "web-test-zone",
+      comment: "apps/web/src/test/ holds test helpers: only test files and the helpers may use it.",
+      severity: "error",
+      from: { path: "^apps/web/src/", pathNot: ["\\.test\\.tsx?$", "^apps/web/src/test/"] },
+      to: { path: "^apps/web/src/test/" },
+    },
   ],
   required: [
     entryParsed("web-entry-parsed", "^apps/web/src/main\\.tsx$", "^apps/web/src/App\\.tsx$"),
