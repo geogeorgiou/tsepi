@@ -1,6 +1,6 @@
-import { categoryInitials, type Expense, type Id } from "@fairshare/core";
+import { categoryEmoji, type Expense, type Id } from "@fairshare/core";
 import { cn } from "@fairshare/theme/recipes";
-import { ArrowLeftRight, Receipt } from "lucide-react";
+import { ArrowLeftRight } from "lucide-react";
 import { IconButton } from "#shared/components/IconButton";
 import { Money } from "#shared/components/Money";
 import { Tile } from "#shared/components/Tile";
@@ -30,11 +30,11 @@ export function ExpenseRow({
           <ArrowLeftRight size={18} strokeWidth={2.6} />
         </Tile>
       ) : e.category ? (
-        <Tile color={color}>{categoryInitials(e.category)}</Tile>
-      ) : (
-        <Tile className="border border-glass-border bg-glass text-fg">
-          <Receipt size={18} strokeWidth={2.4} />
+        <Tile color={color} className="text-lg">
+          {categoryEmoji(e.category)}
         </Tile>
+      ) : (
+        <Tile className="border border-glass-border bg-glass text-lg">{categoryEmoji()}</Tile>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-md font-semibold">

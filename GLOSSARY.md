@@ -53,6 +53,8 @@ settled".
 **Category**
 An optional label on an expense, used when the group tracks categories. Each group starts with Food, Supermarket
 and Gas. Choosing "Other…" reveals a free-text field, and a custom entry is remembered in the group's list.
+Expenses without a category are grouped as "Misc" in the breakdown. In the expense list each category shows an
+emoji (`categoryEmoji`): 🍽️ Food, 🛒 Supermarket, ⛽ Gas, 🏷️ any custom category, 🧾 no category.
 
 **Swatch**
 A colour from the theme's rotating palette, used for avatars, group tiles and categories. Members get a stable

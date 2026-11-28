@@ -247,7 +247,7 @@ describe("GroupPage options", () => {
     await user.type(within(form).getByLabelText("Amount (EUR)"), "30");
     await user.click(within(form).getByRole("button", { name: "Add expense" }));
     expect(screen.getByRole("heading", { name: "Where it went" })).toBeInTheDocument();
-    expect(within(expenses()).getByText("FD")).toBeInTheDocument();
+    expect(within(expenses()).getByText("🍽️")).toBeInTheDocument();
 
     await user.click(track);
     expect(saved().groups[0]!.trackCategories).toBe(false);

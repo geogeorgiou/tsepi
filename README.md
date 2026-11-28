@@ -56,7 +56,7 @@ fairshare/
 │   │           │       ├── money.ts
 │   │           │       └── money.test.ts   # colocated test, beside the file it covers
 │   │           ├── overview/     #   utils/summarizeOverview, hooks/useOverview
-│   │           └── group/        #   utils/categoryInitials, hooks/{useGroup,useExpenseForm}
+│   │           └── group/        #   utils/categoryEmoji, hooks/{useGroup,useExpenseForm}
 │   └── theme/                    # @fairshare/theme — the look of both apps
 │       ├── src/tokens.ts         #   palettes, swatches, radius, font sizes, blur, orbs (source of truth)
 │       ├── src/recipes.ts        #   "@fairshare/theme/recipes": shared class recipes (tailwind-variants)

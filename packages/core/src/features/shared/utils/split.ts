@@ -68,7 +68,7 @@ export function summarizeGroup(group: Group): GroupSummary {
       if (s) s.shareCents += share;
     }
 
-    const cat = e.category ?? "Uncategorized";
+    const cat = e.category ?? "Misc";
     categories.set(cat, (categories.get(cat) ?? 0) + e.amountCents);
   }
 

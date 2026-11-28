@@ -158,6 +158,6 @@ describe("categorySwatchIndex", () => {
   });
 
   it("puts a category missing from the list right after it", () => {
-    expect(categorySwatchIndex(flat(), "Uncategorized")).toBe(3);
+    expect(categorySwatchIndex(flat(), "Misc")).toBe(3);
   });
 });

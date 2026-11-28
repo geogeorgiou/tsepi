@@ -1,16 +1,8 @@
-import { balanceWord, categorySwatchIndex, type Id } from "@fairshare/core";
+import { balanceWord, categoryEmoji, categorySwatchIndex, type Id } from "@fairshare/core";
 import { useFairshare, useGroup } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { balanceTone, cn, row, text } from "@fairshare/theme/recipes";
-import {
-  ArrowLeftRight,
-  ChevronLeft,
-  Ellipsis,
-  Plus,
-  Receipt,
-  Trash2,
-  Users,
-} from "lucide-react-native";
+import { ArrowLeftRight, ChevronLeft, Ellipsis, Plus, Trash2, Users } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { Avatar } from "#shared/components/Avatar";
@@ -249,13 +241,11 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
                     className="size-10 items-center justify-center rounded-md"
                     style={{ backgroundColor: categorySwatch(e.category) }}
                   >
-                    <Text className="text-xs font-bold text-on-swatch">
-                      {e.category.slice(0, 2).toUpperCase()}
-                    </Text>
+                    <Text className="text-lg">{categoryEmoji(e.category)}</Text>
                   </View>
                 ) : (
                   <View className="size-10 items-center justify-center rounded-md bg-primary-soft">
-                    <Receipt size={18} strokeWidth={2.6} color={palette.primary} />
+                    <Text className="text-lg">{categoryEmoji()}</Text>
                   </View>
                 )}
                 <View className="flex-1 gap-0.5">
