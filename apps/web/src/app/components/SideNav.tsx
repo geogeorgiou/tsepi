@@ -1,6 +1,6 @@
 import { cn } from "@fairshare/theme/recipes";
 import type { ReactNode } from "react";
-import { Glass } from "../../features/shared/components/Glass";
+import { Glass } from "#shared/components/Glass";
 
 /**
  * Glass side navigation, `flex: 1 1 220px` up to 260px, for the `flex-wrap` shell in App. Below

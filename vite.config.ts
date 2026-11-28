@@ -64,7 +64,21 @@ export default defineConfig({
   lint: {
     ignorePatterns: generatedFiles,
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    rules: { "vite-plus/prefer-vite-plus-imports": "error" },
+    rules: {
+      "vite-plus/prefer-vite-plus-imports": "error",
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^\\.\\./(\\.\\./|features/|test/)",
+              message:
+                "Import across features with the package.json imports aliases: #shared/…, #features/<name> or #test/…. Relative paths stay inside one feature.",
+            },
+          ],
+        },
+      ],
+    },
     overrides: [
       restrictGlobals("apps/mobile/**", mobileAndCoreGlobals),
       restrictGlobals("packages/core/**", [...mobileAndCoreGlobals, ...coreOnlyGlobals]),

@@ -2,12 +2,12 @@ import { CURRENCIES } from "@fairshare/core";
 import { useFairshare } from "@fairshare/core/react";
 import { row, text } from "@fairshare/theme/recipes";
 import { useState } from "react";
-import { Button } from "../../shared/components/Button";
-import { Chip } from "../../shared/components/Chip";
-import { Field } from "../../shared/components/Field";
-import { Glass } from "../../shared/components/Glass";
-import { Input } from "../../shared/components/Input";
-import { Select } from "../../shared/components/Select";
+import { Button } from "#shared/components/Button";
+import { Chip } from "#shared/components/Chip";
+import { Field } from "#shared/components/Field";
+import { Glass } from "#shared/components/Glass";
+import { Input } from "#shared/components/Input";
+import { Select } from "#shared/components/Select";
 
 export function NewGroupForm({
   onCreated,

@@ -1,5 +1,5 @@
-import { categorySwatchIndex, summarizeGroup } from "../../shared/utils/split";
-import type { AppState, Expense, Group, Id } from "../../shared/types";
+import { categorySwatchIndex, summarizeGroup } from "#shared/utils/split";
+import type { AppState, Expense, Group, Id } from "#shared/types";
 
 /**
  * The cross-group overview behind the mobile home screen and the web dashboard: everything those

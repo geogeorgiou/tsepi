@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { GroupPage } from "./GroupPage";
-import { renderWithFairshare, type SeedDispatch } from "../../../test/renderWithFairshare";
+import { renderWithFairshare, type SeedDispatch } from "#test/renderWithFairshare";
 
 afterEach(() => {
   vi.unstubAllGlobals();

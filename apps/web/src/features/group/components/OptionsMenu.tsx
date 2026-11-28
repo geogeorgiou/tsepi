@@ -2,8 +2,8 @@ import type { Group } from "@fairshare/core";
 import { useFairshare } from "@fairshare/core/react";
 import { Ellipsis } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { Glass } from "../../shared/components/Glass";
-import { href, navigate } from "../../shared/utils/routes";
+import { Glass } from "#shared/components/Glass";
+import { href, navigate } from "#shared/utils/routes";
 
 /** The "⋯" circle: track categories and delete the group. Closes on outside click or Escape. */
 export function OptionsMenu({ group }: { group: Group }) {

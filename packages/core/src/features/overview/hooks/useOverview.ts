@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useFairshare } from "../../shared/hooks/useFairshare";
+import { useFairshare } from "#shared/hooks/useFairshare";
 import { type Overview, summarizeOverview } from "../utils/summarizeOverview";
 
 /** The cross-group overview (net, group cards, activity, to settle), memoised on state. */

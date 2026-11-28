@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { renderWithFairshare } from "../../../test/renderWithFairshare";
+import { renderWithFairshare } from "#test/renderWithFairshare";
 import { NewGroupPage } from "./NewGroupPage";
 
 afterEach(() => {

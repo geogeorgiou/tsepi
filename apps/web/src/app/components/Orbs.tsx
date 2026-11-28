@@ -1,5 +1,5 @@
 import { orbs } from "@fairshare/theme";
-import { useColorScheme } from "../../features/shared/hooks/useColorScheme";
+import { useColorScheme } from "#shared/hooks/useColorScheme";
 
 /**
  * Soft blurred circles of colour behind the glass, fixed to the viewport. Decorative: hidden

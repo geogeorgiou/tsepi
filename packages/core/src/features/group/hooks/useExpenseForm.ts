@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { useFairshare } from "../../shared/hooks/useFairshare";
-import type { Group, Id } from "../../shared/types";
-import { parseAmountToCents } from "../../shared/utils/money";
-import { OTHER_CATEGORY } from "../../shared/utils/store";
+import { useFairshare } from "#shared/hooks/useFairshare";
+import type { Group, Id } from "#shared/types";
+import { parseAmountToCents } from "#shared/utils/money";
+import { OTHER_CATEGORY } from "#shared/utils/store";
 
 /**
  * All the add-expense form logic, shared verbatim by web and mobile.

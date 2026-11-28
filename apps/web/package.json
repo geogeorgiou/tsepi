@@ -3,6 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#features/*": "./src/features/*/index.ts",
+    "#shared/components/*": "./src/features/shared/components/*.tsx",
+    "#shared/hooks/*": "./src/features/shared/hooks/*.ts",
+    "#shared/utils/*": "./src/features/shared/utils/*.ts",
+    "#test/renderWithFairshare": "./src/test/renderWithFairshare.tsx"
+  },
   "scripts": {
     "dev": "vp dev",
     "build": "vp build",

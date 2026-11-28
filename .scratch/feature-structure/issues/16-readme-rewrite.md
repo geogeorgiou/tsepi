@@ -35,3 +35,7 @@ See `spec.md` → Docs, and the README list in `issues/08-comment-knowledge.md` 
 - [ ] The layout tree matches the actual tree after issues 12, 14 and 15.
 - [ ] The commands named in README run as described.
 - [ ] `pnpm ready` is green.
+
+## Comments
+
+Cover the path aliases in the layout section: `#shared/…`, `#features/<name>`, `#test/…` via `package.json` `imports`; relative imports only inside one feature; why each pattern carries an extension (spec → Layout).

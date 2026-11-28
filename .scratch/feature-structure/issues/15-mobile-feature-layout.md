@@ -27,3 +27,7 @@ See `spec.md` → Layout.
 - [ ] `pnpm lint:boundaries` is green with mobile isolation and the `app/` rules in force.
 - [ ] The app starts in the iOS simulator. The Home, Activity and Settle up tabs work, and so do a group's add-expense and People sheets.
 - [ ] `pnpm ready` is green.
+
+## Comments
+
+Path aliases landed with issues 12–14 (spec → Layout). Give mobile an `imports` map in `apps/mobile/package.json` like web's: `#shared/components/*` → `./src/features/shared/components/*.tsx`, `#shared/hooks/*` and `#shared/utils/*` → `*.ts`, `#shared/types` → `./src/features/shared/types.ts`, `#features/*` → `./src/features/*/index.ts`. The `no-restricted-imports` rule already applies to mobile, so `../../` imports won't lint. Metro 0.87 resolves subpath imports, and the mobile export already bundles core's `#shared/…` imports.

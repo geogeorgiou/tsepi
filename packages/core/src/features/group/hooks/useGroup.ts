@@ -1,7 +1,7 @@
 import { useMemo } from "react";
-import { useFairshare } from "../../shared/hooks/useFairshare";
-import type { Group, GroupSummary, Id } from "../../shared/types";
-import { summarizeGroup } from "../../shared/utils/split";
+import { useFairshare } from "#shared/hooks/useFairshare";
+import type { Group, GroupSummary, Id } from "#shared/types";
+import { summarizeGroup } from "#shared/utils/split";
 
 export function useGroup(groupId: Id | null): {
   group: Group | undefined;

@@ -1,11 +1,11 @@
 import { balanceWord, type OverviewGroup } from "@fairshare/core";
 import { swatchAt } from "@fairshare/theme";
 import { cn } from "@fairshare/theme/recipes";
-import { CategoryBar } from "../../shared/components/CategoryBar";
-import { Glass } from "../../shared/components/Glass";
-import { Money } from "../../shared/components/Money";
-import { Tile } from "../../shared/components/Tile";
-import { href } from "../../shared/utils/routes";
+import { CategoryBar } from "#shared/components/CategoryBar";
+import { Glass } from "#shared/components/Glass";
+import { Money } from "#shared/components/Money";
+import { Tile } from "#shared/components/Tile";
+import { href } from "#shared/utils/routes";
 import { amountTone } from "../utils/amountTone";
 
 export function GroupCard({ group: g }: { group: OverviewGroup }) {

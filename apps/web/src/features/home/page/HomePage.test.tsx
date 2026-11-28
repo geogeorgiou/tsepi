@@ -1,11 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 import { HomePage } from "./HomePage";
-import {
-  memberId,
-  renderWithFairshare,
-  type SeedDispatch,
-} from "../../../test/renderWithFairshare";
+import { memberId, renderWithFairshare, type SeedDispatch } from "#test/renderWithFairshare";
 
 /** Me +60 in Lisbon (Ana and Ben owe me 30 each), Me −20 in Flat (I owe Dana), Old has no me. */
 function seedWorld(dispatch: SeedDispatch) {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import type { AppState } from "../../shared/types";
-import { type Action, initialState, reducer } from "../../shared/utils/store";
+import type { AppState } from "#shared/types";
+import { type Action, initialState, reducer } from "#shared/utils/store";
 import { overviewStatusLabel, summarizeOverview } from "./summarizeOverview";
 
 beforeEach(() => {

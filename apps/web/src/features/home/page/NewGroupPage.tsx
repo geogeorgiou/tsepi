@@ -1,4 +1,4 @@
-import { href, navigate } from "../../shared/utils/routes";
+import { href, navigate } from "#shared/utils/routes";
 import { NewGroupForm } from "../components/NewGroupForm";
 
 export interface NewGroupPageProps {

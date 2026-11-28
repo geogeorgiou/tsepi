@@ -1,9 +1,9 @@
 import type { MyTransfer } from "@fairshare/core";
 import { useFairshare } from "@fairshare/core/react";
 import { cn } from "@fairshare/theme/recipes";
-import { Avatar } from "../../shared/components/Avatar";
-import { Button } from "../../shared/components/Button";
-import { Money } from "../../shared/components/Money";
+import { Avatar } from "#shared/components/Avatar";
+import { Button } from "#shared/components/Button";
+import { Money } from "#shared/components/Money";
 
 export function TransferRow({ transfer: t }: { transfer: MyTransfer }) {
   const { dispatch } = useFairshare();

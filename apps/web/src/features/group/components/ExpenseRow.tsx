@@ -1,9 +1,9 @@
 import { categoryInitials, type Expense, type Id } from "@fairshare/core";
 import { cn } from "@fairshare/theme/recipes";
 import { ArrowLeftRight, Receipt } from "lucide-react";
-import { IconButton } from "../../shared/components/IconButton";
-import { Money } from "../../shared/components/Money";
-import { Tile } from "../../shared/components/Tile";
+import { IconButton } from "#shared/components/IconButton";
+import { Money } from "#shared/components/Money";
+import { Tile } from "#shared/components/Tile";
 
 export function ExpenseRow({
   expense: e,

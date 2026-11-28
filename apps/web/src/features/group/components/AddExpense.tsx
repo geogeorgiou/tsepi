@@ -1,13 +1,13 @@
 import type { Group } from "@fairshare/core";
 import { useExpenseForm } from "@fairshare/core/react";
 import { row, text } from "@fairshare/theme/recipes";
-import { Button } from "../../shared/components/Button";
-import { Chip } from "../../shared/components/Chip";
-import { Field } from "../../shared/components/Field";
-import { Glass } from "../../shared/components/Glass";
-import { Input } from "../../shared/components/Input";
-import { Money } from "../../shared/components/Money";
-import { Select } from "../../shared/components/Select";
+import { Button } from "#shared/components/Button";
+import { Chip } from "#shared/components/Chip";
+import { Field } from "#shared/components/Field";
+import { Glass } from "#shared/components/Glass";
+import { Input } from "#shared/components/Input";
+import { Money } from "#shared/components/Money";
+import { Select } from "#shared/components/Select";
 import { ADD_ID } from "../utils/reveal";
 
 export function AddExpense({ group }: { group: Group }) {

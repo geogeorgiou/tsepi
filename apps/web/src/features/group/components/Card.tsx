@@ -1,6 +1,6 @@
 import { cn } from "@fairshare/theme/recipes";
 import type { ReactNode } from "react";
-import { Glass } from "../../shared/components/Glass";
+import { Glass } from "#shared/components/Glass";
 
 export function Card({
   id,

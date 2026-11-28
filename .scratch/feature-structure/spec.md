@@ -30,6 +30,7 @@ Fairshare's code is laid out by file type in flat folders (`apps/web/src/ui.tsx`
 - Moves to core: `categoryInitials` (from web `GroupView`) → `group/utils/categoryInitials.ts`. Overview status labels ("You're owed overall" / "You owe overall" / "All settled", duplicated in web `Dashboard` and mobile `HomeScreen`) go into `overview/utils/summarizeOverview.ts`. className maps, web `reveal` and sheet titles stay in the apps.
 - `packages/theme` keeps its layout.
 - Small constants stay in the one file that uses them. They move to `utils/` only when two files in the feature need them.
+- Imports that leave a feature use Node subpath imports (the `imports` field in each workspace's `package.json`), not `../..`: `#shared/{components,hooks,utils}/<Name>`, `#shared/types` (core), `#features/<name>` (an app's `app/` → that feature's `index.ts`), `#test/<helper>` (web). Imports inside one feature stay relative. Subpath imports resolve against the nearest `package.json`, so core's `#shared` and an app's `#shared` never collide, even though the apps compile core from source. Each pattern carries its file extension (`components/*` → `*.tsx`, `hooks/*` and `utils/*` → `*.ts`) because TypeScript doesn't add an extension to an `imports` target. oxlint `no-restricted-imports` rejects `../../`, `../features/` and `../test/`.
 
 ### Boundaries (tickets 03, 05; config shape in `research/03`)
 

@@ -1,8 +1,8 @@
 import type { ActivityItem } from "@fairshare/core";
 import { cn } from "@fairshare/theme/recipes";
-import { Avatar } from "../../shared/components/Avatar";
-import { Money } from "../../shared/components/Money";
-import { href } from "../../shared/utils/routes";
+import { Avatar } from "#shared/components/Avatar";
+import { Money } from "#shared/components/Money";
+import { href } from "#shared/utils/routes";
 import { amountTone } from "../utils/amountTone";
 
 export function ActivityRow({ item: a, first }: { item: ActivityItem; first: boolean }) {

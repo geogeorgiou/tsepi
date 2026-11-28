@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { App } from "./App";
-import { renderWithFairshare, type SeedDispatch } from "../test/renderWithFairshare";
+import { renderWithFairshare, type SeedDispatch } from "#test/renderWithFairshare";
 
 afterEach(() => {
   location.hash = "";

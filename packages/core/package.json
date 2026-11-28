@@ -4,6 +4,12 @@
   "private": true,
   "description": "Platform-agnostic domain logic: groups, expenses, splitting, balances, settle-up, state.",
   "type": "module",
+  "imports": {
+    "#shared/types": "./src/features/shared/types.ts",
+    "#shared/components/*": "./src/features/shared/components/*.tsx",
+    "#shared/hooks/*": "./src/features/shared/hooks/*.ts",
+    "#shared/utils/*": "./src/features/shared/utils/*.ts"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./react": "./src/react.ts"
