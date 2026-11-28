@@ -3,6 +3,8 @@ import {
   categorySwatchIndex,
   formatMoney,
   rankCategories,
+  shareText,
+  spokenShare,
   type Id,
 } from "@fairshare/core";
 import { useFairshare, useGroup } from "@fairshare/core/react";
@@ -67,7 +69,7 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
   const mine = summary.members.find((m) => m.member.id === group.meId);
   const setMe = (memberId: Id) => dispatch({ type: "setMe", groupId, memberId });
   const expenseCount = group.expenses.filter((e) => e.kind !== "settlement").length;
-  const categories = rankCategories(summary).filter((c) => c.totalCents > 0);
+  const categories = rankCategories(summary);
   const manyMembers = summary.members.length > 3;
 
   const memberCards = summary.members.map((m) => {
@@ -179,51 +181,48 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
               </Text>
             </View>
             <View>
-              {categories.map((c, i) => {
-                const share = `${c.tiny ? "less than 1" : c.percent} percent`;
-                return (
-                  <View
-                    key={c.category}
-                    accessible
-                    accessibilityLabel={`${c.category}, ${share}, ${formatMoney(c.totalCents, cur)}`}
-                    className={cn(
-                      "flex-row items-center gap-3 py-2.5",
-                      i > 0 && "border-t border-glass-divider",
-                    )}
-                  >
-                    <CategoryTile category={c.category} />
-                    <View className="flex-1 gap-[7px]">
-                      <View className="flex-row items-baseline justify-between gap-3">
-                        <Text className="flex-1" numberOfLines={1}>
-                          <Text className="text-[15px] font-semibold text-fg">{c.category}</Text>
-                          <Text className="text-[13px] font-medium text-fg-muted">
-                            {" "}
-                            · {c.tiny ? "<1" : c.percent}%
-                          </Text>
+              {categories.map((c, i) => (
+                <View
+                  key={c.category}
+                  accessible
+                  accessibilityLabel={`${c.category}, ${spokenShare(c)}, ${formatMoney(c.totalCents, cur)}`}
+                  className={cn(
+                    "flex-row items-center gap-3 py-2.5",
+                    i > 0 && "border-t border-glass-divider",
+                  )}
+                >
+                  <CategoryTile category={c.category} />
+                  <View className="flex-1 gap-[7px]">
+                    <View className="flex-row items-baseline justify-between gap-3">
+                      <Text className="flex-1" numberOfLines={1}>
+                        <Text className="text-[15px] font-semibold text-fg">{c.category}</Text>
+                        <Text className="text-[13px] font-medium text-fg-muted">
+                          {" "}
+                          · {shareText(c)}
                         </Text>
-                        <Money
-                          cents={c.totalCents}
-                          currency={cur}
-                          className="text-[15px] font-bold text-fg"
-                        />
-                      </View>
+                      </Text>
+                      <Money
+                        cents={c.totalCents}
+                        currency={cur}
+                        className="text-[15px] font-bold text-fg"
+                      />
+                    </View>
+                    <View
+                      importantForAccessibility="no-hide-descendants"
+                      accessibilityElementsHidden
+                      className="h-1.5 rounded-full bg-fg/8"
+                    >
                       <View
-                        importantForAccessibility="no-hide-descendants"
-                        accessibilityElementsHidden
-                        className="h-1.5 rounded-full bg-fg/8"
-                      >
-                        <View
-                          className="h-full rounded-full"
-                          style={{
-                            width: `${c.barRatio * 100}%`,
-                            backgroundColor: categorySwatch(c.category),
-                          }}
-                        />
-                      </View>
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${c.barRatio * 100}%`,
+                          backgroundColor: categorySwatch(c.category),
+                        }}
+                      />
                     </View>
                   </View>
-                );
-              })}
+                </View>
+              ))}
             </View>
           </Glass>
         )}

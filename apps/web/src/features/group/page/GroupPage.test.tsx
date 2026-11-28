@@ -238,11 +238,17 @@ describe("GroupPage where it went", () => {
     });
     const list = await screen.findByRole("list", { name: "Spending by category" });
     const rows = within(list).getAllByRole("listitem");
-    expect(rows.map((r) => r.textContent)).toEqual([
-      "🍽️Food · 60%60.00 €",
-      "⛽Gas · 30%30.00 €",
-      "🛒Supermarket · 10%10.00 €",
-    ]);
+    expect(rows).toHaveLength(3);
+    for (const [i, [name, share, amount]] of [
+      ["Food", "· 60%", "60.00 €"],
+      ["Gas", "· 30%", "30.00 €"],
+      ["Supermarket", "· 10%", "10.00 €"],
+    ].entries()) {
+      const row = within(rows[i]!);
+      expect(row.getByText(name!)).toBeInTheDocument();
+      expect(row.getByText(share!)).toBeInTheDocument();
+      expect(row.getByText(amount!)).toBeInTheDocument();
+    }
   });
 });
 

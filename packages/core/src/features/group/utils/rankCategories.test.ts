@@ -48,9 +48,18 @@ describe("rankCategories", () => {
     expect(rankCategories(summary(0, []))).toEqual([]);
   });
 
-  it("doesn't divide by zero when everything totals zero", () => {
-    expect(rankCategories(summary(0, [["Food", 0]]))).toEqual([
-      { category: "Food", totalCents: 0, percent: 0, barRatio: 0, tiny: false },
-    ]);
+  it("drops categories that total zero", () => {
+    expect(
+      rankCategories(
+        summary(5000, [
+          ["Food", 5000],
+          ["Gas", 0],
+        ]),
+      ).map((r) => r.category),
+    ).toEqual(["Food"]);
+  });
+
+  it("gives an empty list when everything totals zero", () => {
+    expect(rankCategories(summary(0, [["Food", 0]]))).toEqual([]);
   });
 });

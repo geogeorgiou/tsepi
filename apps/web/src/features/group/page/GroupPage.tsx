@@ -1,4 +1,10 @@
-import { balanceWord, categorySwatchIndex, rankCategories, type Id } from "@fairshare/core";
+import {
+  balanceWord,
+  categorySwatchIndex,
+  rankCategories,
+  shareText,
+  type Id,
+} from "@fairshare/core";
 import { useFairshare, useGroup } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { cn, row, text } from "@fairshare/theme/recipes";
@@ -48,7 +54,8 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
   const setMe = (memberId: Id) => dispatch({ type: "setMe", groupId, memberId });
   const spending = group.expenses.filter((e) => e.kind !== "settlement").length;
   const categorySwatch = (c: string) => swatchAt(categorySwatchIndex(group, c));
-  const showCategories = group.trackCategories && summary.byCategory.length > 0;
+  const categories = rankCategories(summary);
+  const showCategories = group.trackCategories && categories.length > 0;
 
   return (
     <div className="mx-auto grid w-full max-w-[720px] items-start gap-4 @min-[960px]:max-w-none @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] @min-[960px]:gap-6">
@@ -159,10 +166,10 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
         {showCategories && (
           <Card
             title="Where it went"
-            aside={`${summary.byCategory.length} categor${summary.byCategory.length === 1 ? "y" : "ies"}`}
+            aside={`${categories.length} categor${categories.length === 1 ? "y" : "ies"}`}
           >
             <ul aria-label="Spending by category" className="flex flex-col">
-              {rankCategories(summary).map((c, i) => (
+              {categories.map((c, i) => (
                 <li
                   key={c.category}
                   className={cn(
@@ -176,7 +183,7 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
                       <span className="min-w-0 truncate">
                         <span className="text-[15px] font-semibold text-fg">{c.category}</span>{" "}
                         <span className="text-[13px] font-medium text-fg-muted">
-                          · {c.tiny ? "<1" : c.percent}%
+                          · {shareText(c)}
                         </span>
                       </span>
                       <Money
