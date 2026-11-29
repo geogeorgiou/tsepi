@@ -1,6 +1,6 @@
 # Tsepi
 
-A no-ads, no-paywall Splitwise alternative. One monorepo, two apps:
+A no-ads, no-paywall app for splitting shared expenses. One monorepo, two apps:
 
 | App    | Stack                                               | Where         |
 | ------ | --------------------------------------------------- | ------------- |
@@ -22,7 +22,7 @@ pnpm dev:mobile       # Expo dev server → scan the QR code with Expo Go, or pr
 pnpm ready            # format + lint, typecheck, file-size check, boundaries, tests, both builds (cached)
 ```
 
-## What's in it (MVP)
+## Features
 
 - **Groups** with a custom name, currency and members (add/remove; a member with expenses can't be removed)
 - **Expenses**: description, amount, who paid, who it's split between
@@ -38,7 +38,7 @@ pnpm ready            # format + lint, typecheck, file-size check, boundaries, t
 Domain terms (member, "me", share, net, transfer…) are defined in [`GLOSSARY.md`](GLOSSARY.md). Decisions with a
 lasting trade-off are recorded in [`docs/adr/`](docs/adr/).
 
-## Layout
+## Architecture
 
 ```
 tsepi/
@@ -137,7 +137,7 @@ core's `#shared/…` and an app's `#shared/…` never collide, even though the a
 - **Shared core, thin renderers.** Everything except the rendering layer is shared. `useExpenseForm(group)` holds the
   whole add-expense form (state, validation, the "≈ €12.34 each" preview, submit), so each app only maps it to its
   own inputs. The only platform-specific piece of state is the `StorageAdapter` passed to `<TsepiProvider>`.
-- **One theme source** for both platforms: `packages/theme/src/tokens.ts` (see Styling).
+- **One theme source** for both platforms: `packages/theme/src/tokens.ts`.
 - **Navigation.** Web uses hash routes (`#/`, `#/new`, `#/group/<id>`, `#/group/<id>/add|settle`), so pages are real
   links and the browser's Back button works. Mobile has no router: `app/App.tsx` keeps the active tab and an open
   group in state, and Android's back button closes the group.
@@ -157,64 +157,6 @@ Vite and Metro both compile them directly, so a change in `packages/core` hot-re
 primitives through `react-native-web` (alias `react-native` → `react-native-web` in `apps/web/vite.config.ts`). It
 wasn't done here so the web app stays plain React DOM, which is lighter and easier to style, and so the two rendering
 models are easy to compare.
-
-### Styling
-
-Both apps style with the same Tailwind class names, from one theme:
-
-- **Tokens** live in `packages/theme/src/tokens.ts`. Colours are semantic (`canvas`, `surface`, `fg`, `fg-muted`,
-  `primary`, `on-primary`, `positive`, `negative`…) and have a light and a dark value. Tailwind's default colours,
-  radii, font sizes and blurs are removed, so only the shared ones exist (`bg-blue-500` doesn't compile). Spacing is
-  Tailwind's default 4px scale.
-- **Dark mode** follows the system setting on both platforms. The colour variables swap, so components don't need
-  `dark:` classes.
-- **Recipes** (`@tsepi/theme/recipes`) are `tailwind-variants` definitions such as `button({ intent: "primary" })`.
-  Both apps use the same class strings.
-- **Glass** is the surface for panels and cards: a translucent `bg-glass` fill, a 1 px `border-glass-border`
-  hairline and a backdrop blur, over soft blurred circles of colour (`Orbs`). Tokens: `glass`, `glassStrong`
-  (tab bar, floating buttons, no-blur fallback), `glassBorder`, `glassDivider`, `positiveSoft`, `navActive`, `scrim`
-  (behind dialogs and sheets), `blur` (`backdrop-blur-md|lg|xl` on web, `BlurView` intensity on mobile),
-  `radius.xl|2xl`, `fontSize.3xl|4xl` (hero balances) and `orbs` (per scheme). The rules:
-  - Use each app's `Glass` component (`features/shared/components/Glass.tsx`), never the `glassCard` recipe alone:
-    `Glass` adds the blur and the fallbacks.
-  - **Fallbacks.** Reduced transparency (OS setting) gives a solid `surface` + `border` and no orbs. Android is solid
-    by default. Browsers without `backdrop-filter` get the `glassStrong` fill. On web, `styles.css` defines the
-    `reduce-transparency` and `no-backdrop` variants that `Glass` uses.
-  - **Never put glass inside glass.** An inner `Glass` renders plain, so blurs don't stack. That's also why the web
-    `PillButton` uses a flat fill: it often sits on glass.
-- **Money** in the glass UI goes through `Money` (from `formatCentsParts` / `formatMoney` in core): `62.40 €`,
-  `+62.40 €`, `−38.50 €`, `+$3.00` with a true minus and tabular digits. Next to a signed balance, show the word from
-  `balanceWord` (`get back`, `owes`…), not colour alone.
-- **Runtime colours** (member and category swatches) are inline styles from `swatchFor()` and `swatchAt()`. RN
-  colour props use Uniwind's `*ColorClassName` props, e.g. `placeholderTextColorClassName="accent-fg-muted"`.
-
-#### Tokens and recipes
-
-- `tokens.ts` is the single source. `scripts/generate-css.ts` turns it into `theme.css`, which is committed and which
-  Tailwind (web) and Uniwind (mobile) both import. After editing tokens run `pnpm --filter @tsepi/theme gen`. A
-  test fails if `theme.css` is stale.
-- Text contrast is checked by that test for both palettes (WCAG). Text on glass is checked against `glass`
-  composited over `canvas`, as the screen shows it.
-- Every swatch keeps white text at ≥ 4.5:1 and stays visible on both canvases.
-- Font sizes use T-shirt names (`text-xs … text-4xl`) so class merging recognises them as sizes.
-- `swatchAt(i)` picks a colour by position. Use it for ordered lists, such as a group's categories, so neighbours
-  never clash. `swatchFor(name)` gives a stable colour for a string.
-- Orb geometry is drawn for a ~390px phone: `x` is a fraction of the container width, `y`, `size` and `blur` are px.
-  The web scales them up.
-- Recipe rules:
-  - Only classes Uniwind supports on React Native: no grid, hover, cursor or other web-only utilities. Web adds those
-    at the call site, e.g. `cn(button(), "cursor-pointer")`.
-  - Say `flex` explicitly when a layout matters: RN views are flex by default, divs are not.
-  - Slots exist because RN can't style text through a container. The web applies `root` and `label` to one element,
-    mobile puts `label` on the inner `<Text>`.
-
-#### Design artboards → pages
-
-The look comes from the glass design canvas (see `docs/specs/glass-ui.md`). Its artboards map to pages:
-
-- `WebHome` → web `features/home/page/HomePage.tsx`
-- `Main` → mobile `features/home/page/HomePage.tsx`
-- `Group` → `features/group/page/GroupPage.tsx` on both apps
 
 ## Vite+ in this repo
 
@@ -326,7 +268,7 @@ cd apps/mobile && npx expo install <pkg>         # installs the SDK-compatible v
 cd apps/mobile && npx expo run:ios               # local native build (needs Xcode)
 ```
 
-## Ideas for after the MVP
+## Future Ideas
 
 - A **Groups** tab on mobile, once there is a group list screen (the home carousel covers it for now)
 - **Search** and a **profile**: the home screen leaves room for both buttons
