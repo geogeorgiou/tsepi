@@ -37,3 +37,6 @@ dist-ssr
 apps/mobile/ios/
 apps/mobile/android/
 *.hbc
+
+# Local issue tracker scratch space
+.scratch/
