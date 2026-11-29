@@ -5,6 +5,7 @@ packages:
 catalog:
   "@commitlint/cli": ^20.5.3
   "@commitlint/config-conventional": ^20.5.3
+  "@resvg/resvg-js": ^2.6.2
   "@swc/core": 1.16.22
   "@tailwindcss/vite": ^4.3.5
   "@testing-library/dom": 10.4.2
@@ -16,6 +17,7 @@ catalog:
   "@types/react-dom": ^19.3.0
   dependency-cruiser: 18.9.0
   expo-blur: ~58.0.6
+  expo-splash-screen: ~58.0.15
   happy-dom: 21.0.4
   lucide-react: ^1.82.0
   lucide-react-native: ^1.82.0

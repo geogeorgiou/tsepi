@@ -12,6 +12,7 @@ import { GroupPage } from "#features/group";
 import { HomePage } from "#features/home";
 import { SettleUpPage } from "#features/settle-up";
 import type { GroupIntent } from "#shared/types";
+import { HideSplashWhenHydrated } from "./components/HideSplashWhenHydrated";
 import { Orbs } from "./components/Orbs";
 import { TabBar, type TabItem } from "./components/TabBar";
 
@@ -48,6 +49,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <TsepiProvider storage={storage}>
+        <HideSplashWhenHydrated />
         <View className="flex-1 bg-canvas">
           <Orbs />
           <SafeAreaView className="flex-1" edges={["top", "left", "right"]}>

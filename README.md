@@ -261,6 +261,31 @@ Why `nodeLinker: hoisted` in `pnpm-workspace.yaml`? React Native tooling (autoli
 assumes a flat `node_modules`. Hoisting avoids a class of "module not found" / duplicate-React issues, and Vite
 doesn't care either way.
 
+### App icon and splash
+
+The logo (`Mark`: a coin dropping into a stitched pocket) is defined once in `packages/theme/src/brand.ts`: geometry
+in a 100×100 box plus four palettes (`brand`, `dark`, `light`, `mono`). Everything else comes from it:
+
+- **Icons and splash image**: `pnpm --filter @tsepi/mobile icons` renders `apps/mobile/assets/*.png` with resvg.
+  Re-run it after changing `brand.ts` and commit the PNGs.
+  - `icon.png` / `icon-dark.png` / `icon-tinted.png`: iOS, square and opaque (iOS applies the corner mask).
+  - `adaptive-icon.png`: Android foreground at 0.66 scale so the glyph stays inside the 66 dp safe zone of the 108 dp
+    layer. The background layer is `#C2410C`, set in `app.json`.
+  - `monochrome.png`: Android 13 themed icon. Only alpha is used, so the halo and stitching are cut out (`knockout`).
+  - `splash-icon.png`: white knockout glyph for the native splash.
+- **Native splash**: the `expo-splash-screen` plugin in `app.json` shows a brand-orange screen with the mark at 168 pt.
+  A native splash can only be a colour plus one image, so there is no wordmark and no blur. `index.ts` keeps it up
+  and `HideSplashWhenHydrated` hides it once saved groups have loaded, or after 3 s at the latest.
+- **Web favicon**: `pnpm --filter @tsepi/web icons` writes `apps/web/public/favicon.svg`; a test fails if it drifts
+  from `brand.ts`.
+- **In-app**: `#shared/components/Mark` (web: SVG, mobile: `react-native-svg`) draws the same geometry and is the logo
+  in the web sidebar and the mobile Home header, drawn as vector (inline SVG / `react-native-svg`) rather than PNGs
+  so it stays sharp at every density and follows the colour scheme (brand in light, dark in dark). It always draws
+  the stitching so it matches the app icon; only the 32 px favicon drops it (`stitch: false`).
+
+**Expo Go shows its own icon and splash**, so check these in a development build (`npx expo run:ios` /
+`run:android`).
+
 Useful commands:
 
 ```bash

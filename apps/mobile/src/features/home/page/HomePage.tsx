@@ -1,7 +1,7 @@
 import { balanceWord, overviewStatusLabel } from "@tsepi/core";
 import { useTsepi, useHydrated, useOverview } from "@tsepi/core/react";
 import { swatchAt } from "@tsepi/theme";
-import { balance, balanceTone, brandMark, cn, text } from "@tsepi/theme/recipes";
+import { balance, balanceTone, cn, text } from "@tsepi/theme/recipes";
 import { ArrowLeftRight, Plus, UserPlus } from "lucide-react-native";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
@@ -10,6 +10,7 @@ import { ActivityRow } from "#shared/components/ActivityRow";
 import { Card } from "#shared/components/Card";
 import { Glass } from "#shared/components/Glass";
 import { H2 } from "#shared/components/H2";
+import { Mark } from "#shared/components/Mark";
 import { Money } from "#shared/components/Money";
 import { Muted } from "#shared/components/Muted";
 import { Sheet } from "#shared/components/Sheet";
@@ -50,7 +51,6 @@ export function HomePage({ onOpen }: HomePageProps) {
 
   if (!ready) return null;
   const status = STATUS[overview.net.status];
-  const mark = brandMark();
 
   const quick = (intent: GroupIntent) => {
     const only = overview.groups.length === 1 ? overview.groups[0] : undefined;
@@ -69,9 +69,7 @@ export function HomePage({ onOpen }: HomePageProps) {
         keyboardShouldPersistTaps="handled"
       >
         <View className="min-h-11 flex-row items-center gap-2.5">
-          <View className={mark.root({ class: "size-9" })}>
-            <Text className={mark.label({ class: "font-extrabold" })}>⅓</Text>
-          </View>
+          <Mark size={36} radius={24} />
           <Text className="text-lg font-bold tracking-tight text-fg">Tsepi</Text>
         </View>
 

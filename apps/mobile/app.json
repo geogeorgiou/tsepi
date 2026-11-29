@@ -7,15 +7,35 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
     "backgroundColor": "#F2F5FA",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "dev.tsepi.app"
+      "bundleIdentifier": "dev.tsepi.app",
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
+      }
     },
     "android": {
       "package": "dev.tsepi.app",
-      "adaptiveIcon": { "backgroundColor": "#C2410C" },
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/monochrome.png",
+        "backgroundColor": "#C2410C"
+      },
       "predictiveBackGestureEnabled": false
-    }
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#C2410C",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 168
+        }
+      ]
+    ]
   }
 }

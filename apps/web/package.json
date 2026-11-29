@@ -14,7 +14,8 @@
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview",
-    "test": "vp test"
+    "test": "vp test",
+    "icons": "node scripts/generate-favicon.mts"
   },
   "dependencies": {
     "@tsepi/core": "workspace:*",

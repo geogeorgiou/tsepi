@@ -73,13 +73,6 @@ export const tag = tv({
   base: "overflow-hidden rounded-full px-2 text-xs font-semibold text-on-swatch",
 });
 
-export const brandMark = tv({
-  slots: {
-    root: "flex size-8 items-center justify-center rounded-md bg-primary",
-    label: "text-md font-bold text-on-primary",
-  },
-});
-
 export const stat = tv({
   slots: {
     root: "flex flex-col gap-0.5 rounded-lg border border-border bg-surface p-4",
