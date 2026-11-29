@@ -5,11 +5,10 @@ import { App } from "./app/App";
 import "./styles.css";
 
 const KEY = "tsepi:v1";
-const LEGACY_KEY = "fairshare:v1";
 const storage: StorageAdapter = {
   load: () => {
     try {
-      return localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY);
+      return localStorage.getItem(KEY);
     } catch {
       return null;
     }

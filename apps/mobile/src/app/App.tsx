@@ -18,9 +18,8 @@ import { TabBar, type TabItem } from "./components/TabBar";
 const SafeAreaView = withUniwind(RawSafeAreaView);
 
 const KEY = "tsepi:v1";
-const LEGACY_KEY = "fairshare:v1";
 const storage: StorageAdapter = {
-  load: async () => (await AsyncStorage.getItem(KEY)) ?? AsyncStorage.getItem(LEGACY_KEY),
+  load: () => AsyncStorage.getItem(KEY),
   save: (v) => AsyncStorage.setItem(KEY, v),
 };
 
