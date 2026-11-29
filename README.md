@@ -131,6 +131,9 @@ core's `#shared/…` and an app's `#shared/…` never collide, even though the a
            (<div>, <select>) (<View>, <Dropdown>)
 ```
 
+- **State.** One pure `reducer` holds the domain rules. `<FairshareProvider>` wraps it in a Zustand store (one per
+  provider) that saves through `persist`. Components read with `useFairshare(selector)` and change state with
+  `useFairshareActions()`; `useHydrated()` is true once saved data has loaded. See ADR 0006.
 - **Shared core, thin renderers.** Everything except the rendering layer is shared. `useExpenseForm(group)` holds the
   whole add-expense form (state, validation, the "≈ €12.34 each" preview, submit), so each app only maps it to its
   own inputs. The only platform-specific piece of state is the `StorageAdapter` passed to `<FairshareProvider>`.
@@ -238,9 +241,10 @@ cd packages/core && pnpm exec vp test       # one workspace; also apps/web, pack
 pnpm exec vp test src/features/home         # inside a workspace: only matching files
 ```
 
-Core and theme tests run in Node. Web tests run in `happy-dom` with Testing Library; `renderWithFairshare` (in
-`apps/web/src/test/`) wraps a page in a real `FairshareProvider` with in-memory storage and seeds it by dispatching
-real actions. Mobile has no component tests yet.
+Core and theme tests run in Node, except core's `*.test.tsx` hook tests, which run in `happy-dom` (the two projects
+in `packages/core/vite.config.ts`). Web tests run in `happy-dom` with Testing Library; `renderWithFairshare` (in
+`apps/web/src/test/`) wraps a page in a real `FairshareProvider` with in-memory storage and seeds it by running real
+actions through the reducer. Mobile has no component tests yet.
 
 ### Boundaries: `pnpm lint:boundaries`
 

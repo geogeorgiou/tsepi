@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFairshareActions } from "#shared/hooks/useFairshare";
 import type { Group, Id } from "#shared/types";
 import { EXPENSE_ERRORS, MIN_SPLIT, expenseSchema } from "#shared/utils/expense";
@@ -11,29 +11,24 @@ export function useExpenseForm(group: Group) {
 
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
-  const [paidBy, setPaidBy] = useState<Id>(memberIds[0] ?? "");
-  const [splitAmong, setSplitAmong] = useState<Id[]>(memberIds);
+  const [pickedPayer, setPaidBy] = useState<Id>(memberIds[0] ?? "");
+  const [excludedIds, setExcludedIds] = useState<ReadonlySet<Id>>(() => new Set());
   const [category, setCategory] = useState<string>(group.categories[0] ?? OTHER_CATEGORY);
   const [customCategory, setCustomCategory] = useState("");
 
-  const membersKey = memberIds.join("|");
-  useEffect(() => {
-    setPaidBy((p) => (memberIds.includes(p) ? p : (memberIds[0] ?? "")));
-    setSplitAmong((s) => {
-      const kept = s.filter((id) => memberIds.includes(id));
-      const added = memberIds.filter((id) => !s.includes(id));
-      return [...kept, ...added];
-    });
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [membersKey]);
+  const paidBy = memberIds.includes(pickedPayer) ? pickedPayer : (memberIds[0] ?? "");
+  const orderedSplit = memberIds.filter((id) => !excludedIds.has(id));
 
   const toggleSplitMember = (id: Id) =>
-    setSplitAmong((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+    setExcludedIds((s) => {
+      const next = new Set(s);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   const amountCents = parseAmountToCents(amount);
   const resolvedCategory =
     category === OTHER_CATEGORY ? customCategory.trim() || OTHER_CATEGORY : category;
-  const orderedSplit = memberIds.filter((id) => splitAmong.includes(id));
 
   const parsed = expenseSchema(memberIds).safeParse({
     description,
@@ -58,7 +53,7 @@ export function useExpenseForm(group: Group) {
     setDescription("");
     setAmount("");
     setCustomCategory("");
-    setSplitAmong(memberIds);
+    setExcludedIds(new Set());
     return true;
   };
 

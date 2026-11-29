@@ -44,7 +44,7 @@ module.exports = {
       name: "core-only-react",
       comment: "Core source may use no npm package except react, zod and zustand.",
       severity: "error",
-      from: { path: "^packages/core/", pathNot: "\\.test\\.tsx?$" },
+      from: { path: "^packages/core/src/", pathNot: "\\.test\\.tsx?$" },
       to: {
         dependencyTypesNot: ["local"],
         pathNot: ["(^|/)node_modules/(react|zod|zustand)/", ...workspacePackage("theme")],

@@ -1,6 +1,6 @@
 # Zustand store over the domain reducer
 
-Status: ready-for-agent
+Status: resolved
 
 Decision record: `docs/adr/0006-zustand-store-over-domain-reducer.md`.
 
