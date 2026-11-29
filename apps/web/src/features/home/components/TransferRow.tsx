@@ -25,7 +25,9 @@ export function TransferRow({ transfer: t }: { transfer: MyTransfer }) {
       <Button
         className="ml-auto rounded-full border-primary/40 bg-transparent px-4 text-sm text-primary hover:bg-nav-active"
         aria-label={`Mark as paid: ${paysMe ? `${t.counterpartyName} pays you` : `you pay ${t.counterpartyName}`}, ${t.groupName}`}
-        onClick={() => recordSettlement(t.groupId, t.fromId, t.toId, t.amountCents)}
+        onClick={() =>
+          recordSettlement(t.groupId, { from: t.fromId, to: t.toId, amountCents: t.amountCents })
+        }
       >
         Mark as paid
       </Button>

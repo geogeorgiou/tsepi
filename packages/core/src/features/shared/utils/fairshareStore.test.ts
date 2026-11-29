@@ -110,7 +110,7 @@ describe("createFairshareStore actions", () => {
       () => ({ type: "addExpense", groupId: g.id, expense }),
     );
     step(
-      (x) => x.recordSettlement(g.id, ben, ana, 1500),
+      (x) => x.recordSettlement(g.id, { from: ben, to: ana, amountCents: 1500 }),
       () => ({ type: "recordSettlement", groupId: g.id, from: ben, to: ana, amountCents: 1500 }),
     );
     const expenseId = expected.groups[0]!.expenses[1]!.id;
@@ -208,6 +208,23 @@ describe("createFairshareStore persistence", () => {
 
     expect(store.persist.hasHydrated()).toBe(true);
     expect(store.getState().groups).toHaveLength(2);
+  });
+
+  it("doesn't save over stored data while an async load is still running", async () => {
+    const stored = twoGroups();
+    const before = JSON.stringify({ state: stored, version: STORAGE_VERSION });
+    const storage = memory(before, { async: true });
+    const store = createFairshareStore(storage.adapter);
+
+    store.getState().actions.createGroup("Early", ["Ana", "Ben"]);
+    expect(storage.raw()).toBe(before);
+
+    await new Promise<void>((resolve) => store.persist.onFinishHydration(() => resolve()));
+    expect(storage.raw()).toBe(before);
+    expect(appState(store)).toEqual(stored);
+
+    store.getState().actions.createGroup("Later", ["Ana", "Ben"]);
+    expect(storage.saved()).toEqual({ state: appState(store), version: STORAGE_VERSION });
   });
 
   it("swallows load and save errors", async () => {

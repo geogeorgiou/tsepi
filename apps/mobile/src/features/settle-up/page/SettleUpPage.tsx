@@ -44,12 +44,11 @@ export function SettleUpPage() {
                   </>
                 }
                 onMarkPaid={() =>
-                  recordSettlement(
-                    t.groupId,
-                    youPay ? me : t.counterpartyId,
-                    youPay ? t.counterpartyId : me,
-                    t.amountCents,
-                  )
+                  recordSettlement(t.groupId, {
+                    from: youPay ? me : t.counterpartyId,
+                    to: youPay ? t.counterpartyId : me,
+                    amountCents: t.amountCents,
+                  })
                 }
               />
             );

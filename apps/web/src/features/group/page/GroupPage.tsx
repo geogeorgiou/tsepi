@@ -264,7 +264,7 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
                     <Button
                       className="ml-auto rounded-full border-primary/40 bg-transparent px-4 text-sm text-primary hover:bg-nav-active"
                       aria-label={`Mark as paid: ${phrase}`}
-                      onClick={() => actions.recordSettlement(groupId, s.from, s.to, s.amountCents)}
+                      onClick={() => actions.recordSettlement(groupId, s)}
                     >
                       Mark as paid
                     </Button>

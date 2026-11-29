@@ -335,9 +335,7 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
                         />
                       </>
                     }
-                    onMarkPaid={() =>
-                      actions.recordSettlement(groupId, s.from, s.to, s.amountCents)
-                    }
+                    onMarkPaid={() => actions.recordSettlement(groupId, s)}
                   />
                 );
               })}

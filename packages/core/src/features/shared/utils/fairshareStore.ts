@@ -1,6 +1,6 @@
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import { createStore } from "zustand/vanilla";
-import type { AppState, Expense, Id } from "../types";
+import type { AppState, Expense, Id, Settlement } from "../types";
 import { type Action, createId, initialState, isAppState, reducer } from "./store";
 
 export interface StorageAdapter {
@@ -16,7 +16,7 @@ export interface FairshareActions {
   addMember: (groupId: Id, name: string) => void;
   removeMember: (groupId: Id, memberId: Id) => void;
   addExpense: (groupId: Id, expense: Omit<Expense, "id" | "createdAt">) => void;
-  recordSettlement: (groupId: Id, from: Id, to: Id, amountCents: number) => void;
+  recordSettlement: (groupId: Id, settlement: Settlement) => void;
   deleteExpense: (groupId: Id, expenseId: Id) => void;
   setTrackCategories: (groupId: Id, enabled: boolean) => void;
 }
@@ -48,18 +48,27 @@ const isPromiseLike = (v: unknown): v is PromiseLike<string | null> =>
   typeof (v as PromiseLike<unknown> | null)?.then === "function";
 
 function adapterStorage(adapter: StorageAdapter): StateStorage {
+  let loaded = false;
+  const markLoaded = (envelope: string | null) => {
+    loaded = true;
+    return envelope;
+  };
   return {
     getItem: () => {
+      let raw: ReturnType<StorageAdapter["load"]>;
       try {
-        const raw = adapter.load();
-        return isPromiseLike(raw)
-          ? Promise.resolve(raw).then(toEnvelope, () => null)
-          : toEnvelope(raw);
+        raw = adapter.load();
       } catch {
-        return null;
+        return markLoaded(null);
       }
+      return isPromiseLike(raw)
+        ? Promise.resolve(raw)
+            .then(toEnvelope, () => null)
+            .then(markLoaded)
+        : markLoaded(toEnvelope(raw));
     },
     setItem: (_name, value) => {
+      if (!loaded) return;
       try {
         void Promise.resolve(adapter.save(value)).catch(() => undefined);
       } catch {}
@@ -85,7 +94,7 @@ export function createFairshareStore(adapter: StorageAdapter) {
           addMember: (groupId, name) => run({ type: "addMember", groupId, name }),
           removeMember: (groupId, memberId) => run({ type: "removeMember", groupId, memberId }),
           addExpense: (groupId, expense) => run({ type: "addExpense", groupId, expense }),
-          recordSettlement: (groupId, from, to, amountCents) =>
+          recordSettlement: (groupId, { from, to, amountCents }) =>
             run({ type: "recordSettlement", groupId, from, to, amountCents }),
           deleteExpense: (groupId, expenseId) => run({ type: "deleteExpense", groupId, expenseId }),
           setTrackCategories: (groupId, enabled) =>
