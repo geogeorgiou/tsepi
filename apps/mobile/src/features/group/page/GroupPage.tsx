@@ -6,10 +6,10 @@ import {
   shareText,
   spokenShare,
   type Id,
-} from "@fairshare/core";
-import { useFairshareActions, useGroup } from "@fairshare/core/react";
-import { swatchAt } from "@fairshare/theme";
-import { balanceTone, cn, row, text } from "@fairshare/theme/recipes";
+} from "@tsepi/core";
+import { useTsepiActions, useGroup } from "@tsepi/core/react";
+import { swatchAt } from "@tsepi/theme";
+import { balanceTone, cn, row, text } from "@tsepi/theme/recipes";
 import { ArrowLeftRight, ChevronLeft, Ellipsis, Plus, Trash2, Users } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, Switch, Text, View } from "react-native";
@@ -49,7 +49,7 @@ export interface GroupPageProps {
 }
 
 export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
-  const actions = useFairshareActions();
+  const actions = useTsepiActions();
   const { group, summary } = useGroup(groupId);
   const palette = usePalette();
   const bar = useFloatingBar();

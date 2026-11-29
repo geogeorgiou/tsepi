@@ -1,4 +1,4 @@
-# Fairshare
+# Tsepi
 
 A no-ads, no-paywall Splitwise alternative. One monorepo, two apps:
 
@@ -41,26 +41,26 @@ lasting trade-off are recorded in [`docs/adr/`](docs/adr/).
 ## Layout
 
 ```
-fairshare/
+tsepi/
 ├── vite.config.ts                # Vite+ root: lint (oxlint, type-aware), fmt (oxfmt), staged hook, task cache
 ├── .dependency-cruiser.cjs       # boundary rules (pnpm lint:boundaries)
 ├── pnpm-workspace.yaml           # workspaces + version catalog (one React version everywhere)
 ├── packages/
-│   ├── core/                     # @fairshare/core — pure TS, no platform code
+│   ├── core/                     # @tsepi/core — pure TS, no platform code
 │   │   └── src/
-│   │       ├── index.ts          #   public entry "@fairshare/core": types, money, split, store, overview…
-│   │       ├── react.ts          #   public entry "@fairshare/core/react": provider and hooks (re-export only)
+│   │       ├── index.ts          #   public entry "@tsepi/core": types, money, split, store, overview…
+│   │       ├── react.ts          #   public entry "@tsepi/core/react": provider and hooks (re-export only)
 │   │       └── features/
-│   │           ├── shared/       #   types.ts, utils/{money,balanceWord,split,store,fairshareStore,context}, FairshareProvider, useFairshare
+│   │           ├── shared/       #   types.ts, utils/{money,balanceWord,split,store,tsepiStore,context}, TsepiProvider, useTsepi
 │   │           │   └── utils/
 │   │           │       ├── money.ts
 │   │           │       └── money.test.ts   # colocated test, beside the file it covers
 │   │           ├── overview/     #   utils/summarizeOverview, hooks/useOverview
 │   │           └── group/        #   utils/categoryEmoji, hooks/{useGroup,useExpenseForm}
-│   └── theme/                    # @fairshare/theme — the look of both apps
+│   └── theme/                    # @tsepi/theme — the look of both apps
 │       ├── src/tokens.ts         #   palettes, swatches, radius, font sizes, blur, orbs (source of truth)
-│       ├── src/recipes.ts        #   "@fairshare/theme/recipes": shared class recipes (tailwind-variants)
-│       ├── theme.css             #   GENERATED Tailwind v4 theme (pnpm --filter @fairshare/theme gen)
+│       ├── src/recipes.ts        #   "@tsepi/theme/recipes": shared class recipes (tailwind-variants)
+│       ├── theme.css             #   GENERATED Tailwind v4 theme (pnpm --filter @tsepi/theme gen)
 │       └── tests/                #   theme.css freshness + contrast
 └── apps/
     ├── web/                      # React DOM + Tailwind v4
@@ -72,7 +72,7 @@ fairshare/
     │       │   ├── shared/       #   components/ (Glass, Money, Button…), hooks/useColorScheme, utils/routes
     │       │   ├── home/         #   index.ts, page/{HomePage,NewGroupPage}, components/, utils/
     │       │   └── group/        #   index.ts, page/GroupPage, components/, utils/reveal
-    │       └── test/             #   test-only: setup.ts, renderWithFairshare.tsx
+    │       └── test/             #   test-only: setup.ts, renderWithTsepi.tsx
     └── mobile/                   # React Native + Uniwind (Tailwind v4 classes on RN)
         ├── index.ts              #   Expo entry
         └── src/
@@ -102,14 +102,14 @@ Every workspace follows the same shape:
 
 Imports that leave a feature use the **subpath aliases** in each workspace's `package.json` `imports` field:
 
-| Alias                       | Points to                                           |
-| --------------------------- | --------------------------------------------------- |
-| `#shared/components/X`      | `src/features/shared/components/X.tsx`              |
-| `#shared/hooks/X`           | `src/features/shared/hooks/X.ts`                    |
-| `#shared/utils/X`           | `src/features/shared/utils/X.ts`                    |
-| `#shared/types`             | `src/features/shared/types.ts` (core, mobile)       |
-| `#features/<name>`          | `src/features/<name>/index.ts` (apps, from `app/`)  |
-| `#test/renderWithFairshare` | `src/test/renderWithFairshare.tsx` (web tests only) |
+| Alias                   | Points to                                          |
+| ----------------------- | -------------------------------------------------- |
+| `#shared/components/X`  | `src/features/shared/components/X.tsx`             |
+| `#shared/hooks/X`       | `src/features/shared/hooks/X.ts`                   |
+| `#shared/utils/X`       | `src/features/shared/utils/X.ts`                   |
+| `#shared/types`         | `src/features/shared/types.ts` (core, mobile)      |
+| `#features/<name>`      | `src/features/<name>/index.ts` (apps, from `app/`) |
+| `#test/renderWithTsepi` | `src/test/renderWithTsepi.tsx` (web tests only)    |
 
 Relative imports are only for files inside the same feature. oxlint's `no-restricted-imports` rejects `../../`,
 `../features/` and `../test/`.
@@ -121,22 +121,22 @@ core's `#shared/…` and an app's `#shared/…` never collide, even though the a
 ### How reuse works
 
 ```
-        @fairshare/theme: tokens.ts → theme.css + recipes.ts
+        @tsepi/theme: tokens.ts → theme.css + recipes.ts
                    │                          │
         Tailwind v4 (Vite)             Uniwind (Metro)
                    │                          │
- @fairshare/core ──┼── logic, reducer, hooks ──┼──
+ @tsepi/core ──┼── logic, reducer, hooks ──┼──
                    ▼            ▼
                apps/web     apps/mobile
            (<div>, <select>) (<View>, <Dropdown>)
 ```
 
-- **State.** One pure `reducer` holds the domain rules. `<FairshareProvider>` wraps it in a Zustand store (one per
-  provider) that saves through `persist`. Components read with `useFairshare(selector)` and change state with
-  `useFairshareActions()`; `useHydrated()` is true once saved data has loaded. See ADR 0006.
+- **State.** One pure `reducer` holds the domain rules. `<TsepiProvider>` wraps it in a Zustand store (one per
+  provider) that saves through `persist`. Components read with `useTsepi(selector)` and change state with
+  `useTsepiActions()`; `useHydrated()` is true once saved data has loaded. See ADR 0006.
 - **Shared core, thin renderers.** Everything except the rendering layer is shared. `useExpenseForm(group)` holds the
   whole add-expense form (state, validation, the "≈ €12.34 each" preview, submit), so each app only maps it to its
-  own inputs. The only platform-specific piece of state is the `StorageAdapter` passed to `<FairshareProvider>`.
+  own inputs. The only platform-specific piece of state is the `StorageAdapter` passed to `<TsepiProvider>`.
 - **One theme source** for both platforms: `packages/theme/src/tokens.ts` (see Styling).
 - **Navigation.** Web uses hash routes (`#/`, `#/new`, `#/group/<id>`, `#/group/<id>/add|settle`), so pages are real
   links and the browser's Back button works. Mobile has no router: `app/App.tsx` keeps the active tab and an open
@@ -168,7 +168,7 @@ Both apps style with the same Tailwind class names, from one theme:
   Tailwind's default 4px scale.
 - **Dark mode** follows the system setting on both platforms. The colour variables swap, so components don't need
   `dark:` classes.
-- **Recipes** (`@fairshare/theme/recipes`) are `tailwind-variants` definitions such as `button({ intent: "primary" })`.
+- **Recipes** (`@tsepi/theme/recipes`) are `tailwind-variants` definitions such as `button({ intent: "primary" })`.
   Both apps use the same class strings.
 - **Glass** is the surface for panels and cards: a translucent `bg-glass` fill, a 1 px `border-glass-border`
   hairline and a backdrop blur, over soft blurred circles of colour (`Orbs`). Tokens: `glass`, `glassStrong`
@@ -191,7 +191,7 @@ Both apps style with the same Tailwind class names, from one theme:
 #### Tokens and recipes
 
 - `tokens.ts` is the single source. `scripts/generate-css.ts` turns it into `theme.css`, which is committed and which
-  Tailwind (web) and Uniwind (mobile) both import. After editing tokens run `pnpm --filter @fairshare/theme gen`. A
+  Tailwind (web) and Uniwind (mobile) both import. After editing tokens run `pnpm --filter @tsepi/theme gen`. A
   test fails if `theme.css` is stale.
 - Text contrast is checked by that test for both palettes (WCAG). Text on glass is checked against `glass`
   composited over `canvas`, as the screen shows it.
@@ -242,8 +242,8 @@ pnpm exec vp test src/features/home         # inside a workspace: only matching 
 ```
 
 Core and theme tests run in Node, except core's `*.test.tsx` hook tests, which run in `happy-dom` (the two projects
-in `packages/core/vite.config.ts`). Web tests run in `happy-dom` with Testing Library; `renderWithFairshare` (in
-`apps/web/src/test/`) wraps a page in a real `FairshareProvider` with in-memory storage and seeds it by running real
+in `packages/core/vite.config.ts`). Web tests run in `happy-dom` with Testing Library; `renderWithTsepi` (in
+`apps/web/src/test/`) wraps a page in a real `TsepiProvider` with in-memory storage and seeds it by running real
 actions through the reducer. Mobile has no component tests yet.
 
 ### Boundaries: `pnpm lint:boundaries`
@@ -268,7 +268,7 @@ bans none.
 
 ### Comment policy
 
-Code carries no comments. oxlint's local `fairshare/no-comments` rule reports every comment except these bare
+Code carries no comments. oxlint's local `tsepi/no-comments` rule reports every comment except these bare
 directives (no trailing reason):
 
 - `oxlint-disable`, `oxlint-disable-next-line`, `oxlint-disable-line`, `oxlint-enable`
@@ -286,7 +286,7 @@ How a React Native build works, in short:
 1. **Metro** (React Native's bundler) bundles `apps/mobile/index.ts` and everything it imports, including
    `packages/*`, into one JS bundle. `metro.config.js` uses `expo/metro-config`, which (Expo SDK 52+) detects the pnpm
    workspace automatically: it watches the repo root and resolves from both `node_modules` folders.
-2. The bundle is compiled to **Hermes bytecode** (`.hbc`). Run `pnpm --filter @fairshare/mobile build` and look in
+2. The bundle is compiled to **Hermes bytecode** (`.hbc`). Run `pnpm --filter @tsepi/mobile build` and look in
    `apps/mobile/dist/_expo/static/js/{ios,android}/`.
 3. That bytecode runs inside a native shell app:
    - **Expo Go** (dev): a prebuilt shell from the App Store / Play Store. It already contains every native module in
@@ -321,7 +321,7 @@ doesn't care either way.
 Useful commands:
 
 ```bash
-pnpm --filter @fairshare/mobile doctor           # expo-doctor: checks SDK version alignment
+pnpm --filter @tsepi/mobile doctor           # expo-doctor: checks SDK version alignment
 cd apps/mobile && npx expo install <pkg>         # installs the SDK-compatible version of a native lib
 cd apps/mobile && npx expo run:ios               # local native build (needs Xcode)
 ```

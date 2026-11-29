@@ -1,4 +1,4 @@
-import { chip, cn } from "@fairshare/theme/recipes";
+import { chip, cn } from "@tsepi/theme/recipes";
 
 export function Chip({
   label,

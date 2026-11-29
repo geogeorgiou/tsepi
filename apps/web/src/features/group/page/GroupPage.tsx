@@ -1,13 +1,7 @@
-import {
-  balanceWord,
-  categorySwatchIndex,
-  rankCategories,
-  shareText,
-  type Id,
-} from "@fairshare/core";
-import { useFairshareActions, useGroup } from "@fairshare/core/react";
-import { swatchAt } from "@fairshare/theme";
-import { cn, row, text } from "@fairshare/theme/recipes";
+import { balanceWord, categorySwatchIndex, rankCategories, shareText, type Id } from "@tsepi/core";
+import { useTsepiActions, useGroup } from "@tsepi/core/react";
+import { swatchAt } from "@tsepi/theme";
+import { cn, row, text } from "@tsepi/theme/recipes";
 import { ArrowLeftRight, ChevronLeft, Plus } from "lucide-react";
 import { useEffect } from "react";
 import { Avatar } from "#shared/components/Avatar";
@@ -37,7 +31,7 @@ export interface GroupPageProps {
 }
 
 export function GroupPage({ groupId, focus }: GroupPageProps) {
-  const actions = useFairshareActions();
+  const actions = useTsepiActions();
   const { group, summary } = useGroup(groupId);
 
   useEffect(() => {

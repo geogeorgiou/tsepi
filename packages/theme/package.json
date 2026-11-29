@@ -1,5 +1,5 @@
 {
-  "name": "@fairshare/theme",
+  "name": "@tsepi/theme",
   "version": "0.0.0",
   "private": true,
   "description": "Design tokens, generated Tailwind theme (theme.css) and class recipes shared by web (Tailwind) and mobile (Uniwind).",

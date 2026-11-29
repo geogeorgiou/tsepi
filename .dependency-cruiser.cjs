@@ -14,7 +14,7 @@ const WEB_BANNED = nodeModuleRegex(
 );
 const MOBILE_BANNED = [nodeModuleRegex("react-dom"), nodeModuleRegex("lucide-react")];
 const WORKSPACE_ROOT = "^((?:apps|packages)/[^/]+)";
-const workspacePackage = (name) => [`^packages/${name}/`, `^@fairshare/${name}(/|$)`];
+const workspacePackage = (name) => [`^packages/${name}/`, `^@tsepi/${name}(/|$)`];
 
 const entryParsed = (name, entry, firstImport) => ({
   name,

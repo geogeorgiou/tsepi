@@ -1,4 +1,4 @@
-import { actionButton } from "@fairshare/theme/recipes";
+import { actionButton } from "@tsepi/theme/recipes";
 import type { LucideIcon } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 import { usePalette } from "../hooks/usePalette";

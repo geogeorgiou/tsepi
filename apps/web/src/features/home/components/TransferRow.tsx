@@ -1,12 +1,12 @@
-import type { MyTransfer } from "@fairshare/core";
-import { useFairshareActions } from "@fairshare/core/react";
-import { cn } from "@fairshare/theme/recipes";
+import type { MyTransfer } from "@tsepi/core";
+import { useTsepiActions } from "@tsepi/core/react";
+import { cn } from "@tsepi/theme/recipes";
 import { Avatar } from "#shared/components/Avatar";
 import { Button } from "#shared/components/Button";
 import { Money } from "#shared/components/Money";
 
 export function TransferRow({ transfer: t }: { transfer: MyTransfer }) {
-  const { recordSettlement } = useFairshareActions();
+  const { recordSettlement } = useTsepiActions();
   const paysMe = t.direction === "pays-you";
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-glass-divider py-3 first:border-t-0">

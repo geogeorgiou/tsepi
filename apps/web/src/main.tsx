@@ -1,14 +1,15 @@
-import { FairshareProvider, type StorageAdapter } from "@fairshare/core/react";
+import { TsepiProvider, type StorageAdapter } from "@tsepi/core/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
 import "./styles.css";
 
-const KEY = "fairshare:v1";
+const KEY = "tsepi:v1";
+const LEGACY_KEY = "fairshare:v1";
 const storage: StorageAdapter = {
   load: () => {
     try {
-      return localStorage.getItem(KEY);
+      return localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY);
     } catch {
       return null;
     }
@@ -22,8 +23,8 @@ const storage: StorageAdapter = {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <FairshareProvider storage={storage}>
+    <TsepiProvider storage={storage}>
       <App />
-    </FairshareProvider>
+    </TsepiProvider>
   </StrictMode>,
 );

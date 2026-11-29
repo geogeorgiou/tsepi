@@ -1,5 +1,5 @@
-import { avatarStack, type Member } from "@fairshare/core";
-import { cn } from "@fairshare/theme/recipes";
+import { avatarStack, type Member } from "@tsepi/core";
+import { cn } from "@tsepi/theme/recipes";
 import { Text, View } from "react-native";
 import { Avatar } from "#shared/components/Avatar";
 

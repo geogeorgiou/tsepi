@@ -4,8 +4,8 @@ Status: accepted
 
 ## Context
 
-App state is a single `AppState`, changed only by the pure `reducer(state, action)` in `@fairshare/core`.
-`FairshareProvider` holds it with `useReducer` and hands `{ state, ready, dispatch, createGroup }` to the apps
+App state is a single `AppState`, changed only by the pure `reducer(state, action)` in `@tsepi/core`.
+`TsepiProvider` holds it with `useReducer` and hands `{ state, ready, dispatch, createGroup }` to the apps
 through React Context. Two effects in the provider load the state from a `StorageAdapter` and save it after each
 change.
 
@@ -20,16 +20,16 @@ The reducer itself is well tested and is also used to seed web tests, so it shou
 
 ## Decision
 
-- Add `zustand` to `@fairshare/core`. The reducer and the `Action` union remain the only domain logic. The store's
+- Add `zustand` to `@tsepi/core`. The reducer and the `Action` union remain the only domain logic. The store's
   named actions (`createGroup`, `addExpense`, `setMe`, …) each call `reducer` and nothing else. `createGroup`
   still makes the id and returns it.
-- Build the store with the vanilla `createStore()`, **once per `FairshareProvider`**, not as a module-level
+- Build the store with the vanilla `createStore()`, **once per `TsepiProvider`**, not as a module-level
   singleton, and give it to components through context. Each app, and each test render, gets its own store, and
-  `<FairshareProvider storage>` keeps its API.
+  `<TsepiProvider storage>` keeps its API.
 - Load and save through Zustand's `persist` middleware, with `createJSONStorage` around the existing
   `StorageAdapter`. Only `AppState` is saved, never the actions. Saved data written before this change (a bare
   `AppState`) is read and migrated, with the same checks `deserialize` does now.
-- The apps get selector hooks from `@fairshare/core/react`: `useFairshare(selector)`, `useFairshareActions()`
+- The apps get selector hooks from `@tsepi/core/react`: `useTsepi(selector)`, `useTsepiActions()`
   (a stable object that never re-renders) and `useHydrated()` (replaces `ready`). `useGroup` and `useOverview`
   select only what they need. `dispatch` is no longer part of the app-facing API.
 - The store holds persisted domain state only. UI and navigation state (mobile tab and open group, web route, form

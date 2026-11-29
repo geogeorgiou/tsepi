@@ -1,4 +1,4 @@
-import { cn, input, text } from "@fairshare/theme/recipes";
+import { cn, input, text } from "@tsepi/theme/recipes";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 

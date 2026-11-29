@@ -1,4 +1,4 @@
-import { navItem } from "@fairshare/theme/recipes";
+import { navItem } from "@tsepi/theme/recipes";
 import type { LucideIcon } from "lucide-react-native";
 import { Pressable } from "react-native";
 import { Glass } from "#shared/components/Glass";

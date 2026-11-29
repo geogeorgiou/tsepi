@@ -1,6 +1,6 @@
-import type { Group } from "@fairshare/core";
-import { useExpenseForm } from "@fairshare/core/react";
-import { row, text } from "@fairshare/theme/recipes";
+import type { Group } from "@tsepi/core";
+import { useExpenseForm } from "@tsepi/core/react";
+import { row, text } from "@tsepi/theme/recipes";
 import { Button } from "#shared/components/Button";
 import { Chip } from "#shared/components/Chip";
 import { Field } from "#shared/components/Field";

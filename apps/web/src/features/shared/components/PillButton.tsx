@@ -1,4 +1,4 @@
-import { cn } from "@fairshare/theme/recipes";
+import { cn } from "@tsepi/theme/recipes";
 import type { LucideIcon } from "lucide-react";
 import type { ButtonHTMLAttributes } from "react";
 

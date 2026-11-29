@@ -1,5 +1,5 @@
 import "../global.css";
-import { FairshareProvider, type StorageAdapter } from "@fairshare/core/react";
+import { TsepiProvider, type StorageAdapter } from "@tsepi/core/react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { StatusBar } from "expo-status-bar";
 import { Activity, House, Wallet } from "lucide-react-native";
@@ -17,9 +17,10 @@ import { TabBar, type TabItem } from "./components/TabBar";
 
 const SafeAreaView = withUniwind(RawSafeAreaView);
 
-const KEY = "fairshare:v1";
+const KEY = "tsepi:v1";
+const LEGACY_KEY = "fairshare:v1";
 const storage: StorageAdapter = {
-  load: () => AsyncStorage.getItem(KEY),
+  load: async () => (await AsyncStorage.getItem(KEY)) ?? AsyncStorage.getItem(LEGACY_KEY),
   save: (v) => AsyncStorage.setItem(KEY, v),
 };
 
@@ -47,7 +48,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <FairshareProvider storage={storage}>
+      <TsepiProvider storage={storage}>
         <View className="flex-1 bg-canvas">
           <Orbs />
           <SafeAreaView className="flex-1" edges={["top", "left", "right"]}>
@@ -69,7 +70,7 @@ export default function App() {
           </SafeAreaView>
           {!open && <TabBar items={TABS} active={tab} onSelect={setTab} />}
         </View>
-      </FairshareProvider>
+      </TsepiProvider>
     </SafeAreaProvider>
   );
 }

@@ -1,4 +1,4 @@
-import { orbs } from "@fairshare/theme";
+import { orbs } from "@tsepi/theme";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 import { useReduceTransparency } from "#shared/hooks/useReduceTransparency";

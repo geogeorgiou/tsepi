@@ -1,4 +1,4 @@
-import { brandMark, cn } from "@fairshare/theme/recipes";
+import { brandMark, cn } from "@tsepi/theme/recipes";
 
 export function BrandMark() {
   const mark = brandMark();
@@ -10,7 +10,7 @@ export function BrandMark() {
       >
         ⅓
       </span>
-      <span className="text-lg font-bold tracking-tight">Fairshare</span>
+      <span className="text-lg font-bold tracking-tight">Tsepi</span>
     </div>
   );
 }

@@ -34,6 +34,6 @@ const noComments = defineRule({
 });
 
 export default definePlugin({
-  meta: { name: "fairshare" },
+  meta: { name: "tsepi" },
   rules: { "no-comments": noComments },
 });

@@ -1,4 +1,4 @@
-import { orbs } from "@fairshare/theme";
+import { orbs } from "@tsepi/theme";
 import { useColorScheme } from "#shared/hooks/useColorScheme";
 
 export function Orbs({ scale = 1.6 }: { scale?: number }) {

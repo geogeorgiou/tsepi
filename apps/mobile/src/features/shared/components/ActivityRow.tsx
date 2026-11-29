@@ -1,5 +1,5 @@
-import type { ActivityItem } from "@fairshare/core";
-import { cn, text } from "@fairshare/theme/recipes";
+import type { ActivityItem } from "@tsepi/core";
+import { cn, text } from "@tsepi/theme/recipes";
 import { Pressable, Text, View } from "react-native";
 import { rowClass } from "../utils/rowClass";
 import { Avatar } from "./Avatar";

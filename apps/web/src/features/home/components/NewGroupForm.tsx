@@ -1,6 +1,6 @@
-import { CURRENCIES } from "@fairshare/core";
-import { useFairshareActions } from "@fairshare/core/react";
-import { row, text } from "@fairshare/theme/recipes";
+import { CURRENCIES } from "@tsepi/core";
+import { useTsepiActions } from "@tsepi/core/react";
+import { row, text } from "@tsepi/theme/recipes";
 import { useState } from "react";
 import { Button } from "#shared/components/Button";
 import { Chip } from "#shared/components/Chip";
@@ -16,7 +16,7 @@ export function NewGroupForm({
   onCreated: (id: string) => void;
   onCancel?: () => void;
 }) {
-  const { createGroup } = useFairshareActions();
+  const { createGroup } = useTsepiActions();
   const [name, setName] = useState("");
   const [people, setPeople] = useState("");
   const [currency, setCurrency] = useState<string>("EUR");

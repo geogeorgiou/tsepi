@@ -1,5 +1,5 @@
-import { blur } from "@fairshare/theme";
-import { glassCard, solidCard, type GlassRadius } from "@fairshare/theme/recipes";
+import { blur } from "@tsepi/theme";
+import { glassCard, solidCard, type GlassRadius } from "@tsepi/theme/recipes";
 import { BlurView } from "expo-blur";
 import { createContext, useContext } from "react";
 import { Platform, StyleSheet, View, type ViewProps } from "react-native";

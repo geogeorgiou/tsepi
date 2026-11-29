@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { App } from "./App";
-import { renderWithFairshare, type SeedDispatch } from "#test/renderWithFairshare";
+import { renderWithTsepi, type SeedDispatch } from "#test/renderWithTsepi";
 
 afterEach(() => {
   location.hash = "";
@@ -21,14 +21,14 @@ const nav = () => screen.getByRole("navigation", { name: "Main" });
 
 describe("App", () => {
   it("opens on the new group form when there are no groups", async () => {
-    renderWithFairshare(<App />);
+    renderWithTsepi(<App />);
     expect(await screen.findByRole("heading", { name: "New group" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
     expect(within(nav()).queryByText("Groups")).not.toBeInTheDocument();
   });
 
   it("follows the hash from home to the new group form to a new group", async () => {
-    const { user } = renderWithFairshare(<App />, { seed: oneGroup });
+    const { user } = renderWithTsepi(<App />, { seed: oneGroup });
     expect(await screen.findByRole("heading", { name: "Groups" })).toBeInTheDocument();
 
     await user.click(within(nav()).getByRole("link", { name: "New group" }));
@@ -52,13 +52,13 @@ describe("App", () => {
 
   it("falls back to home for a group that doesn't exist", async () => {
     location.hash = "#/group/missing";
-    renderWithFairshare(<App />, { seed: oneGroup });
+    renderWithTsepi(<App />, { seed: oneGroup });
     expect(await screen.findByRole("heading", { name: "Groups" })).toBeInTheDocument();
     expect(location.hash).toBe("#/");
   });
 
   it("marks the active nav item as the current page", async () => {
-    const { user } = renderWithFairshare(<App />, { seed: oneGroup });
+    const { user } = renderWithTsepi(<App />, { seed: oneGroup });
     await screen.findByRole("heading", { name: "Groups" });
     const current = () =>
       within(nav())

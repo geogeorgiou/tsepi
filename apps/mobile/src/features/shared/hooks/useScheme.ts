@@ -1,4 +1,4 @@
-import type { ColorScheme } from "@fairshare/theme";
+import type { ColorScheme } from "@tsepi/theme";
 import { useColorScheme } from "react-native";
 
 export function useScheme(): ColorScheme {

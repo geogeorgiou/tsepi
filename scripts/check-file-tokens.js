@@ -41,10 +41,10 @@ const adviceFor = (file) => {
     return `Move fixtures, builders and render helpers into ${workspace}/src/test/ (imported via #test/…) and keep only the cases here.`;
   }
   if (file.startsWith("packages/core/")) {
-    return "Split it into smaller modules inside its @fairshare/core feature (utils/, hooks/) and re-export them from the feature's entry point.";
+    return "Split it into smaller modules inside its @tsepi/core feature (utils/, hooks/) and re-export them from the feature's entry point.";
   }
   if (file.startsWith("apps/")) {
-    return "Move platform-free logic into @fairshare/core and break the UI into components under the feature's components/ folder.";
+    return "Move platform-free logic into @tsepi/core and break the UI into components under the feature's components/ folder.";
   }
   return "Split it into smaller files.";
 };

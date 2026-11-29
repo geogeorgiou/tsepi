@@ -1,4 +1,4 @@
-import { useOverview } from "@fairshare/core/react";
+import { useOverview } from "@tsepi/core/react";
 import { ActivityRow } from "#shared/components/ActivityRow";
 import { Glass } from "#shared/components/Glass";
 import { Muted } from "#shared/components/Muted";

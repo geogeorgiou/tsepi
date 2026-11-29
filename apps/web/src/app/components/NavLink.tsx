@@ -1,4 +1,4 @@
-import { cn, navItem } from "@fairshare/theme/recipes";
+import { cn, navItem } from "@tsepi/theme/recipes";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 

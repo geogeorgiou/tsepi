@@ -1,6 +1,6 @@
-import { canRemoveMember, type Group } from "@fairshare/core";
-import { useFairshareActions } from "@fairshare/core/react";
-import { row, text } from "@fairshare/theme/recipes";
+import { canRemoveMember, type Group } from "@tsepi/core";
+import { useTsepiActions } from "@tsepi/core/react";
+import { row, text } from "@tsepi/theme/recipes";
 import { X } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -10,7 +10,7 @@ import { Input } from "#shared/components/Input";
 import { usePalette } from "#shared/hooks/usePalette";
 
 export function People({ group }: { group: Group }) {
-  const { addMember, removeMember, setMe } = useFairshareActions();
+  const { addMember, removeMember, setMe } = useTsepiActions();
   const palette = usePalette();
   const [newMember, setNewMember] = useState("");
   const groupId = group.id;

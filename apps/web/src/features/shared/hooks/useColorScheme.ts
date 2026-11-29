@@ -1,4 +1,4 @@
-import type { ColorScheme } from "@fairshare/theme";
+import type { ColorScheme } from "@tsepi/theme";
 import { useSyncExternalStore } from "react";
 
 const darkQuery = "(prefers-color-scheme: dark)";

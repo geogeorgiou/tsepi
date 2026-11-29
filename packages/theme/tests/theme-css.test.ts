@@ -5,7 +5,7 @@ import { actionButton, button, cn, glassCard, navItem, solidCard, text } from ".
 import { blur, orbs, palettes, swatches } from "../src/tokens.ts";
 
 describe("theme.css", () => {
-  it("is up to date with src/tokens.ts (run `pnpm --filter @fairshare/theme gen`)", () => {
+  it("is up to date with src/tokens.ts (run `pnpm --filter @tsepi/theme gen`)", () => {
     const committed = readFileSync(new URL("../theme.css", import.meta.url), "utf8");
     expect(committed).toBe(toThemeCss());
   });

@@ -1,6 +1,6 @@
-import { currencySymbol, formatCentsParts, formatMoney } from "@fairshare/core";
-import { fontSize } from "@fairshare/theme";
-import { cn } from "@fairshare/theme/recipes";
+import { currencySymbol, formatCentsParts, formatMoney } from "@tsepi/core";
+import { fontSize } from "@tsepi/theme";
+import { cn } from "@tsepi/theme/recipes";
 
 export function Money({
   cents,

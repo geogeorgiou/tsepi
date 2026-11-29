@@ -1,6 +1,6 @@
-import { canRemoveMember, type Group, type Id } from "@fairshare/core";
-import { useFairshareActions } from "@fairshare/core/react";
-import { row } from "@fairshare/theme/recipes";
+import { canRemoveMember, type Group, type Id } from "@tsepi/core";
+import { useTsepiActions } from "@tsepi/core/react";
+import { row } from "@tsepi/theme/recipes";
 import { useState } from "react";
 import { Avatar } from "#shared/components/Avatar";
 import { Button } from "#shared/components/Button";
@@ -9,7 +9,7 @@ import { Input } from "#shared/components/Input";
 import { Card } from "./Card";
 
 export function People({ group, onSetMe }: { group: Group; onSetMe: (id: Id) => void }) {
-  const { addMember, removeMember } = useFairshareActions();
+  const { addMember, removeMember } = useTsepiActions();
   const [newMember, setNewMember] = useState("");
   return (
     <Card id="people" title="People" aside={`${group.members.length}`}>

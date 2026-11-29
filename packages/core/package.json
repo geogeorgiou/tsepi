@@ -1,5 +1,5 @@
 {
-  "name": "@fairshare/core",
+  "name": "@tsepi/core",
   "version": "0.0.0",
   "private": true,
   "description": "Platform-agnostic domain logic: groups, expenses, splitting, balances, settle-up, state.",

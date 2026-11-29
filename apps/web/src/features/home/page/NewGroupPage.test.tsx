@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { renderWithFairshare } from "#test/renderWithFairshare";
+import { renderWithTsepi } from "#test/renderWithTsepi";
 import { NewGroupPage } from "./NewGroupPage";
 
 afterEach(() => {
@@ -9,7 +9,7 @@ afterEach(() => {
 
 describe("NewGroupPage", () => {
   it("creates the group with its people, me and currency, then navigates to it", async () => {
-    const { user, saved } = renderWithFairshare(<NewGroupPage />);
+    const { user, saved } = renderWithTsepi(<NewGroupPage />);
 
     const create = screen.getByRole("button", { name: "Create group" });
     expect(create).toBeDisabled();
@@ -29,7 +29,7 @@ describe("NewGroupPage", () => {
 
   it("offers Cancel only when given a way back", async () => {
     const onCancel = vi.fn();
-    const { user, rerender } = renderWithFairshare(<NewGroupPage />);
+    const { user, rerender } = renderWithTsepi(<NewGroupPage />);
     expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
     rerender(<NewGroupPage onCancel={onCancel} />);
     await user.click(screen.getByRole("button", { name: "Cancel" }));

@@ -1,4 +1,4 @@
 import { createContext } from "react";
-import type { FairshareStore } from "./fairshareStore";
+import type { TsepiStore } from "./tsepiStore";
 
-export const FairshareContext = createContext<FairshareStore | null>(null);
+export const TsepiContext = createContext<TsepiStore | null>(null);

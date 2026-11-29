@@ -1,4 +1,4 @@
-import { chip } from "@fairshare/theme/recipes";
+import { chip } from "@tsepi/theme/recipes";
 import { Pressable, Text } from "react-native";
 
 export function Chip({

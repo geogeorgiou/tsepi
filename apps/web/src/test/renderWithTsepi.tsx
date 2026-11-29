@@ -6,8 +6,8 @@ import {
   deserialize,
   initialState,
   reducer,
-} from "@fairshare/core";
-import { FairshareProvider, type StorageAdapter } from "@fairshare/core/react";
+} from "@tsepi/core";
+import { TsepiProvider, type StorageAdapter } from "@tsepi/core/react";
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
@@ -17,7 +17,7 @@ export type SeedDispatch = (action: Action) => AppState;
 const readEnvelope = (raw: string): AppState =>
   deserialize(JSON.stringify((JSON.parse(raw) as PersistedEnvelope).state));
 
-export function renderWithFairshare(
+export function renderWithTsepi(
   ui: ReactElement,
   { seed }: { seed?: (dispatch: SeedDispatch) => void } = {},
 ) {
@@ -34,7 +34,7 @@ export function renderWithFairshare(
 
   const user = userEvent.setup();
   const result = render(ui, {
-    wrapper: ({ children }) => <FairshareProvider storage={storage}>{children}</FairshareProvider>,
+    wrapper: ({ children }) => <TsepiProvider storage={storage}>{children}</TsepiProvider>,
   });
   return { ...result, user, state, saved: () => readEnvelope(stored) };
 }

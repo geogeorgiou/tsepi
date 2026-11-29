@@ -1,4 +1,4 @@
-import { palettes, type Palette } from "@fairshare/theme";
+import { palettes, type Palette } from "@tsepi/theme";
 import { useScheme } from "./useScheme";
 
 export function usePalette(): Palette {

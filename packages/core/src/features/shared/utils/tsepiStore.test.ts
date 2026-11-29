@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { AppState } from "../types";
 import {
-  type FairshareActions,
+  type TsepiActions,
   type StorageAdapter,
   STORAGE_VERSION,
-  createFairshareStore,
-} from "./fairshareStore";
+  createTsepiStore,
+} from "./tsepiStore";
 import { type Action, createId, initialState, reducer } from "./store";
 
 function memory(initial: string | null = null, { async = false } = {}) {
@@ -19,7 +19,7 @@ function memory(initial: string | null = null, { async = false } = {}) {
   return { adapter, raw: () => stored, saved: () => JSON.parse(stored ?? "null") as unknown };
 }
 
-const appState = (store: ReturnType<typeof createFairshareStore>): AppState => {
+const appState = (store: ReturnType<typeof createTsepiStore>): AppState => {
   const { version, groups } = store.getState();
   return { version, groups };
 };
@@ -35,7 +35,7 @@ const twoGroups = (): AppState => {
   return s;
 };
 
-describe("createFairshareStore actions", () => {
+describe("createTsepiStore actions", () => {
   let n = 0;
   const resetIds = () => {
     n = 0;
@@ -52,11 +52,11 @@ describe("createFairshareStore actions", () => {
   });
 
   it("give the same state as the reducer for every action", () => {
-    const store = createFairshareStore(memory().adapter);
+    const store = createTsepiStore(memory().adapter);
     const a = store.getState().actions;
     let expected = initialState;
 
-    const step = (call: (a: FairshareActions) => unknown, action: () => Action) => {
+    const step = (call: (a: TsepiActions) => unknown, action: () => Action) => {
       resetIds();
       call(a);
       resetIds();
@@ -125,28 +125,28 @@ describe("createFairshareStore actions", () => {
   });
 
   it("createGroup returns the id it made", () => {
-    const store = createFairshareStore(memory().adapter);
+    const store = createTsepiStore(memory().adapter);
     const id = store.getState().actions.createGroup("Lisbon", ["Ana", "Ben"]);
     expect(store.getState().groups[0]!.id).toBe(id);
   });
 
   it("keep the same actions object across changes", () => {
-    const store = createFairshareStore(memory().adapter);
+    const store = createTsepiStore(memory().adapter);
     const before = store.getState().actions;
     before.createGroup("Lisbon", ["Ana", "Ben"]);
     expect(store.getState().actions).toBe(before);
   });
 });
 
-describe("createFairshareStore persistence", () => {
+describe("createTsepiStore persistence", () => {
   it("saves only version and groups in a persist envelope, and loads them back", () => {
     const storage = memory();
-    const first = createFairshareStore(storage.adapter);
+    const first = createTsepiStore(storage.adapter);
     first.getState().actions.createGroup("Lisbon", ["Ana", "Ben"]);
 
     expect(storage.saved()).toEqual({ state: appState(first), version: STORAGE_VERSION });
 
-    const second = createFairshareStore(storage.adapter);
+    const second = createTsepiStore(storage.adapter);
     expect(appState(second)).toEqual(appState(first));
   });
 
@@ -155,7 +155,7 @@ describe("createFairshareStore persistence", () => {
     old.groups[1]!.categories = ["Food", "Ski pass"];
     const storage = memory(JSON.stringify(old));
 
-    const store = createFairshareStore(storage.adapter);
+    const store = createTsepiStore(storage.adapter);
 
     expect(store.getState().groups.map((g) => g.id)).toEqual(["flat", "lisbon"]);
     expect(store.getState().groups[1]!.categories).toEqual([
@@ -170,7 +170,7 @@ describe("createFairshareStore persistence", () => {
   it("adds missing default categories to envelope data too", () => {
     const state = twoGroups();
     state.groups[0]!.categories = [];
-    const store = createFairshareStore(
+    const store = createTsepiStore(
       memory(JSON.stringify({ state, version: STORAGE_VERSION })).adapter,
     );
     expect(store.getState().groups[0]!.categories).toEqual(["Food", "Supermarket", "Gas"]);
@@ -187,21 +187,19 @@ describe("createFairshareStore persistence", () => {
       JSON.stringify({ state: twoGroups(), version: STORAGE_VERSION + 1 }),
     ],
   ])("falls back to the initial state on %s", (_label, raw) => {
-    const store = createFairshareStore(memory(raw).adapter);
+    const store = createTsepiStore(memory(raw).adapter);
     expect(store.persist.hasHydrated()).toBe(true);
     expect(appState(store)).toEqual(initialState);
   });
 
   it("finishes hydrating at once with a sync adapter", () => {
-    const store = createFairshareStore(memory(JSON.stringify(twoGroups())).adapter);
+    const store = createTsepiStore(memory(JSON.stringify(twoGroups())).adapter);
     expect(store.persist.hasHydrated()).toBe(true);
     expect(store.getState().groups).toHaveLength(2);
   });
 
   it("finishes hydrating later with an async adapter", async () => {
-    const store = createFairshareStore(
-      memory(JSON.stringify(twoGroups()), { async: true }).adapter,
-    );
+    const store = createTsepiStore(memory(JSON.stringify(twoGroups()), { async: true }).adapter);
     expect(store.persist.hasHydrated()).toBe(false);
 
     await new Promise<void>((resolve) => store.persist.onFinishHydration(() => resolve()));
@@ -214,7 +212,7 @@ describe("createFairshareStore persistence", () => {
     const stored = twoGroups();
     const before = JSON.stringify({ state: stored, version: STORAGE_VERSION });
     const storage = memory(before, { async: true });
-    const store = createFairshareStore(storage.adapter);
+    const store = createTsepiStore(storage.adapter);
 
     store.getState().actions.createGroup("Early", ["Ana", "Ben"]);
     expect(storage.raw()).toBe(before);
@@ -241,11 +239,11 @@ describe("createFairshareStore persistence", () => {
       save: () => Promise.reject(new Error("save")),
     };
 
-    const sync = createFairshareStore(throwing);
+    const sync = createTsepiStore(throwing);
     expect(sync.persist.hasHydrated()).toBe(true);
     expect(() => sync.getState().actions.createGroup("Lisbon", ["Ana", "Ben"])).not.toThrow();
 
-    const async = createFairshareStore(rejecting);
+    const async = createTsepiStore(rejecting);
     await new Promise<void>((resolve) => async.persist.onFinishHydration(() => resolve()));
     expect(appState(async)).toEqual(initialState);
     async.getState().actions.createGroup("Lisbon", ["Ana", "Ben"]);

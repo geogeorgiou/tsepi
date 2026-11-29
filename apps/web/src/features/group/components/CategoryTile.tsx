@@ -1,4 +1,4 @@
-import { categoryEmoji } from "@fairshare/core";
+import { categoryEmoji } from "@tsepi/core";
 import type { ReactNode } from "react";
 
 export function CategoryTile({ category, children }: { category?: string; children?: ReactNode }) {

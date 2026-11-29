@@ -1,5 +1,5 @@
-import { swatchFor } from "@fairshare/theme";
-import { avatar } from "@fairshare/theme/recipes";
+import { swatchFor } from "@tsepi/theme";
+import { avatar } from "@tsepi/theme/recipes";
 import { Text, View } from "react-native";
 
 export function Avatar({

@@ -1,7 +1,7 @@
-import { balanceWord, overviewStatusLabel } from "@fairshare/core";
-import { useFairshare, useHydrated, useOverview } from "@fairshare/core/react";
-import { swatchAt } from "@fairshare/theme";
-import { balance, balanceTone, brandMark, cn, text } from "@fairshare/theme/recipes";
+import { balanceWord, overviewStatusLabel } from "@tsepi/core";
+import { useTsepi, useHydrated, useOverview } from "@tsepi/core/react";
+import { swatchAt } from "@tsepi/theme";
+import { balance, balanceTone, brandMark, cn, text } from "@tsepi/theme/recipes";
 import { ArrowLeftRight, Plus, UserPlus } from "lucide-react-native";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
@@ -38,7 +38,7 @@ export interface HomePageProps {
 
 export function HomePage({ onOpen }: HomePageProps) {
   const ready = useHydrated();
-  const empty = useFairshare((s) => s.groups.length === 0);
+  const empty = useTsepi((s) => s.groups.length === 0);
   const overview = useOverview({ activityLimit: 3 });
   const { contentPadding } = useFloatingBar();
   const [sheetContent, setSheetContent] = useState<"new" | GroupIntent>("new");
@@ -72,7 +72,7 @@ export function HomePage({ onOpen }: HomePageProps) {
           <View className={mark.root({ class: "size-9" })}>
             <Text className={mark.label({ class: "font-extrabold" })}>⅓</Text>
           </View>
-          <Text className="text-lg font-bold tracking-tight text-fg">Fairshare</Text>
+          <Text className="text-lg font-bold tracking-tight text-fg">Tsepi</Text>
         </View>
 
         {empty ? (

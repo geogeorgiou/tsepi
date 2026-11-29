@@ -1,4 +1,4 @@
-import { cn, input } from "@fairshare/theme/recipes";
+import { cn, input } from "@tsepi/theme/recipes";
 import { TextInput, type TextInputProps } from "react-native";
 
 export function Input({ className, ...props }: TextInputProps) {

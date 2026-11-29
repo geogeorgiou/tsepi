@@ -1,5 +1,5 @@
-import type { ActivityItem } from "@fairshare/core";
-import { cn } from "@fairshare/theme/recipes";
+import type { ActivityItem } from "@tsepi/core";
+import { cn } from "@tsepi/theme/recipes";
 import { Avatar } from "#shared/components/Avatar";
 import { Money } from "#shared/components/Money";
 import { href } from "#shared/utils/routes";

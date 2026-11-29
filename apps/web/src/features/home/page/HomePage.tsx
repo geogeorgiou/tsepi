@@ -1,7 +1,7 @@
-import { overviewStatusLabel } from "@fairshare/core";
-import { useOverview } from "@fairshare/core/react";
-import { swatchAt } from "@fairshare/theme";
-import { cn, text } from "@fairshare/theme/recipes";
+import { overviewStatusLabel } from "@tsepi/core";
+import { useOverview } from "@tsepi/core/react";
+import { swatchAt } from "@tsepi/theme";
+import { cn, text } from "@tsepi/theme/recipes";
 import { ArrowLeftRight, Plus, UserPlus, X } from "lucide-react";
 import { useRef } from "react";
 import { Glass } from "#shared/components/Glass";

@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { useFairshareActions } from "#shared/hooks/useFairshare";
+import { useTsepiActions } from "#shared/hooks/useTsepi";
 import type { Group, Id } from "#shared/types";
 import { EXPENSE_ERRORS, MIN_SPLIT, expenseSchema } from "#shared/utils/expense";
 import { parseAmountToCents } from "#shared/utils/money";
 import { OTHER_CATEGORY } from "#shared/utils/store";
 
 export function useExpenseForm(group: Group) {
-  const { addExpense } = useFairshareActions();
+  const { addExpense } = useTsepiActions();
   const memberIds = group.members.map((m) => m.id);
 
   const [description, setDescription] = useState("");

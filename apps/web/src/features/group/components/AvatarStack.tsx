@@ -1,5 +1,5 @@
-import { avatarStack, type Member } from "@fairshare/core";
-import { cn } from "@fairshare/theme/recipes";
+import { avatarStack, type Member } from "@tsepi/core";
+import { cn } from "@tsepi/theme/recipes";
 import { Avatar } from "#shared/components/Avatar";
 
 export function AvatarStack({ members }: { members: Member[] }) {

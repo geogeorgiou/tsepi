@@ -113,15 +113,15 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@fairshare/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@fairshare/theme':
-        specifier: workspace:*
-        version: link:../../packages/theme
       '@react-native-async-storage/async-storage':
         specifier: 2.2.0
         version: 2.2.0(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.2)(react@19.3.0))
+      '@tsepi/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@tsepi/theme':
+        specifier: workspace:*
+        version: link:../../packages/theme
       expo:
         specifier: ~58.0.26
         version: 58.0.26(@babel/core@7.29.13)(@expo/dom-webview@58.0.2)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.2)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
@@ -162,10 +162,10 @@ importers:
 
   apps/web:
     dependencies:
-      '@fairshare/core':
+      '@tsepi/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@fairshare/theme':
+      '@tsepi/theme':
         specifier: workspace:*
         version: link:../../packages/theme
       lucide-react:

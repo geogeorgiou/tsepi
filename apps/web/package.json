@@ -1,5 +1,5 @@
 {
-  "name": "@fairshare/web",
+  "name": "@tsepi/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     "#shared/components/*": "./src/features/shared/components/*.tsx",
     "#shared/hooks/*": "./src/features/shared/hooks/*.ts",
     "#shared/utils/*": "./src/features/shared/utils/*.ts",
-    "#test/renderWithFairshare": "./src/test/renderWithFairshare.tsx"
+    "#test/renderWithTsepi": "./src/test/renderWithTsepi.tsx"
   },
   "scripts": {
     "dev": "vp dev",
@@ -17,8 +17,8 @@
     "test": "vp test"
   },
   "dependencies": {
-    "@fairshare/core": "workspace:*",
-    "@fairshare/theme": "workspace:*",
+    "@tsepi/core": "workspace:*",
+    "@tsepi/theme": "workspace:*",
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

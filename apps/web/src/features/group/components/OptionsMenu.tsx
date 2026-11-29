@@ -1,12 +1,12 @@
-import type { Group } from "@fairshare/core";
-import { useFairshareActions } from "@fairshare/core/react";
+import type { Group } from "@tsepi/core";
+import { useTsepiActions } from "@tsepi/core/react";
 import { Ellipsis } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Glass } from "#shared/components/Glass";
 import { href, navigate } from "#shared/utils/routes";
 
 export function OptionsMenu({ group }: { group: Group }) {
-  const { setTrackCategories, deleteGroup } = useFairshareActions();
+  const { setTrackCategories, deleteGroup } = useTsepiActions();
   const ref = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {

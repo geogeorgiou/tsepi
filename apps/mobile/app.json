@@ -1,19 +1,19 @@
 {
   "expo": {
-    "name": "Fairshare",
-    "slug": "fairshare",
+    "name": "Tsepi",
+    "slug": "tsepi",
     "platforms": ["ios", "android"],
-    "scheme": "fairshare",
+    "scheme": "tsepi",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#F2F5FA",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "dev.fairshare.app"
+      "bundleIdentifier": "dev.tsepi.app"
     },
     "android": {
-      "package": "dev.fairshare.app",
+      "package": "dev.tsepi.app",
       "adaptiveIcon": { "backgroundColor": "#C2410C" },
       "predictiveBackGestureEnabled": false
     }

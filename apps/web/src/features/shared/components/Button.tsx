@@ -1,4 +1,4 @@
-import { button, cn, type ButtonIntent } from "@fairshare/theme/recipes";
+import { button, cn, type ButtonIntent } from "@tsepi/theme/recipes";
 import type { ButtonHTMLAttributes } from "react";
 
 export function Button({

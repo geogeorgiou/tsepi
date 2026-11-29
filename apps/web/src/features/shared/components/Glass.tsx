@@ -1,4 +1,4 @@
-import { cn, glassCard, type GlassRadius } from "@fairshare/theme/recipes";
+import { cn, glassCard, type GlassRadius } from "@tsepi/theme/recipes";
 import { createContext, useContext, type HTMLAttributes } from "react";
 
 const InsideGlass = createContext(false);

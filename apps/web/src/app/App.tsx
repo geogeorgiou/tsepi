@@ -1,6 +1,6 @@
-import { useFairshare, useHydrated, useOverview } from "@fairshare/core/react";
-import { swatchAt } from "@fairshare/theme";
-import { text } from "@fairshare/theme/recipes";
+import { useTsepi, useHydrated, useOverview } from "@tsepi/core/react";
+import { swatchAt } from "@tsepi/theme";
+import { text } from "@tsepi/theme/recipes";
 import { House, UserPlus } from "lucide-react";
 import { useEffect } from "react";
 import { GroupPage } from "#features/group";
@@ -16,8 +16,8 @@ export function App() {
   const ready = useHydrated();
   const overview = useOverview();
   const route = useRoute();
-  const empty = useFairshare((s) => s.groups.length === 0);
-  const missing = useFairshare(
+  const empty = useTsepi((s) => s.groups.length === 0);
+  const missing = useTsepi(
     (s) => route.page === "group" && !s.groups.some((g) => g.id === route.id),
   );
 

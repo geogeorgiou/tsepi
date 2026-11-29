@@ -1,6 +1,6 @@
-import { CURRENCIES } from "@fairshare/core";
-import { useFairshareActions } from "@fairshare/core/react";
-import { row } from "@fairshare/theme/recipes";
+import { CURRENCIES } from "@tsepi/core";
+import { useTsepiActions } from "@tsepi/core/react";
+import { row } from "@tsepi/theme/recipes";
 import { useState } from "react";
 import { View } from "react-native";
 import { Button } from "#shared/components/Button";
@@ -10,7 +10,7 @@ import { Field } from "#shared/components/Field";
 import { Input } from "#shared/components/Input";
 
 export function NewGroupForm({ onCreated }: { onCreated: (id: string) => void }) {
-  const { createGroup } = useFairshareActions();
+  const { createGroup } = useTsepiActions();
   const [name, setName] = useState("");
   const [people, setPeople] = useState("");
   const [me, setMe] = useState(0);

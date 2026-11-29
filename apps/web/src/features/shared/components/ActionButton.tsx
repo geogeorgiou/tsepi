@@ -1,4 +1,4 @@
-import { actionButton } from "@fairshare/theme/recipes";
+import { actionButton } from "@tsepi/theme/recipes";
 import type { LucideIcon } from "lucide-react";
 import type { ButtonHTMLAttributes } from "react";
 import { Glass } from "./Glass";

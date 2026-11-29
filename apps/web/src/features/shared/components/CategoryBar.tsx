@@ -1,4 +1,4 @@
-import { cn } from "@fairshare/theme/recipes";
+import { cn } from "@tsepi/theme/recipes";
 
 export function CategoryBar({
   parts,

@@ -1,4 +1,4 @@
-import { button, type ButtonIntent } from "@fairshare/theme/recipes";
+import { button, type ButtonIntent } from "@tsepi/theme/recipes";
 import { Pressable, Text } from "react-native";
 
 export function Button({

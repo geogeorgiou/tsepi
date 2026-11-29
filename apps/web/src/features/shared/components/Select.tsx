@@ -1,4 +1,4 @@
-import { cn, input } from "@fairshare/theme/recipes";
+import { cn, input } from "@tsepi/theme/recipes";
 import type { SelectHTMLAttributes } from "react";
 
 export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {

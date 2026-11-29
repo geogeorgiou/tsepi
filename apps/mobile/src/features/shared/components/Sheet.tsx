@@ -1,4 +1,4 @@
-import { text } from "@fairshare/theme/recipes";
+import { text } from "@tsepi/theme/recipes";
 import { X } from "lucide-react-native";
 import type { ReactNode } from "react";
 import {

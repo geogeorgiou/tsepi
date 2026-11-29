@@ -1,4 +1,4 @@
-import { text } from "@fairshare/theme/recipes";
+import { text } from "@tsepi/theme/recipes";
 import type { ReactNode } from "react";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {

@@ -1,5 +1,5 @@
-import { useFairshare, useFairshareActions, useOverview } from "@fairshare/core/react";
-import { cn, text } from "@fairshare/theme/recipes";
+import { useTsepi, useTsepiActions, useOverview } from "@tsepi/core/react";
+import { cn, text } from "@tsepi/theme/recipes";
 import { Text } from "react-native";
 import { Glass } from "#shared/components/Glass";
 import { Money } from "#shared/components/Money";
@@ -8,8 +8,8 @@ import { TabPage } from "#shared/components/TabPage";
 import { TransferRow } from "#shared/components/TransferRow";
 
 export function SettleUpPage() {
-  const allGroups = useFairshare((s) => s.groups);
-  const { recordSettlement } = useFairshareActions();
+  const allGroups = useTsepi((s) => s.groups);
+  const { recordSettlement } = useTsepiActions();
   const { toSettle, groups } = useOverview();
   const unknown = groups.filter((g) => g.myBalanceCents === null).length;
 

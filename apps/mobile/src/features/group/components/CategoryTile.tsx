@@ -1,4 +1,4 @@
-import { categoryEmoji } from "@fairshare/core";
+import { categoryEmoji } from "@tsepi/core";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 

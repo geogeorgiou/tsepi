@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vite-plus/test";
-import { FairshareProvider } from "#shared/components/FairshareProvider";
+import { TsepiProvider } from "#shared/components/TsepiProvider";
 import type { Group, Member } from "#shared/types";
 import { initialState, reducer } from "#shared/utils/store";
 import { useExpenseForm } from "./useExpenseForm";
@@ -17,9 +17,7 @@ const lisbon = (): Group =>
 const withMembers = (group: Group, members: Member[]): Group => ({ ...group, members });
 
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <FairshareProvider storage={{ load: () => null, save: () => undefined }}>
-    {children}
-  </FairshareProvider>
+  <TsepiProvider storage={{ load: () => null, save: () => undefined }}>{children}</TsepiProvider>
 );
 
 function renderForm(group: Group) {

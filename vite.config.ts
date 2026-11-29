@@ -65,11 +65,11 @@ export default defineConfig({
     ignorePatterns: generatedFiles,
     jsPlugins: [
       { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
-      "./lint/fairshare-plugin.ts",
+      "./lint/tsepi-plugin.ts",
     ],
     rules: {
       "vite-plus/prefer-vite-plus-imports": "error",
-      "fairshare/no-comments": "error",
+      "tsepi/no-comments": "error",
       "no-restricted-imports": [
         "error",
         {

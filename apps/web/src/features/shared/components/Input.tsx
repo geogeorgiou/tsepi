@@ -1,4 +1,4 @@
-import { cn, input } from "@fairshare/theme/recipes";
+import { cn, input } from "@tsepi/theme/recipes";
 import type { InputHTMLAttributes } from "react";
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {

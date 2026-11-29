@@ -1,4 +1,4 @@
-import { text } from "@fairshare/theme/recipes";
+import { text } from "@tsepi/theme/recipes";
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { rowClass } from "../utils/rowClass";

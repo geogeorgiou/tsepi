@@ -1,10 +1,10 @@
-# Fairshare — Frosted Glass UI spec
+# Tsepi — Frosted Glass UI spec
 
 Nov 27, 2026 · George · Living version: https://claude.ai/artifact/5dKV9uerN6j1fcdRGvbBBF · Design canvas: https://claude.ai/artifact/WwZDD4LKaJiycWsQDkvZHV
 
 ## Summary
 
-Restyle Fairshare's web and mobile apps in the **Frosted Forest** direction: frosted glass panels over soft glowing circles of colour, one large net balance on the home screen, and white high-contrast navigation icons. The work happens entirely in `@fairshare/theme` and the two apps' rendering layer. `@fairshare/core` (logic, reducer, hooks) does not change.
+Restyle Tsepi's web and mobile apps in the **Frosted Forest** direction: frosted glass panels over soft glowing circles of colour, one large net balance on the home screen, and white high-contrast navigation icons. The work happens entirely in `@tsepi/theme` and the two apps' rendering layer. `@tsepi/core` (logic, reducer, hooks) does not change.
 
 **Goals**
 
@@ -22,7 +22,7 @@ Restyle Fairshare's web and mobile apps in the **Frosted Forest** direction: fro
 
 ## Context: the repo today
 
-Nothing in the codebase has changed yet. This spec is based on a read-only look at the `fairshare` monorepo.
+Nothing in the codebase has changed yet. This spec is based on a read-only look at the `tsepi` monorepo.
 
 | Area          | Path                            | What it does now                                                                                                                                                                        |
 | ------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -36,7 +36,7 @@ Dark mode follows the system on both platforms by swapping CSS variables, so com
 
 ## Design reference
 
-The source of truth for the look is the [Fairshare glass explorations canvas](https://claude.ai/artifact/WwZDD4LKaJiycWsQDkvZHV). The implementer should match it screen by screen. Values in this spec are copied from its artboards.
+The source of truth for the look is the [Tsepi glass explorations canvas](https://claude.ai/artifact/WwZDD4LKaJiycWsQDkvZHV). The implementer should match it screen by screen. Values in this spec are copied from its artboards.
 
 | Artboard                                       | Status          | Use it for                                                            |
 | ---------------------------------------------- | --------------- | --------------------------------------------------------------------- |
@@ -94,7 +94,7 @@ Build one `Glass` surface per platform, then express everything else as recipes 
 | `SideNav` (web)   | 220–260 px glass column, 44 px rows                                               | —                                                                                                                  | Same icons and active pill as the tab bar                                            |
 | `Money`           | `<span>`                                                                          | `<Text>`                                                                                                           | See below                                                                            |
 
-**Money format** (`Money` component, shared formatting in `@fairshare/core`)
+**Money format** (`Money` component, shared formatting in `@tsepi/core`)
 
 - Hero balances: integer part at full size, decimals in `fgMuted` at about 0.57×, then a space and the € sign at 0.5× of the integer size. Example: `184` `.20` `€`.
 - Everywhere else: one size, sign after the amount: `62.40 €`, `+62.40 €`, `−38.50 €` (true minus sign).
@@ -106,11 +106,11 @@ Build one `Glass` surface per platform, then express everything else as recipes 
 
 ## Screens
 
-Each screen below maps to an artboard on the canvas. The data comes from existing `useFairshare` / `useGroup` hooks, plus one new selector for totals across groups.
+Each screen below maps to an artboard on the canvas. The data comes from existing `useTsepi` / `useGroup` hooks, plus one new selector for totals across groups.
 
 **Mobile · Home** (`HomeScreen.tsx`, artboard `Main`)
 
-1. Header: brand mark + "Fairshare", search and profile buttons (44 px glass circles).
+1. Header: brand mark + "Tsepi", search and profile buttons (44 px glass circles).
 2. Hero: "Net across N groups", net balance in the hero money format, a pill reading "You're owed overall" / "You owe overall" / "All settled" in `positive` / `negative` / `fgMuted`.
 3. Four actions: Add, Settle, Group, Invite. Add and Settle open a group picker when there is more than one group.
 4. Groups carousel: 156×148 glass cards with a swatch tile (initials), name, "N people · total", and the user's balance in that group.
@@ -157,15 +157,15 @@ Five phases, each one PR on its own branch, each ending green on `pnpm ready` (f
 **Phase 1 · Tokens** (`packages/theme`)
 
 - [ ] Add the glass colours, `blur`, `radius.xl/2xl`, `fontSize.3xl/4xl` and `orbs` to `tokens.ts`
-- [ ] Extend `generate-css.ts`; run `pnpm --filter @fairshare/theme gen`; commit `theme.css`
+- [ ] Extend `generate-css.ts`; run `pnpm --filter @tsepi/theme gen`; commit `theme.css`
 - [ ] Contrast test for `fg` / `fgMuted` on composited glass, both palettes
 
 Done when: `bg-glass`, `border-glass-border` and `backdrop-blur-*` compile on web, and the same colour classes resolve in Uniwind.
 
 **Phase 2 · Primitives**
 
-- [ ] `formatCentsParts` in `@fairshare/core` with unit tests (positive, negative, zero, rounding)
-- [ ] Cross-group selector (net across groups, my transfers across groups) in `@fairshare/core`, with tests
+- [ ] `formatCentsParts` in `@tsepi/core` with unit tests (positive, negative, zero, rounding)
+- [ ] Cross-group selector (net across groups, my transfers across groups) in `@tsepi/core`, with tests
 - [ ] `Glass`, `Orbs`, `Money`, `ActionButton` in `apps/web/src/ui.tsx` and `apps/mobile/src/ui.tsx`; add `expo-blur`
 - [ ] Glass recipes in `recipes.ts` (`glassCard`, `actionButton`, `navItem`), Uniwind-safe
 - [ ] Reduce-transparency fallback on both platforms
@@ -191,7 +191,7 @@ Done when: a test screen renders glass over orbs in light and dark on iOS, Andro
 - [ ] Profile Android blur on a low-end device; decide on the Android default
 - [ ] Update the README "Styling" section with the glass tokens and the `Glass` rule
 
-Rules for the implementer: never hand-edit `theme.css`; no `dark:` classes; no hover or grid in shared recipes; `@fairshare/core` changes are additive only.
+Rules for the implementer: never hand-edit `theme.css`; no `dark:` classes; no hover or grid in shared recipes; `@tsepi/core` changes are additive only.
 
 ## Deviations
 

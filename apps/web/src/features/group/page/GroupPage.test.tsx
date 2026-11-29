@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { GroupPage } from "./GroupPage";
-import { memberId, renderWithFairshare, type SeedDispatch } from "#test/renderWithFairshare";
+import { memberId, renderWithTsepi, type SeedDispatch } from "#test/renderWithTsepi";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -19,7 +19,7 @@ const lisbon = (me?: string) => (dispatch: SeedDispatch) => {
 };
 
 async function renderGroup(me?: string) {
-  const r = renderWithFairshare(<GroupPage groupId="g" />, { seed: lisbon(me) });
+  const r = renderWithTsepi(<GroupPage groupId="g" />, { seed: lisbon(me) });
   await screen.findByRole("heading", { level: 1 });
   return r;
 }
@@ -32,7 +32,7 @@ const splitChips = () =>
     .getAllByRole("button")
     .filter((b) => b.hasAttribute("aria-pressed"));
 
-async function openOptions(user: ReturnType<typeof renderWithFairshare>["user"]) {
+async function openOptions(user: ReturnType<typeof renderWithTsepi>["user"]) {
   await user.click(screen.getByLabelText("Group options"));
 }
 
@@ -43,7 +43,7 @@ describe("GroupPage header avatars", () => {
   });
 
   it("shows at most four avatars and badges the rest", async () => {
-    renderWithFairshare(<GroupPage groupId="g" />, {
+    renderWithTsepi(<GroupPage groupId="g" />, {
       seed: (dispatch) =>
         dispatch({
           type: "createGroup",
@@ -224,7 +224,7 @@ describe("GroupPage add expense", () => {
 
 describe("GroupPage where it went", () => {
   it("ranks categories biggest first with share and amount", async () => {
-    renderWithFairshare(<GroupPage groupId="g" />, {
+    renderWithTsepi(<GroupPage groupId="g" />, {
       seed: (dispatch) => {
         lisbon("Ana")(dispatch);
         const state = dispatch({ type: "setTrackCategories", groupId: "g", enabled: true });

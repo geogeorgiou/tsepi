@@ -8,7 +8,7 @@ export interface StorageAdapter {
   save(value: string): Promise<void> | void;
 }
 
-export interface FairshareActions {
+export interface TsepiActions {
   createGroup: (name: string, memberNames: string[], currency?: string, me?: number | string) => Id;
   setMe: (groupId: Id, memberId: Id) => void;
   renameGroup: (groupId: Id, name: string) => void;
@@ -21,14 +21,14 @@ export interface FairshareActions {
   setTrackCategories: (groupId: Id, enabled: boolean) => void;
 }
 
-export type FairshareState = AppState & { actions: FairshareActions };
+export type TsepiState = AppState & { actions: TsepiActions };
 
 export interface PersistedEnvelope {
   state: AppState;
   version: number;
 }
 
-export const STORAGE_NAME = "fairshare:v1";
+export const STORAGE_NAME = "tsepi:v1";
 export const STORAGE_VERSION = 1;
 const LEGACY_VERSION = 0;
 
@@ -77,8 +77,8 @@ function adapterStorage(adapter: StorageAdapter): StateStorage {
   };
 }
 
-export function createFairshareStore(adapter: StorageAdapter) {
-  return createStore<FairshareState>()(
+export function createTsepiStore(adapter: StorageAdapter) {
+  return createStore<TsepiState>()(
     persist(
       (set) => {
         const run = (action: Action) => set((s) => reducer(s, action));
@@ -99,7 +99,7 @@ export function createFairshareStore(adapter: StorageAdapter) {
           deleteExpense: (groupId, expenseId) => run({ type: "deleteExpense", groupId, expenseId }),
           setTrackCategories: (groupId, enabled) =>
             run({ type: "setTrackCategories", groupId, enabled }),
-        } satisfies FairshareActions & Record<Exclude<Action["type"], "hydrate">, unknown>;
+        } satisfies TsepiActions & Record<Exclude<Action["type"], "hydrate">, unknown>;
         return { ...initialState, actions };
       },
       {
@@ -121,4 +121,4 @@ export function createFairshareStore(adapter: StorageAdapter) {
   );
 }
 
-export type FairshareStore = ReturnType<typeof createFairshareStore>;
+export type TsepiStore = ReturnType<typeof createTsepiStore>;

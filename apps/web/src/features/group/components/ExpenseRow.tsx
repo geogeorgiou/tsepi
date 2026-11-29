@@ -1,5 +1,5 @@
-import type { Expense, Id } from "@fairshare/core";
-import { cn } from "@fairshare/theme/recipes";
+import type { Expense, Id } from "@tsepi/core";
+import { cn } from "@tsepi/theme/recipes";
 import { ArrowLeftRight } from "lucide-react";
 import { IconButton } from "#shared/components/IconButton";
 import { Money } from "#shared/components/Money";

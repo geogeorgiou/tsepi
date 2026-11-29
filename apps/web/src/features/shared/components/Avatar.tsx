@@ -1,5 +1,5 @@
-import { swatchFor } from "@fairshare/theme";
-import { avatar, cn } from "@fairshare/theme/recipes";
+import { swatchFor } from "@tsepi/theme";
+import { avatar, cn } from "@tsepi/theme/recipes";
 
 export function Avatar({
   name,
