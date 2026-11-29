@@ -1,12 +1,12 @@
 import type { Group } from "@fairshare/core";
-import { useFairshare } from "@fairshare/core/react";
+import { useFairshareActions } from "@fairshare/core/react";
 import { Ellipsis } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Glass } from "#shared/components/Glass";
 import { href, navigate } from "#shared/utils/routes";
 
 export function OptionsMenu({ group }: { group: Group }) {
-  const { dispatch } = useFairshare();
+  const { setTrackCategories, deleteGroup } = useFairshareActions();
   const ref = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -45,9 +45,7 @@ export function OptionsMenu({ group }: { group: Group }) {
             type="checkbox"
             className="size-4 accent-primary"
             checked={group.trackCategories}
-            onChange={(e) =>
-              dispatch({ type: "setTrackCategories", groupId: group.id, enabled: e.target.checked })
-            }
+            onChange={(e) => setTrackCategories(group.id, e.target.checked)}
           />
           Track categories
         </label>
@@ -56,7 +54,7 @@ export function OptionsMenu({ group }: { group: Group }) {
           className="flex min-h-11 items-center rounded-md px-3 text-left text-sm font-semibold text-danger hover:bg-glass"
           onClick={() => {
             if (!confirm(`Delete "${group.name}"?`)) return;
-            dispatch({ type: "deleteGroup", groupId: group.id });
+            deleteGroup(group.id);
             navigate(href.home);
           }}
         >

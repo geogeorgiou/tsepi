@@ -1,5 +1,5 @@
 import { canRemoveMember, type Group, type Id } from "@fairshare/core";
-import { useFairshare } from "@fairshare/core/react";
+import { useFairshareActions } from "@fairshare/core/react";
 import { row } from "@fairshare/theme/recipes";
 import { useState } from "react";
 import { Avatar } from "#shared/components/Avatar";
@@ -9,7 +9,7 @@ import { Input } from "#shared/components/Input";
 import { Card } from "./Card";
 
 export function People({ group, onSetMe }: { group: Group; onSetMe: (id: Id) => void }) {
-  const { dispatch } = useFairshare();
+  const { addMember, removeMember } = useFairshareActions();
   const [newMember, setNewMember] = useState("");
   return (
     <Card id="people" title="People" aside={`${group.members.length}`}>
@@ -32,9 +32,7 @@ export function People({ group, onSetMe }: { group: Group; onSetMe: (id: Id) => 
             {canRemoveMember(group, m.id) && (
               <IconButton
                 aria-label={`Remove ${m.name}`}
-                onClick={() =>
-                  dispatch({ type: "removeMember", groupId: group.id, memberId: m.id })
-                }
+                onClick={() => removeMember(group.id, m.id)}
               />
             )}
           </li>
@@ -44,7 +42,7 @@ export function People({ group, onSetMe }: { group: Group; onSetMe: (id: Id) => 
         className={row()}
         onSubmit={(e) => {
           e.preventDefault();
-          dispatch({ type: "addMember", groupId: group.id, name: newMember });
+          addMember(group.id, newMember);
           setNewMember("");
         }}
       >

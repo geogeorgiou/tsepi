@@ -1,12 +1,12 @@
 import type { MyTransfer } from "@fairshare/core";
-import { useFairshare } from "@fairshare/core/react";
+import { useFairshareActions } from "@fairshare/core/react";
 import { cn } from "@fairshare/theme/recipes";
 import { Avatar } from "#shared/components/Avatar";
 import { Button } from "#shared/components/Button";
 import { Money } from "#shared/components/Money";
 
 export function TransferRow({ transfer: t }: { transfer: MyTransfer }) {
-  const { dispatch } = useFairshare();
+  const { recordSettlement } = useFairshareActions();
   const paysMe = t.direction === "pays-you";
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-glass-divider py-3 first:border-t-0">
@@ -25,15 +25,7 @@ export function TransferRow({ transfer: t }: { transfer: MyTransfer }) {
       <Button
         className="ml-auto rounded-full border-primary/40 bg-transparent px-4 text-sm text-primary hover:bg-nav-active"
         aria-label={`Mark as paid: ${paysMe ? `${t.counterpartyName} pays you` : `you pay ${t.counterpartyName}`}, ${t.groupName}`}
-        onClick={() =>
-          dispatch({
-            type: "recordSettlement",
-            groupId: t.groupId,
-            from: t.fromId,
-            to: t.toId,
-            amountCents: t.amountCents,
-          })
-        }
+        onClick={() => recordSettlement(t.groupId, t.fromId, t.toId, t.amountCents)}
       >
         Mark as paid
       </Button>

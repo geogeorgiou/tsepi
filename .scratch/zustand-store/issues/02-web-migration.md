@@ -1,6 +1,6 @@
 # 02: Move the web app to selectors and named actions
 
-Status: ready-for-agent
+Status: resolved
 
 **Blocked by:** 01
 
@@ -8,14 +8,18 @@ Status: ready-for-agent
 so that web components re-render only for the state they use. See `.scratch/zustand-store/spec.md`, section
 _Apps_.
 
-- [ ] `App`: selects only what it needs; `if (!ready) return null` becomes `useHydrated()`; the missing-group
+- [x] `App`: selects only what it needs; `if (!ready) return null` becomes `useHydrated()`; the missing-group
       redirect and scroll effects stay
-- [ ] `OptionsMenu`, `People`, `GroupPage`, `NewGroupForm` and `TransferRow` call `useFairshareActions()` instead
+- [x] `OptionsMenu`, `People`, `GroupPage`, `NewGroupForm` and `TransferRow` call `useFairshareActions()` instead
       of `dispatch`
-- [ ] No web code calls the no-argument `useFairshare()` or names `dispatch` (test seed helpers may still use
+- [x] No web code calls the no-argument `useFairshare()` or names `dispatch` (test seed helpers may still use
       `reducer`)
-- [ ] Existing web tests pass with no change to what they assert
+- [x] Existing web tests pass with no change to what they assert
 - [ ] App checked in the browser: create a group, add an expense, settle, delete, then reload and the data is kept
-- [ ] `pnpm ready` is green
+- [x] `pnpm ready` is green
 
 ## Comments
+
+- 2026-11-29: `App` selects `groups.length === 0` and "route's group is missing" as two booleans, so it re-renders
+  only when those flip (plus `useOverview` for the nav). `GroupPage` keeps a local `setMe` wrapper over
+  `actions.setMe`. Web tests unchanged and green. Not done: the by-hand browser run (no browser here).

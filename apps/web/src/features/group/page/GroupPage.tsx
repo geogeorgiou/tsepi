@@ -5,7 +5,7 @@ import {
   shareText,
   type Id,
 } from "@fairshare/core";
-import { useFairshare, useGroup } from "@fairshare/core/react";
+import { useFairshareActions, useGroup } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { cn, row, text } from "@fairshare/theme/recipes";
 import { ArrowLeftRight, ChevronLeft, Plus } from "lucide-react";
@@ -37,7 +37,7 @@ export interface GroupPageProps {
 }
 
 export function GroupPage({ groupId, focus }: GroupPageProps) {
-  const { dispatch } = useFairshare();
+  const actions = useFairshareActions();
   const { group, summary } = useGroup(groupId);
 
   useEffect(() => {
@@ -51,7 +51,7 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
   const who = (id: Id, subject = true) =>
     id === group.meId ? (subject ? "You" : "you") : nameOf(id);
   const mine = summary.members.find((m) => m.member.id === group.meId);
-  const setMe = (memberId: Id) => dispatch({ type: "setMe", groupId, memberId });
+  const setMe = (memberId: Id) => actions.setMe(groupId, memberId);
   const spending = group.expenses.filter((e) => e.kind !== "settlement").length;
   const categorySwatch = (c: string) => swatchAt(categorySwatchIndex(group, c));
   const categories = rankCategories(summary);
@@ -225,7 +225,7 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
                   first={i === 0}
                   currency={cur}
                   who={who}
-                  onDelete={() => dispatch({ type: "deleteExpense", groupId, expenseId: e.id })}
+                  onDelete={() => actions.deleteExpense(groupId, e.id)}
                 />
               ))}
             </ul>
@@ -264,15 +264,7 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
                     <Button
                       className="ml-auto rounded-full border-primary/40 bg-transparent px-4 text-sm text-primary hover:bg-nav-active"
                       aria-label={`Mark as paid: ${phrase}`}
-                      onClick={() =>
-                        dispatch({
-                          type: "recordSettlement",
-                          groupId,
-                          from: s.from,
-                          to: s.to,
-                          amountCents: s.amountCents,
-                        })
-                      }
+                      onClick={() => actions.recordSettlement(groupId, s.from, s.to, s.amountCents)}
                     >
                       Mark as paid
                     </Button>

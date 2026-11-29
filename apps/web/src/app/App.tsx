@@ -1,4 +1,4 @@
-import { useFairshare, useOverview } from "@fairshare/core/react";
+import { useFairshare, useHydrated, useOverview } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { text } from "@fairshare/theme/recipes";
 import { House, UserPlus } from "lucide-react";
@@ -13,10 +13,13 @@ import { Orbs } from "./components/Orbs";
 import { SideNav } from "./components/SideNav";
 
 export function App() {
-  const { state, ready } = useFairshare();
+  const ready = useHydrated();
   const overview = useOverview();
   const route = useRoute();
-  const missing = route.page === "group" && !state.groups.some((g) => g.id === route.id);
+  const empty = useFairshare((s) => s.groups.length === 0);
+  const missing = useFairshare(
+    (s) => route.page === "group" && !s.groups.some((g) => g.id === route.id),
+  );
 
   useEffect(() => {
     if (ready && missing) navigate(href.home);
@@ -28,7 +31,6 @@ export function App() {
   }, [key]);
 
   if (!ready) return null;
-  const empty = state.groups.length === 0;
 
   return (
     <>

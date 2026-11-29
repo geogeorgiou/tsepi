@@ -1,5 +1,5 @@
 import { CURRENCIES } from "@fairshare/core";
-import { useFairshare } from "@fairshare/core/react";
+import { useFairshareActions } from "@fairshare/core/react";
 import { row, text } from "@fairshare/theme/recipes";
 import { useState } from "react";
 import { Button } from "#shared/components/Button";
@@ -16,7 +16,7 @@ export function NewGroupForm({
   onCreated: (id: string) => void;
   onCancel?: () => void;
 }) {
-  const { createGroup } = useFairshare();
+  const { createGroup } = useFairshareActions();
   const [name, setName] = useState("");
   const [people, setPeople] = useState("");
   const [currency, setCurrency] = useState<string>("EUR");
