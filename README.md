@@ -15,6 +15,7 @@ Both use the same domain logic, state, form logic, colour palette (light + dark)
 # one-time: install the Vite+ CLI (optional; `pnpm exec vp` works too)
 curl -fsSL https://vite.plus | bash
 
+nvm use               # Node 24.22.3 from .nvmrc (engines: ^24.22.3)
 pnpm install          # pnpm 10.28 is auto-downloaded via devEngines if needed
 
 pnpm dev:web          # http://localhost:5173

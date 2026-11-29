@@ -21,6 +21,7 @@
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
     "@swc/core": "catalog:",
+    "@types/node": "catalog:",
     "dependency-cruiser": "catalog:",
     "vite-plus": "catalog:"
   },
@@ -32,6 +33,6 @@
     }
   },
   "engines": {
-    "node": ">=22.18.0"
+    "node": "^24.22.3"
   }
 }
