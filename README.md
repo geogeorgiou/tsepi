@@ -19,7 +19,7 @@ pnpm install          # pnpm 10.28 is auto-downloaded via devEngines if needed
 
 pnpm dev:web          # http://localhost:5173
 pnpm dev:mobile       # Expo dev server → scan the QR code with Expo Go, or press i / a
-pnpm ready            # format + lint + typecheck, boundaries, tests, both production builds (cached)
+pnpm ready            # format + lint, typecheck, file-size check, boundaries, tests, both builds (cached)
 ```
 
 ## What's in it (MVP)
@@ -215,8 +215,12 @@ The look comes from the glass design canvas (see `docs/specs/glass-ui.md`). Its 
 
 ## Vite+ in this repo
 
-- `vp check`: oxfmt + oxlint (type-aware) + type check, configured once in the root `vite.config.ts`. The staged
-  hook runs `vp check --fix` on staged files.
+- `vp check`: oxfmt + oxlint (type-aware rules), configured once in the root `vite.config.ts`. It skips the full type
+  check (`typeCheck: false`) to stay fast; `pnpm typecheck` (`vp lint --type-aware --type-check`) runs it in
+  `pnpm ready`.
+- `scripts/check-file-tokens.js`: fails on any file over ~6k tokens (about 24k characters), so files stay reviewable.
+  Lockfiles, `.d.ts`, generated CSS and images are in its `IGNORED` list.
+- The staged hook runs `vp check --fix` and the file-token check on staged files.
 - `vp test`: Vitest, imported from `vite-plus/test`
 - `vp dev` / `vp build`: the web app (Vite + Rolldown)
 - `vp run -r <task>`: runs a script in every workspace in dependency order, with caching. Run `pnpm build` twice and

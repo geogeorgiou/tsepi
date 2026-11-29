@@ -87,10 +87,10 @@ export default defineConfig({
       restrictGlobals("apps/mobile/**", mobileAndCoreGlobals),
       restrictGlobals("packages/core/**", [...mobileAndCoreGlobals, ...coreOnlyGlobals]),
     ],
-    options: { typeAware: true, typeCheck: true },
+    options: { typeAware: true, typeCheck: false },
   },
   staged: {
-    "*": "vp check --fix --no-error-on-unmatched-pattern",
+    "*": ["vp check --fix --no-error-on-unmatched-pattern", "node scripts/check-file-tokens.js"],
   },
   run: {
     cache: true,
