@@ -207,6 +207,19 @@ describe("GroupPage add expense", () => {
     expect(within(expenses()).getByText("You paid · split 3")).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Balances" })).toHaveTextContent("Dan");
   });
+
+  it("keeps someone unticked from the split when members are added or removed", async () => {
+    const { user } = await renderGroup("Ana");
+    await user.click(splitChips().find((c) => c.textContent === "✓ Ben")!);
+    expect(splitChips().map((c) => c.textContent)).toEqual(["✓ You", "Ben", "✓ Cleo"]);
+
+    await user.type(within(people()).getByLabelText("Name"), "Dan");
+    await user.click(within(people()).getByRole("button", { name: "Add" }));
+    expect(splitChips().map((c) => c.textContent)).toEqual(["✓ You", "Ben", "✓ Cleo", "✓ Dan"]);
+
+    await user.click(within(people()).getByRole("button", { name: "Remove Cleo" }));
+    expect(splitChips().map((c) => c.textContent)).toEqual(["✓ You", "Ben", "✓ Dan"]);
+  });
 });
 
 describe("GroupPage where it went", () => {
