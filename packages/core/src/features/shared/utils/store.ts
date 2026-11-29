@@ -160,11 +160,16 @@ export function reducer(state: AppState, action: Action): AppState {
   }
 }
 
+export function isAppState(value: unknown): value is AppState {
+  const v = value as AppState | null | undefined;
+  return !!v && v.version === 1 && Array.isArray(v.groups);
+}
+
 export function deserialize(raw: string | null): AppState {
   if (!raw) return initialState;
   try {
-    const parsed = JSON.parse(raw) as AppState;
-    return parsed && parsed.version === 1 && Array.isArray(parsed.groups) ? parsed : initialState;
+    const parsed: unknown = JSON.parse(raw);
+    return isAppState(parsed) ? parsed : initialState;
   } catch {
     return initialState;
   }

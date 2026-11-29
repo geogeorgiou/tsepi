@@ -51,7 +51,7 @@ fairshare/
 │   │       ├── index.ts          #   public entry "@fairshare/core": types, money, split, store, overview…
 │   │       ├── react.ts          #   public entry "@fairshare/core/react": provider and hooks (re-export only)
 │   │       └── features/
-│   │           ├── shared/       #   types.ts, utils/{money,balanceWord,split,store,context}, FairshareProvider, useFairshare
+│   │           ├── shared/       #   types.ts, utils/{money,balanceWord,split,store,fairshareStore,context}, FairshareProvider, useFairshare
 │   │           │   └── utils/
 │   │           │       ├── money.ts
 │   │           │       └── money.test.ts   # colocated test, beside the file it covers
@@ -145,7 +145,7 @@ core's `#shared/…` and an app's `#shared/…` never collide, even though the a
   - on web, only test files may import `src/test/`
   - web can't import React Native, Expo, Uniwind or `lucide-react-native`; mobile can't import `react-dom` or
     `lucide-react`
-  - core may use no npm package but `react` and `zod`, and neither core nor theme may import the other or an app
+  - core may use no npm package but `react`, `zod` and `zustand`, and neither core nor theme may import the other or an app
 
 Shared packages are **consumed as TypeScript source** (`"exports": "./src/index.ts"`): no build step, no watch mode.
 Vite and Metro both compile them directly, so a change in `packages/core` hot-reloads into both apps.

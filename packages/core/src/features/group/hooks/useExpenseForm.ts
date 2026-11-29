@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { useFairshare } from "#shared/hooks/useFairshare";
+import { useFairshareActions } from "#shared/hooks/useFairshare";
 import type { Group, Id } from "#shared/types";
 import { EXPENSE_ERRORS, MIN_SPLIT, expenseSchema } from "#shared/utils/expense";
 import { parseAmountToCents } from "#shared/utils/money";
 import { OTHER_CATEGORY } from "#shared/utils/store";
 
 export function useExpenseForm(group: Group) {
-  const { dispatch } = useFairshare();
+  const { addExpense } = useFairshareActions();
   const memberIds = group.members.map((m) => m.id);
 
   const [description, setDescription] = useState("");
@@ -54,7 +54,7 @@ export function useExpenseForm(group: Group) {
 
   const submit = () => {
     if (!parsed.success) return false;
-    dispatch({ type: "addExpense", groupId: group.id, expense: parsed.data });
+    addExpense(group.id, parsed.data);
     setDescription("");
     setAmount("");
     setCustomCategory("");

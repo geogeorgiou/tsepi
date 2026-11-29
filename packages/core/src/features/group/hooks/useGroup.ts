@@ -7,8 +7,7 @@ export function useGroup(groupId: Id | null): {
   group: Group | undefined;
   summary: GroupSummary | undefined;
 } {
-  const { state } = useFairshare();
-  const group = state.groups.find((g) => g.id === groupId);
+  const group = useFairshare((s) => s.groups.find((g) => g.id === groupId));
   const summary = useMemo(() => (group ? summarizeGroup(group) : undefined), [group]);
   return { group, summary };
 }

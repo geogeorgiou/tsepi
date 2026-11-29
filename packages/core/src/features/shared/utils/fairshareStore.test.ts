@@ -1,0 +1,238 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import type { AppState } from "../types";
+import {
+  type FairshareActions,
+  type StorageAdapter,
+  STORAGE_VERSION,
+  createFairshareStore,
+} from "./fairshareStore";
+import { type Action, createId, initialState, reducer } from "./store";
+
+function memory(initial: string | null = null, { async = false } = {}) {
+  let stored = initial;
+  const adapter: StorageAdapter = {
+    load: () => (async ? Promise.resolve(stored) : stored),
+    save: (value) => {
+      stored = value;
+    },
+  };
+  return { adapter, raw: () => stored, saved: () => JSON.parse(stored ?? "null") as unknown };
+}
+
+const appState = (store: ReturnType<typeof createFairshareStore>): AppState => {
+  const { version, groups } = store.getState();
+  return { version, groups };
+};
+
+const twoGroups = (): AppState => {
+  let s = reducer(initialState, {
+    type: "createGroup",
+    id: "lisbon",
+    name: "Lisbon",
+    memberNames: ["Ana", "Ben"],
+  });
+  s = reducer(s, { type: "createGroup", id: "flat", name: "Flat", memberNames: ["Cy", "Di"] });
+  return s;
+};
+
+describe("createFairshareStore actions", () => {
+  let n = 0;
+  const resetIds = () => {
+    n = 0;
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_700_000_000_000);
+    vi.spyOn(Math, "random").mockImplementation(() => ++n / 1000);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("give the same state as the reducer for every action", () => {
+    const store = createFairshareStore(memory().adapter);
+    const a = store.getState().actions;
+    let expected = initialState;
+
+    const step = (call: (a: FairshareActions) => unknown, action: () => Action) => {
+      resetIds();
+      call(a);
+      resetIds();
+      expected = reducer(expected, action());
+      expect(appState(store)).toEqual(expected);
+    };
+
+    step(
+      (x) => x.createGroup("Lisbon", ["Ana", "Ben", "Cy"], "GBP", "Ben"),
+      () => ({
+        type: "createGroup",
+        id: createId(),
+        name: "Lisbon",
+        memberNames: ["Ana", "Ben", "Cy"],
+        currency: "GBP",
+        me: "Ben",
+      }),
+    );
+    const g = expected.groups[0]!;
+    const [ana, ben, cy] = g.members.map((m) => m.id) as [string, string, string];
+
+    step(
+      (x) => x.setMe(g.id, ana),
+      () => ({ type: "setMe", groupId: g.id, memberId: ana }),
+    );
+    step(
+      (x) => x.renameGroup(g.id, "Porto"),
+      () => ({ type: "renameGroup", groupId: g.id, name: "Porto" }),
+    );
+    step(
+      (x) => x.addMember(g.id, "Dee"),
+      () => ({ type: "addMember", groupId: g.id, name: "Dee" }),
+    );
+    step(
+      (x) => x.removeMember(g.id, cy),
+      () => ({ type: "removeMember", groupId: g.id, memberId: cy }),
+    );
+    step(
+      (x) => x.setTrackCategories(g.id, true),
+      () => ({ type: "setTrackCategories", groupId: g.id, enabled: true }),
+    );
+    const expense = {
+      description: "Dinner",
+      amountCents: 3000,
+      paidBy: ana,
+      splitAmong: [ana, ben],
+      category: "Food",
+    };
+    step(
+      (x) => x.addExpense(g.id, expense),
+      () => ({ type: "addExpense", groupId: g.id, expense }),
+    );
+    step(
+      (x) => x.recordSettlement(g.id, ben, ana, 1500),
+      () => ({ type: "recordSettlement", groupId: g.id, from: ben, to: ana, amountCents: 1500 }),
+    );
+    const expenseId = expected.groups[0]!.expenses[1]!.id;
+    step(
+      (x) => x.deleteExpense(g.id, expenseId),
+      () => ({ type: "deleteExpense", groupId: g.id, expenseId }),
+    );
+    step(
+      (x) => x.deleteGroup(g.id),
+      () => ({ type: "deleteGroup", groupId: g.id }),
+    );
+  });
+
+  it("createGroup returns the id it made", () => {
+    const store = createFairshareStore(memory().adapter);
+    const id = store.getState().actions.createGroup("Lisbon", ["Ana", "Ben"]);
+    expect(store.getState().groups[0]!.id).toBe(id);
+  });
+
+  it("keep the same actions object across changes", () => {
+    const store = createFairshareStore(memory().adapter);
+    const before = store.getState().actions;
+    before.createGroup("Lisbon", ["Ana", "Ben"]);
+    expect(store.getState().actions).toBe(before);
+  });
+});
+
+describe("createFairshareStore persistence", () => {
+  it("saves only version and groups in a persist envelope, and loads them back", () => {
+    const storage = memory();
+    const first = createFairshareStore(storage.adapter);
+    first.getState().actions.createGroup("Lisbon", ["Ana", "Ben"]);
+
+    expect(storage.saved()).toEqual({ state: appState(first), version: STORAGE_VERSION });
+
+    const second = createFairshareStore(storage.adapter);
+    expect(appState(second)).toEqual(appState(first));
+  });
+
+  it("loads old bare-AppState data, adds default categories and rewrites it as an envelope", () => {
+    const old = twoGroups();
+    old.groups[1]!.categories = ["Food", "Ski pass"];
+    const storage = memory(JSON.stringify(old));
+
+    const store = createFairshareStore(storage.adapter);
+
+    expect(store.getState().groups.map((g) => g.id)).toEqual(["flat", "lisbon"]);
+    expect(store.getState().groups[1]!.categories).toEqual([
+      "Food",
+      "Ski pass",
+      "Supermarket",
+      "Gas",
+    ]);
+    expect(storage.saved()).toEqual({ state: appState(store), version: STORAGE_VERSION });
+  });
+
+  it("adds missing default categories to envelope data too", () => {
+    const state = twoGroups();
+    state.groups[0]!.categories = [];
+    const store = createFairshareStore(
+      memory(JSON.stringify({ state, version: STORAGE_VERSION })).adapter,
+    );
+    expect(store.getState().groups[0]!.categories).toEqual(["Food", "Supermarket", "Gas"]);
+  });
+
+  it.each([
+    ["broken JSON", "{not json"],
+    ["a bare value", "42"],
+    ["old data with the wrong version", JSON.stringify({ version: 2, groups: [] })],
+    ["old data without groups", JSON.stringify({ version: 1 })],
+    ["an envelope with bad state", JSON.stringify({ state: { version: 1 }, version: 1 })],
+    [
+      "an envelope from an unknown version",
+      JSON.stringify({ state: twoGroups(), version: STORAGE_VERSION + 1 }),
+    ],
+  ])("falls back to the initial state on %s", (_label, raw) => {
+    const store = createFairshareStore(memory(raw).adapter);
+    expect(store.persist.hasHydrated()).toBe(true);
+    expect(appState(store)).toEqual(initialState);
+  });
+
+  it("finishes hydrating at once with a sync adapter", () => {
+    const store = createFairshareStore(memory(JSON.stringify(twoGroups())).adapter);
+    expect(store.persist.hasHydrated()).toBe(true);
+    expect(store.getState().groups).toHaveLength(2);
+  });
+
+  it("finishes hydrating later with an async adapter", async () => {
+    const store = createFairshareStore(
+      memory(JSON.stringify(twoGroups()), { async: true }).adapter,
+    );
+    expect(store.persist.hasHydrated()).toBe(false);
+
+    await new Promise<void>((resolve) => store.persist.onFinishHydration(() => resolve()));
+
+    expect(store.persist.hasHydrated()).toBe(true);
+    expect(store.getState().groups).toHaveLength(2);
+  });
+
+  it("swallows load and save errors", async () => {
+    const throwing: StorageAdapter = {
+      load: () => {
+        throw new Error("load");
+      },
+      save: () => {
+        throw new Error("save");
+      },
+    };
+    const rejecting: StorageAdapter = {
+      load: () => Promise.reject(new Error("load")),
+      save: () => Promise.reject(new Error("save")),
+    };
+
+    const sync = createFairshareStore(throwing);
+    expect(sync.persist.hasHydrated()).toBe(true);
+    expect(() => sync.getState().actions.createGroup("Lisbon", ["Ana", "Ben"])).not.toThrow();
+
+    const async = createFairshareStore(rejecting);
+    await new Promise<void>((resolve) => async.persist.onFinishHydration(() => resolve()));
+    expect(appState(async)).toEqual(initialState);
+    async.getState().actions.createGroup("Lisbon", ["Ana", "Ben"]);
+    await Promise.resolve();
+    expect(async.getState().groups).toHaveLength(1);
+  });
+});
