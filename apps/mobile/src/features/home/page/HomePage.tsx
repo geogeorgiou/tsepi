@@ -1,5 +1,5 @@
 import { balanceWord, overviewStatusLabel } from "@fairshare/core";
-import { useFairshare, useOverview } from "@fairshare/core/react";
+import { useFairshare, useHydrated, useOverview } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { balance, balanceTone, brandMark, cn, text } from "@fairshare/theme/recipes";
 import { ArrowLeftRight, Plus, UserPlus } from "lucide-react-native";
@@ -37,7 +37,8 @@ export interface HomePageProps {
 }
 
 export function HomePage({ onOpen }: HomePageProps) {
-  const { state, ready } = useFairshare();
+  const ready = useHydrated();
+  const empty = useFairshare((s) => s.groups.length === 0);
   const overview = useOverview({ activityLimit: 3 });
   const { contentPadding } = useFloatingBar();
   const [sheetContent, setSheetContent] = useState<"new" | GroupIntent>("new");
@@ -48,7 +49,6 @@ export function HomePage({ onOpen }: HomePageProps) {
   };
 
   if (!ready) return null;
-  const empty = state.groups.length === 0;
   const status = STATUS[overview.net.status];
   const mark = brandMark();
 

@@ -1,4 +1,4 @@
-import { useFairshare, useOverview } from "@fairshare/core/react";
+import { useFairshare, useFairshareActions, useOverview } from "@fairshare/core/react";
 import { cn, text } from "@fairshare/theme/recipes";
 import { Text } from "react-native";
 import { Glass } from "#shared/components/Glass";
@@ -8,7 +8,8 @@ import { TabPage } from "#shared/components/TabPage";
 import { TransferRow } from "#shared/components/TransferRow";
 
 export function SettleUpPage() {
-  const { state, dispatch } = useFairshare();
+  const allGroups = useFairshare((s) => s.groups);
+  const { recordSettlement } = useFairshareActions();
   const { toSettle, groups } = useOverview();
   const unknown = groups.filter((g) => g.myBalanceCents === null).length;
 
@@ -19,7 +20,7 @@ export function SettleUpPage() {
       ) : (
         <Glass className="px-4 py-1.5">
           {toSettle.map((t, i) => {
-            const me = state.groups.find((g) => g.id === t.groupId)?.meId;
+            const me = allGroups.find((g) => g.id === t.groupId)?.meId;
             if (!me) return null;
             const youPay = t.direction === "you-pay";
             const phrase = youPay
@@ -43,13 +44,12 @@ export function SettleUpPage() {
                   </>
                 }
                 onMarkPaid={() =>
-                  dispatch({
-                    type: "recordSettlement",
-                    groupId: t.groupId,
-                    from: youPay ? me : t.counterpartyId,
-                    to: youPay ? t.counterpartyId : me,
-                    amountCents: t.amountCents,
-                  })
+                  recordSettlement(
+                    t.groupId,
+                    youPay ? me : t.counterpartyId,
+                    youPay ? t.counterpartyId : me,
+                    t.amountCents,
+                  )
                 }
               />
             );

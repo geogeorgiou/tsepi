@@ -1,5 +1,5 @@
 import { canRemoveMember, type Group } from "@fairshare/core";
-import { useFairshare } from "@fairshare/core/react";
+import { useFairshareActions } from "@fairshare/core/react";
 import { row, text } from "@fairshare/theme/recipes";
 import { X } from "lucide-react-native";
 import { useState } from "react";
@@ -10,7 +10,7 @@ import { Input } from "#shared/components/Input";
 import { usePalette } from "#shared/hooks/usePalette";
 
 export function People({ group }: { group: Group }) {
-  const { dispatch } = useFairshare();
+  const { addMember, removeMember, setMe } = useFairshareActions();
   const palette = usePalette();
   const [newMember, setNewMember] = useState("");
   const groupId = group.id;
@@ -27,7 +27,7 @@ export function People({ group }: { group: Group }) {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${m.name} is me`}
-              onPress={() => dispatch({ type: "setMe", groupId, memberId: m.id })}
+              onPress={() => setMe(groupId, m.id)}
               className="min-h-11 justify-center px-2"
             >
               <Text className="text-sm font-semibold text-primary">That's me</Text>
@@ -35,7 +35,7 @@ export function People({ group }: { group: Group }) {
           )}
           {canRemoveMember(group, m.id) && (
             <Pressable
-              onPress={() => dispatch({ type: "removeMember", groupId, memberId: m.id })}
+              onPress={() => removeMember(groupId, m.id)}
               accessibilityRole="button"
               accessibilityLabel={`Remove ${m.name}`}
               className="size-11 items-center justify-center"
@@ -57,7 +57,7 @@ export function People({ group }: { group: Group }) {
           title="Add"
           disabled={!newMember.trim()}
           onPress={() => {
-            dispatch({ type: "addMember", groupId, name: newMember });
+            addMember(groupId, newMember);
             setNewMember("");
           }}
         />

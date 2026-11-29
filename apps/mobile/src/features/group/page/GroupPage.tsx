@@ -7,7 +7,7 @@ import {
   spokenShare,
   type Id,
 } from "@fairshare/core";
-import { useFairshare, useGroup } from "@fairshare/core/react";
+import { useFairshareActions, useGroup } from "@fairshare/core/react";
 import { swatchAt } from "@fairshare/theme";
 import { balanceTone, cn, row, text } from "@fairshare/theme/recipes";
 import { ArrowLeftRight, ChevronLeft, Ellipsis, Plus, Trash2, Users } from "lucide-react-native";
@@ -49,7 +49,7 @@ export interface GroupPageProps {
 }
 
 export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
-  const { dispatch } = useFairshare();
+  const actions = useFairshareActions();
   const { group, summary } = useGroup(groupId);
   const palette = usePalette();
   const bar = useFloatingBar();
@@ -67,7 +67,7 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
   const who = (id: Id, subject = true) =>
     id === group.meId ? (subject ? "You" : "you") : nameOf(id);
   const mine = summary.members.find((m) => m.member.id === group.meId);
-  const setMe = (memberId: Id) => dispatch({ type: "setMe", groupId, memberId });
+  const setMe = (memberId: Id) => actions.setMe(groupId, memberId);
   const expenseCount = group.expenses.filter((e) => e.kind !== "settlement").length;
   const categories = rankCategories(summary);
   const manyMembers = summary.members.length > 3;
@@ -246,7 +246,7 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
                     {
                       text: "Delete",
                       style: "destructive",
-                      onPress: () => dispatch({ type: "deleteExpense", groupId, expenseId: e.id }),
+                      onPress: () => actions.deleteExpense(groupId, e.id),
                     },
                   ])
                 }
@@ -336,13 +336,7 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
                       </>
                     }
                     onMarkPaid={() =>
-                      dispatch({
-                        type: "recordSettlement",
-                        groupId,
-                        from: s.from,
-                        to: s.to,
-                        amountCents: s.amountCents,
-                      })
+                      actions.recordSettlement(groupId, s.from, s.to, s.amountCents)
                     }
                   />
                 );
@@ -366,9 +360,7 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
               <Switch
                 accessibilityLabel="Track categories"
                 value={group.trackCategories}
-                onValueChange={(enabled) =>
-                  dispatch({ type: "setTrackCategories", groupId, enabled })
-                }
+                onValueChange={(enabled) => actions.setTrackCategories(groupId, enabled)}
                 trackColorOnClassName="accent-primary"
                 trackColorOffClassName="accent-border"
               />
@@ -383,7 +375,7 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
                     style: "destructive",
                     onPress: () => {
                       setOpen(false);
-                      dispatch({ type: "deleteGroup", groupId });
+                      actions.deleteGroup(groupId);
                       onBack();
                     },
                   },

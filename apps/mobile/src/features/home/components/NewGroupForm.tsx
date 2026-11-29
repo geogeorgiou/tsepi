@@ -1,5 +1,5 @@
 import { CURRENCIES } from "@fairshare/core";
-import { useFairshare } from "@fairshare/core/react";
+import { useFairshareActions } from "@fairshare/core/react";
 import { row } from "@fairshare/theme/recipes";
 import { useState } from "react";
 import { View } from "react-native";
@@ -10,7 +10,7 @@ import { Field } from "#shared/components/Field";
 import { Input } from "#shared/components/Input";
 
 export function NewGroupForm({ onCreated }: { onCreated: (id: string) => void }) {
-  const { createGroup } = useFairshare();
+  const { createGroup } = useFairshareActions();
   const [name, setName] = useState("");
   const [people, setPeople] = useState("");
   const [me, setMe] = useState(0);
