@@ -94,7 +94,7 @@ describe("useExpenseForm with changing members", () => {
 
     act(() => result.current.set.toggleSplitMember(cy.id));
     act(() => result.current.set.setAmount("30"));
-    let submitted = false;
+    let submitted: true | null = null;
     act(() => {
       submitted = result.current.submit();
     });

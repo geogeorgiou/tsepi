@@ -18,6 +18,11 @@ export function parseAmountToCents(input: string): number | null {
 
 export const CURRENCIES = ["EUR", "USD", "GBP"] as const;
 
+export type Currency = (typeof CURRENCIES)[number];
+
+export const isCurrency = (value: string): value is Currency =>
+  (CURRENCIES as readonly string[]).includes(value);
+
 export interface MoneyParts {
   sign: "+" | "−" | "";
   int: string;

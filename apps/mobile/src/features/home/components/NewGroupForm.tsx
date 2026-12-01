@@ -1,8 +1,6 @@
-import { CURRENCIES } from "@tsepi/core";
-import { useTsepiActions } from "@tsepi/core/react";
+import { useNewGroupForm } from "@tsepi/core/react";
 import { row } from "@tsepi/theme/recipes";
-import { useState } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 import { Button } from "#shared/components/Button";
 import { Chip } from "#shared/components/Chip";
 import { Dropdown } from "#shared/components/Dropdown";
@@ -10,52 +8,50 @@ import { Field } from "#shared/components/Field";
 import { Input } from "#shared/components/Input";
 
 export function NewGroupForm({ onCreated }: { onCreated: (id: string) => void }) {
-  const { createGroup } = useTsepiActions();
-  const [name, setName] = useState("");
-  const [people, setPeople] = useState("");
-  const [me, setMe] = useState(0);
-  const [currency, setCurrency] = useState<(typeof CURRENCIES)[number]>("EUR");
-
-  const names = people
-    .split(/[,\n]/)
-    .map((n) => n.trim())
-    .filter(Boolean);
-  const meIndex = Math.min(me, names.length - 1);
+  const f = useNewGroupForm();
 
   return (
     <View className="gap-3">
       <Field label="Group name">
-        <Input value={name} onChangeText={setName} placeholder="Lisbon trip" />
+        <Input value={f.fields.name} onChangeText={f.set.setName} placeholder="Lisbon trip" />
       </Field>
       <Field label="People (comma separated)">
         <Input
-          value={people}
-          onChangeText={setPeople}
+          value={f.fields.people}
+          onChangeText={f.set.setPeople}
           placeholder="Ana, Ben, Cleo"
           autoCapitalize="words"
         />
       </Field>
-      {names.length > 0 && (
+      {f.fields.names.length > 0 && (
         <Field label="Which one is you?">
           <View className={row({ wrap: true })}>
-            {names.map((n, i) => (
-              <Chip key={i} label={n} selected={i === meIndex} onPress={() => setMe(i)} />
+            {f.fields.names.map((n, i) => (
+              <Chip
+                key={i}
+                label={n}
+                selected={i === f.fields.meIndex}
+                onPress={() => f.set.setMeIndex(i)}
+              />
             ))}
           </View>
         </Field>
       )}
       <Field label="Currency">
-        <Dropdown value={currency} options={CURRENCIES} onChange={setCurrency} />
+        <Dropdown
+          value={f.fields.currency}
+          options={f.currencyOptions}
+          onChange={f.set.setCurrency}
+        />
       </Field>
+      {f.error && <Text className="text-xs text-danger">{f.error}</Text>}
       <Button
         title="Create group"
         intent="primary"
-        disabled={!name.trim()}
+        disabled={!f.canSubmit}
         onPress={() => {
-          onCreated(createGroup(name, names, currency, names.length ? meIndex : undefined));
-          setName("");
-          setPeople("");
-          setMe(0);
+          const id = f.submit();
+          if (id) onCreated(id);
         }}
       />
     </View>

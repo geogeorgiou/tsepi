@@ -1,7 +1,6 @@
 import { canRemoveMember, type Group, type Id } from "@tsepi/core";
-import { useTsepiActions } from "@tsepi/core/react";
+import { useMemberForm, useTsepiActions } from "@tsepi/core/react";
 import { row } from "@tsepi/theme/recipes";
-import { useState } from "react";
 import { Avatar } from "#shared/components/Avatar";
 import { Button } from "#shared/components/Button";
 import { IconButton } from "#shared/components/IconButton";
@@ -9,8 +8,8 @@ import { Input } from "#shared/components/Input";
 import { Card } from "./Card";
 
 export function People({ group, onSetMe }: { group: Group; onSetMe: (id: Id) => void }) {
-  const { addMember, removeMember } = useTsepiActions();
-  const [newMember, setNewMember] = useState("");
+  const { removeMember } = useTsepiActions();
+  const f = useMemberForm(group);
   return (
     <Card id="people" title="People" aside={`${group.members.length}`}>
       <ul>
@@ -42,18 +41,18 @@ export function People({ group, onSetMe }: { group: Group; onSetMe: (id: Id) => 
         className={row()}
         onSubmit={(e) => {
           e.preventDefault();
-          addMember(group.id, newMember);
-          setNewMember("");
+          f.submit();
         }}
       >
         <Input
           aria-label="Name"
-          value={newMember}
-          onChange={(e) => setNewMember(e.target.value)}
+          value={f.fields.name}
+          onChange={(e) => f.set.setName(e.target.value)}
           placeholder="Add person"
         />
-        <Button disabled={!newMember.trim()}>Add</Button>
+        <Button disabled={!f.canSubmit}>Add</Button>
       </form>
+      {f.error && <p className="text-xs text-danger">{f.error}</p>}
     </Card>
   );
 }

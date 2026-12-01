@@ -52,3 +52,11 @@ export interface GroupSummary {
   byCategory: { category: string; totalCents: number }[];
   settlements: Settlement[];
 }
+
+export interface FormState<Fields, Setters, Result = true> {
+  fields: Fields;
+  set: Setters;
+  error: string | null;
+  canSubmit: boolean;
+  submit: () => Result | null;
+}

@@ -1,7 +1,5 @@
-import { CURRENCIES } from "@tsepi/core";
-import { useTsepiActions } from "@tsepi/core/react";
+import { useNewGroupForm } from "@tsepi/core/react";
 import { row, text } from "@tsepi/theme/recipes";
-import { useState } from "react";
 import { Button } from "#shared/components/Button";
 import { Chip } from "#shared/components/Chip";
 import { Field } from "#shared/components/Field";
@@ -16,16 +14,7 @@ export function NewGroupForm({
   onCreated: (id: string) => void;
   onCancel?: () => void;
 }) {
-  const { createGroup } = useTsepiActions();
-  const [name, setName] = useState("");
-  const [people, setPeople] = useState("");
-  const [currency, setCurrency] = useState<string>("EUR");
-  const [me, setMe] = useState(0);
-
-  const names = people
-    .split(/[,\n]/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const f = useNewGroupForm();
 
   return (
     <Glass
@@ -33,15 +22,8 @@ export function NewGroupForm({
       className="max-w-[460px] gap-3 p-4 md:p-6"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!name.trim()) return;
-        onCreated(
-          createGroup(
-            name,
-            names,
-            currency,
-            names.length ? Math.min(me, names.length - 1) : undefined,
-          ),
-        );
+        const id = f.submit();
+        if (id) onCreated(id);
       }}
     >
       <h1 className={text({ variant: "title" })}>New group</h1>
@@ -50,29 +32,29 @@ export function NewGroupForm({
       <Field label="Group name">
         <Input
           autoFocus
-          value={name}
-          onChange={(e) => setName(e.target.value)}
+          value={f.fields.name}
+          onChange={(e) => f.set.setName(e.target.value)}
           placeholder="Lisbon trip"
         />
       </Field>
 
       <Field label="People (comma separated)">
         <Input
-          value={people}
-          onChange={(e) => setPeople(e.target.value)}
+          value={f.fields.people}
+          onChange={(e) => f.set.setPeople(e.target.value)}
           placeholder="Ana, Ben, Cleo"
         />
       </Field>
-      {names.length > 0 && (
+      {f.fields.names.length > 0 && (
         <div className="flex flex-col gap-1">
           <span className={text({ variant: "label" })}>Which one is you?</span>
           <div className={row({ wrap: true })}>
-            {names.map((n, i) => (
+            {f.fields.names.map((n, i) => (
               <Chip
                 key={i}
                 label={n}
-                selected={i === Math.min(me, names.length - 1)}
-                onClick={() => setMe(i)}
+                selected={i === f.fields.meIndex}
+                onClick={() => f.set.setMeIndex(i)}
               />
             ))}
           </div>
@@ -80,15 +62,17 @@ export function NewGroupForm({
       )}
 
       <Field label="Currency">
-        <Select value={currency} onChange={(e) => setCurrency(e.target.value)}>
-          {CURRENCIES.map((c) => (
+        <Select value={f.fields.currency} onChange={(e) => f.set.setCurrency(e.target.value)}>
+          {f.currencyOptions.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </Select>
       </Field>
 
+      {f.error && <p className="text-xs text-danger">{f.error}</p>}
+
       <div className={row()}>
-        <Button intent="primary" type="submit" disabled={!name.trim()}>
+        <Button intent="primary" type="submit" disabled={!f.canSubmit}>
           Create group
         </Button>
         {onCancel && (

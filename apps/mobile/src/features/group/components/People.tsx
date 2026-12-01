@@ -1,8 +1,7 @@
 import { canRemoveMember, type Group } from "@tsepi/core";
-import { useTsepiActions } from "@tsepi/core/react";
+import { useMemberForm, useTsepiActions } from "@tsepi/core/react";
 import { row, text } from "@tsepi/theme/recipes";
 import { X } from "lucide-react-native";
-import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Avatar } from "#shared/components/Avatar";
 import { Button } from "#shared/components/Button";
@@ -10,9 +9,9 @@ import { Input } from "#shared/components/Input";
 import { usePalette } from "#shared/hooks/usePalette";
 
 export function People({ group }: { group: Group }) {
-  const { addMember, removeMember, setMe } = useTsepiActions();
+  const { removeMember, setMe } = useTsepiActions();
   const palette = usePalette();
-  const [newMember, setNewMember] = useState("");
+  const f = useMemberForm(group);
   const groupId = group.id;
 
   return (
@@ -48,20 +47,14 @@ export function People({ group }: { group: Group }) {
       <View className={row({ class: "mt-2" })}>
         <Input
           className="w-auto min-w-0 flex-1"
-          value={newMember}
-          onChangeText={setNewMember}
+          value={f.fields.name}
+          onChangeText={f.set.setName}
           placeholder="Add person"
           autoCapitalize="words"
         />
-        <Button
-          title="Add"
-          disabled={!newMember.trim()}
-          onPress={() => {
-            addMember(groupId, newMember);
-            setNewMember("");
-          }}
-        />
+        <Button title="Add" disabled={!f.canSubmit} onPress={f.submit} />
       </View>
+      {f.error && <Text className="text-xs text-danger">{f.error}</Text>}
     </View>
   );
 }

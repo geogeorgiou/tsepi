@@ -52,12 +52,12 @@ tsepi/
 │   │       ├── index.ts          #   public entry "@tsepi/core": types, money, split, store, overview…
 │   │       ├── react.ts          #   public entry "@tsepi/core/react": provider and hooks (re-export only)
 │   │       └── features/
-│   │           ├── shared/       #   types.ts, utils/{money,balanceWord,split,store,tsepiStore,context}, TsepiProvider, useTsepi
+│   │           ├── shared/       #   types.ts, utils/{money,balanceWord,expense,group,split,store,tsepiStore,context}, TsepiProvider, useTsepi
 │   │           │   └── utils/
 │   │           │       ├── money.ts
 │   │           │       └── money.test.ts   # colocated test, beside the file it covers
 │   │           ├── overview/     #   utils/summarizeOverview, hooks/useOverview
-│   │           └── group/        #   utils/categoryEmoji, hooks/{useGroup,useExpenseForm}
+│   │           └── group/        #   utils/categoryEmoji, hooks/{useGroup,useExpenseForm,useNewGroupForm,useMemberForm}
 │   └── theme/                    # @tsepi/theme — the look of both apps
 │       ├── src/tokens.ts         #   palettes, swatches, radius, font sizes, blur, orbs (source of truth)
 │       ├── src/recipes.ts        #   "@tsepi/theme/recipes": shared class recipes (tailwind-variants)
@@ -135,9 +135,18 @@ core's `#shared/…` and an app's `#shared/…` never collide, even though the a
 - **State.** One pure `reducer` holds the domain rules. `<TsepiProvider>` wraps it in a Zustand store (one per
   provider) that saves through `persist`. Components read with `useTsepi(selector)` and change state with
   `useTsepiActions()`; `useHydrated()` is true once saved data has loaded. See ADR 0006.
-- **Shared core, thin renderers.** Everything except the rendering layer is shared. `useExpenseForm(group)` holds the
-  whole add-expense form (state, validation, the "≈ €12.34 each" preview, submit), so each app only maps it to its
-  own inputs. The only platform-specific piece of state is the `StorageAdapter` passed to `<TsepiProvider>`.
+- **Shared core, thin renderers.** Everything except the rendering layer is shared. The only platform-specific piece
+  of state is the `StorageAdapter` passed to `<TsepiProvider>`.
+- **Forms live in core.** Each form is a core hook (`useNewGroupForm()`, `useMemberForm(group)`,
+  `useExpenseForm(group)`) that holds its state, zod validation and submit, so each app only maps it to its own
+  inputs. Every one returns the `FormState` contract:
+  - `fields` to render and `set` to wire inputs to
+  - `error`: the first validation message, or null. A field left empty shows no error yet; only `canSubmit` is false
+  - `canSubmit` to disable the submit button
+  - `submit()` commits, resets the form and returns the result (the new group id, or `true`), or null when invalid
+
+  A hook may add extras next to these, such as `currencyOptions` or the `perPersonCents` preview.
+
 - **One theme source** for both platforms: `packages/theme/src/tokens.ts`.
 - **Navigation.** Web uses hash routes (`#/`, `#/new`, `#/group/<id>`, `#/group/<id>/add|settle`), so pages are real
   links and the browser's Back button works. Mobile has no router: `app/App.tsx` keeps the active tab and an open

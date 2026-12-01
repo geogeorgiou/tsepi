@@ -1,5 +1,6 @@
 import type { AppState, Expense, Group, Id } from "../types";
 import { expenseSchema } from "./expense";
+import { cleanName as clean } from "./group";
 
 export const DEFAULT_CATEGORIES = ["Food", "Supermarket", "Gas"] as const;
 export const OTHER_CATEGORY = "Other";
@@ -33,8 +34,6 @@ export type Action =
 function updateGroup(state: AppState, groupId: Id, fn: (g: Group) => Group): AppState {
   return { ...state, groups: state.groups.map((g) => (g.id === groupId ? fn(g) : g)) };
 }
-
-const clean = (s: string) => s.trim().replace(/\s+/g, " ");
 
 export function canRemoveMember(group: Group, memberId: Id): boolean {
   return !group.expenses.some((e) => e.paidBy === memberId || e.splitAmong.includes(memberId));

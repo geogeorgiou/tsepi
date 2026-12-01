@@ -1,11 +1,35 @@
 import { useState } from "react";
 import { useTsepiActions } from "#shared/hooks/useTsepi";
-import type { Group, Id } from "#shared/types";
+import type { FormState, Group, Id } from "#shared/types";
 import { EXPENSE_ERRORS, MIN_SPLIT, expenseSchema } from "#shared/utils/expense";
 import { parseAmountToCents } from "#shared/utils/money";
 import { OTHER_CATEGORY } from "#shared/utils/store";
 
-export function useExpenseForm(group: Group) {
+export interface ExpenseFields {
+  description: string;
+  amount: string;
+  paidBy: Id;
+  splitAmong: Id[];
+  category: string;
+  customCategory: string;
+}
+
+export interface ExpenseSetters {
+  setDescription: (description: string) => void;
+  setAmount: (amount: string) => void;
+  setPaidBy: (id: Id) => void;
+  setCategory: (category: string) => void;
+  setCustomCategory: (category: string) => void;
+  toggleSplitMember: (id: Id) => void;
+}
+
+export type ExpenseForm = FormState<ExpenseFields, ExpenseSetters> & {
+  categoryOptions: string[];
+  showCustomCategory: boolean;
+  perPersonCents: number;
+};
+
+export function useExpenseForm(group: Group): ExpenseForm {
   const { addExpense } = useTsepiActions();
   const memberIds = group.members.map((m) => m.id);
 
@@ -48,13 +72,13 @@ export function useExpenseForm(group: Group) {
     amountCents && orderedSplit.length ? Math.floor(amountCents / orderedSplit.length) : 0;
 
   const submit = () => {
-    if (!parsed.success) return false;
+    if (!parsed.success) return null;
     addExpense(group.id, parsed.data);
     setDescription("");
     setAmount("");
     setCustomCategory("");
     setExcludedIds(new Set());
-    return true;
+    return true as const;
   };
 
   return {
