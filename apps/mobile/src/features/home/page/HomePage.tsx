@@ -17,6 +17,7 @@ import { Sheet } from "#shared/components/Sheet";
 import { useFloatingBar } from "#shared/hooks/useFloatingBar";
 import type { GroupIntent } from "#shared/types";
 import { NewGroupForm } from "../components/NewGroupForm";
+import { OfflineBadge } from "../components/OfflineBadge";
 
 const STATUS = {
   owed: {
@@ -72,7 +73,8 @@ export function HomePage({ onOpen }: HomePageProps) {
       >
         <View className="min-h-11 flex-row items-center gap-2.5">
           <Mark size={36} radius={24} />
-          <Text className="text-lg font-bold tracking-tight text-fg">Tsepi</Text>
+          <Text className="flex-1 text-lg font-bold tracking-tight text-fg">Tsepi</Text>
+          <OfflineBadge />
         </View>
 
         {empty ? (
