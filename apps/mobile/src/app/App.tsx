@@ -12,6 +12,7 @@ import { GroupPage } from "#features/group";
 import { HomePage } from "#features/home";
 import { SettleUpPage } from "#features/settle-up";
 import type { GroupIntent } from "#shared/types";
+import { AllSquareCelebration } from "./components/AllSquareCelebration";
 import { HideSplashWhenHydrated } from "./components/HideSplashWhenHydrated";
 import { Orbs } from "./components/Orbs";
 import { TabBar, type TabItem } from "./components/TabBar";
@@ -25,6 +26,7 @@ const storage: StorageAdapter = {
 };
 
 type Tab = "home" | "activity" | "settle";
+
 const TABS: readonly TabItem<Tab>[] = [
   { key: "home", label: "Home", icon: House },
   { key: "activity", label: "Activity", icon: Activity },
@@ -34,6 +36,7 @@ const TABS: readonly TabItem<Tab>[] = [
 export default function App() {
   const [tab, setTab] = useState<Tab>("home");
   const [open, setOpen] = useState<{ id: string; intent?: GroupIntent } | null>(null);
+
   const openGroup = (id: string, intent?: GroupIntent) => setOpen({ id, intent });
 
   useEffect(() => {
@@ -70,6 +73,7 @@ export default function App() {
             )}
           </SafeAreaView>
           {!open && <TabBar items={TABS} active={tab} onSelect={setTab} />}
+          <AllSquareCelebration />
         </View>
       </TsepiProvider>
     </SafeAreaProvider>

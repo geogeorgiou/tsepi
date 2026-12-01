@@ -1,6 +1,7 @@
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import { createStore } from "zustand/vanilla";
-import type { AppState, Expense, Id, Settlement } from "../types";
+import type { AppState, Expense, Group, Id, Settlement } from "../types";
+import { summarizeGroup } from "./split";
 import { type Action, createId, initialState, isAppState, reducer } from "./store";
 
 export interface StorageAdapter {
@@ -16,12 +17,18 @@ export interface TsepiActions {
   addMember: (groupId: Id, name: string) => void;
   removeMember: (groupId: Id, memberId: Id) => void;
   addExpense: (groupId: Id, expense: Omit<Expense, "id" | "createdAt">) => void;
-  recordSettlement: (groupId: Id, settlement: Settlement) => void;
+  recordSettlement: (groupId: Id, settlement: Settlement) => boolean;
   deleteExpense: (groupId: Id, expenseId: Id) => void;
   setTrackCategories: (groupId: Id, enabled: boolean) => void;
 }
 
-export type TsepiState = AppState & { actions: TsepiActions };
+export interface AllSquare {
+  groupId: Id;
+  groupName: string;
+  count: number;
+}
+
+export type TsepiState = AppState & { allSquare: AllSquare | null; actions: TsepiActions };
 
 export interface PersistedEnvelope {
   state: AppState;
@@ -77,11 +84,34 @@ function adapterStorage(adapter: StorageAdapter): StateStorage {
   };
 }
 
+const isSquare = (group: Group) => summarizeGroup(group).settlements.length === 0;
+
 export function createTsepiStore(adapter: StorageAdapter) {
   return createStore<TsepiState>()(
     persist(
-      (set) => {
+      (set, get) => {
         const run = (action: Action) => set((s) => reducer(s, action));
+        const recordSettlement = (groupId: Id, { from, to, amountCents }: Settlement) => {
+          const s = get();
+          const next = reducer(s, { type: "recordSettlement", groupId, from, to, amountCents });
+          const before = s.groups.find((g) => g.id === groupId);
+          const after = next.groups.find((g) => g.id === groupId);
+          const squaresGroup =
+            !!before && !!after && before !== after && !isSquare(before) && isSquare(after);
+          set(
+            squaresGroup
+              ? {
+                  ...next,
+                  allSquare: {
+                    groupId,
+                    groupName: after.name,
+                    count: (s.allSquare?.count ?? 0) + 1,
+                  },
+                }
+              : next,
+          );
+          return squaresGroup;
+        };
         const actions = {
           createGroup: (name, memberNames, currency, me) => {
             const id = createId();
@@ -94,13 +124,12 @@ export function createTsepiStore(adapter: StorageAdapter) {
           addMember: (groupId, name) => run({ type: "addMember", groupId, name }),
           removeMember: (groupId, memberId) => run({ type: "removeMember", groupId, memberId }),
           addExpense: (groupId, expense) => run({ type: "addExpense", groupId, expense }),
-          recordSettlement: (groupId, { from, to, amountCents }) =>
-            run({ type: "recordSettlement", groupId, from, to, amountCents }),
+          recordSettlement,
           deleteExpense: (groupId, expenseId) => run({ type: "deleteExpense", groupId, expenseId }),
           setTrackCategories: (groupId, enabled) =>
             run({ type: "setTrackCategories", groupId, enabled }),
         } satisfies TsepiActions & Record<Exclude<Action["type"], "hydrate">, unknown>;
-        return { ...initialState, actions };
+        return { ...initialState, allSquare: null, actions };
       },
       {
         name: STORAGE_NAME,

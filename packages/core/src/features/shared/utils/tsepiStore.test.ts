@@ -130,6 +130,77 @@ describe("createTsepiStore actions", () => {
     expect(store.getState().groups[0]!.id).toBe(id);
   });
 
+  it("recordSettlement squares the group only when it empties the settle-up list, whoever pays", () => {
+    const store = createTsepiStore(memory().adapter);
+    const a = store.getState().actions;
+    const id = a.createGroup("Lisbon", ["Ana", "Ben", "Cy"]);
+    const [ana, ben, cy] = store.getState().groups[0]!.members.map((m) => m.id) as [
+      string,
+      string,
+      string,
+    ];
+    a.addExpense(id, {
+      description: "Dinner",
+      amountCents: 3000,
+      paidBy: ana,
+      splitAmong: [ana, ben, cy],
+    });
+
+    expect(a.recordSettlement(id, { from: ben, to: ana, amountCents: 1000 })).toBe(false);
+    expect(store.getState().allSquare).toBeNull();
+
+    expect(a.recordSettlement(id, { from: cy, to: ana, amountCents: 1000 })).toBe(true);
+    expect(store.getState().allSquare).toEqual({ groupId: id, groupName: "Lisbon", count: 1 });
+  });
+
+  it("recordSettlement reports false for a settlement the reducer rejects", () => {
+    const store = createTsepiStore(memory().adapter);
+    const a = store.getState().actions;
+    const id = a.createGroup("Flat", ["Ana", "Ben"]);
+    const [ana] = store.getState().groups[0]!.members.map((m) => m.id) as [string];
+
+    expect(a.recordSettlement(id, { from: ana, to: ana, amountCents: 1000 })).toBe(false);
+    expect(store.getState().allSquare).toBeNull();
+  });
+
+  it("counts each all-square moment so the same group can celebrate again", () => {
+    const store = createTsepiStore(memory().adapter);
+    const a = store.getState().actions;
+    const id = a.createGroup("Flat", ["Ana", "Ben"]);
+    const [ana, ben] = store.getState().groups[0]!.members.map((m) => m.id) as [string, string];
+    const dinner = {
+      description: "Dinner",
+      amountCents: 2000,
+      paidBy: ana,
+      splitAmong: [ana, ben],
+    };
+
+    a.addExpense(id, dinner);
+    a.recordSettlement(id, { from: ben, to: ana, amountCents: 1000 });
+    a.addExpense(id, dinner);
+    a.recordSettlement(id, { from: ben, to: ana, amountCents: 1000 });
+
+    expect(store.getState().allSquare?.count).toBe(2);
+  });
+
+  it("never saves the all-square moment", () => {
+    const mem = memory();
+    const store = createTsepiStore(mem.adapter);
+    const a = store.getState().actions;
+    const id = a.createGroup("Flat", ["Ana", "Ben"]);
+    const [ana, ben] = store.getState().groups[0]!.members.map((m) => m.id) as [string, string];
+    a.addExpense(id, {
+      description: "Dinner",
+      amountCents: 2000,
+      paidBy: ana,
+      splitAmong: [ana, ben],
+    });
+    a.recordSettlement(id, { from: ben, to: ana, amountCents: 1000 });
+
+    expect(store.getState().allSquare).not.toBeNull();
+    expect(mem.raw()).not.toContain("allSquare");
+  });
+
   it("keep the same actions object across changes", () => {
     const store = createTsepiStore(memory().adapter);
     const before = store.getState().actions;

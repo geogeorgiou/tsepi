@@ -44,12 +44,14 @@ export function HomePage({ onOpen }: HomePageProps) {
   const { contentPadding } = useFloatingBar();
   const [sheetContent, setSheetContent] = useState<"new" | GroupIntent>("new");
   const [open, setOpen] = useState(false);
+
   const show = (kind: "new" | GroupIntent) => {
     setSheetContent(kind);
     setOpen(true);
   };
 
   if (!ready) return null;
+
   const status = STATUS[overview.net.status];
 
   const quick = (intent: GroupIntent) => {
