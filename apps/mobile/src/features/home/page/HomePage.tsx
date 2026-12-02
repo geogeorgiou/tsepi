@@ -19,7 +19,7 @@ import { useFloatingBar } from "#shared/hooks/useFloatingBar";
 import type { GroupIntent } from "#shared/types";
 import { LanguageButton } from "../components/LanguageButton";
 import { NewGroupForm } from "../components/NewGroupForm";
-import { OfflineBadge } from "../components/OfflineBadge";
+import { OfflineButton } from "../components/OfflineButton";
 
 const STATUS = {
   owed: {
@@ -77,8 +77,10 @@ export function HomePage({ onOpen }: HomePageProps) {
         <View className="min-h-11 flex-row items-center gap-2.5">
           <Mark size={36} radius={24} />
           <Text className="flex-1 text-lg font-bold tracking-tight text-fg">Tsepi</Text>
-          <LanguageButton />
-          <OfflineBadge />
+          <View className="flex-row gap-2">
+            <OfflineButton />
+            <LanguageButton />
+          </View>
         </View>
 
         {empty ? (

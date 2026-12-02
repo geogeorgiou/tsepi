@@ -1,8 +1,7 @@
 import { useTsepiActions } from "@tsepi/core/react";
 import { languageOption, useLanguage, useT } from "@tsepi/i18n";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
-import { Flag } from "#shared/components/Flag";
+import { Pressable, Text } from "react-native";
 import { Glass } from "#shared/components/Glass";
 import { LanguageList } from "#shared/components/LanguageList";
 import { Sheet } from "#shared/components/Sheet";
@@ -21,10 +20,10 @@ export function LanguageButton() {
         onPress={() => setOpen(true)}
         className="active:opacity-80"
       >
-        <Glass radius="full" className="size-11 items-center justify-center">
-          <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-            <Flag language={language} size={24} />
-          </View>
+        <Glass radius="full" className="h-11 min-w-11 items-center justify-center px-2">
+          <Text className="text-sm font-bold tracking-[0.04em] text-fg">
+            {languageOption(language).shortName}
+          </Text>
         </Glass>
       </Pressable>
 
