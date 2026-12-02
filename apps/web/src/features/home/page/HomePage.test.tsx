@@ -120,4 +120,56 @@ describe("HomePage", () => {
       "Settlement · Flat",
     );
   });
+
+  it("deletes a group from its card after the friction dialog", async () => {
+    const { user, saved } = renderWithTsepi(<HomePage />, {
+      seed: seedUp60InLisbonDown20InFlatAndOldWithoutMe,
+    });
+    const groups = await screen.findByRole("region", { name: "Groups" });
+
+    const options = within(groups).getByLabelText("Options for Lisbon trip");
+    await user.click(options);
+    await user.click(within(options.closest("li")!).getByRole("button", { name: "Delete group" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Delete “Lisbon trip” for good?" });
+    expect(dialog).toHaveTextContent(
+      "1 expense and the balances between 3 people. There's no undo and no way to get it back.",
+    );
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(
+      "Heads up: 60.00 € is still unsettled in this group.",
+    );
+
+    const confirm = within(dialog).getByRole("button", { name: "Delete forever" });
+    await user.click(within(dialog).getByRole("checkbox", { name: /Everyone has settled up/ }));
+    expect(confirm).toBeDisabled();
+
+    const name = within(dialog).getByRole("textbox", { name: "Type “Lisbon trip” to confirm" });
+    await user.type(name, "Lisbon");
+    expect(confirm).toBeDisabled();
+    await user.type(name, " trip");
+    await user.click(confirm);
+
+    expect(
+      saved()
+        .groups.map((g) => g.id)
+        .sort(),
+    ).toEqual(["flat", "old"]);
+    expect(within(groups).queryByRole("link", { name: /Lisbon trip/ })).toBeNull();
+    expect(location.hash).toBe("");
+  });
+
+  it("keeps the group when the dialog is dismissed by its backdrop", async () => {
+    const { user, saved } = renderWithTsepi(<HomePage />, {
+      seed: seedUp60InLisbonDown20InFlatAndOldWithoutMe,
+    });
+    const groups = await screen.findByRole("region", { name: "Groups" });
+
+    const options = within(groups).getByLabelText("Options for Old");
+    await user.click(options);
+    await user.click(within(options.closest("li")!).getByRole("button", { name: "Delete group" }));
+    await user.click(screen.getByRole("dialog"));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(saved().groups).toHaveLength(3);
+  });
 });

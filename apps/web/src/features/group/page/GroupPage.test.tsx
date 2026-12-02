@@ -266,25 +266,33 @@ describe("GroupPage where it went", () => {
 });
 
 describe("GroupPage options", () => {
-  it("keeps the group when deleting isn't confirmed", async () => {
-    const confirm = vi.fn(() => false);
-    vi.stubGlobal("confirm", confirm);
+  it("keeps the group when the delete dialog is dismissed", async () => {
     const { user, saved } = await renderGroup("Ana");
     await openOptions(user);
     await user.click(screen.getByRole("button", { name: "Delete group" }));
-    expect(confirm).toHaveBeenCalledWith('Delete "Lisbon trip"?');
+
+    const dialog = screen.getByRole("dialog", { name: "Delete “Lisbon trip” for good?" });
+    expect(within(dialog).getByRole("button", { name: "Keep group" })).toHaveFocus();
+    await user.click(within(dialog).getByRole("button", { name: "Keep group" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(saved().groups).toHaveLength(1);
     expect(location.hash).toBe("");
   });
 
-  it("deletes the group and goes home when confirmed", async () => {
-    vi.stubGlobal(
-      "confirm",
-      vi.fn(() => true),
-    );
+  it("deletes the settled group once acknowledged and goes home", async () => {
     const { user, saved } = await renderGroup("Ana");
     await openOptions(user);
     await user.click(screen.getByRole("button", { name: "Delete group" }));
+
+    const dialog = screen.getByRole("dialog");
+    const confirm = within(dialog).getByRole("button", { name: "Delete forever" });
+    expect(confirm).toBeDisabled();
+    expect(within(dialog).queryByRole("alert")).toBeNull();
+
+    await user.click(within(dialog).getByRole("checkbox", { name: /Everyone has settled up/ }));
+    await user.click(confirm);
+
     expect(saved().groups).toHaveLength(0);
     expect(location.hash).toBe("#/");
   });

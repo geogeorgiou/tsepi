@@ -4,7 +4,8 @@ import { useT, useTransferText } from "@tsepi/i18n";
 import { cn, text } from "@tsepi/theme/recipes";
 import { ArrowLeftRight, Plus, Trash2, Users } from "lucide-react-native";
 import { useState } from "react";
-import { Alert, FlatList, Pressable, Switch, Text, View } from "react-native";
+import { FlatList, Pressable, Switch, Text, View } from "react-native";
+import { DeleteGroupForm } from "#shared/components/DeleteGroupForm";
 import { Glass } from "#shared/components/Glass";
 import { Money } from "#shared/components/Money";
 import { Muted } from "#shared/components/Muted";
@@ -19,14 +20,14 @@ import { ExpenseRow } from "../components/ExpenseRow";
 import { GroupHeader } from "../components/GroupHeader";
 import { People } from "../components/People";
 
-type SheetKind = "add" | "settle" | "options" | "people";
+type SheetKind = "add" | "settle" | "options" | "people" | "delete";
 
 const SHEET_TITLE = {
   add: "group.addExpense",
   settle: "group.settleUp",
   options: "group.options",
   people: "group.people",
-} as const satisfies Record<SheetKind, string>;
+} as const satisfies Record<Exclude<SheetKind, "delete">, string>;
 
 export interface GroupPageProps {
   groupId: string;
@@ -119,7 +120,15 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
         </Pressable>
       </View>
 
-      <Sheet open={open} title={t(SHEET_TITLE[sheetContent])} onClose={() => setOpen(false)}>
+      <Sheet
+        open={open}
+        title={
+          sheetContent === "delete"
+            ? t("group.deleteDialog.title", { name: group.name })
+            : t(SHEET_TITLE[sheetContent])
+        }
+        onClose={() => setOpen(false)}
+      >
         {sheetContent === "add" && <AddExpense group={group} onAdded={() => setOpen(false)} />}
 
         {sheetContent === "settle" &&
@@ -188,24 +197,7 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
             </View>
             <Pressable
               accessibilityRole="button"
-              onPress={() =>
-                Alert.alert(
-                  t("group.deleteConfirm", { name: group.name }),
-                  t("group.deleteWarning"),
-                  [
-                    { text: t("common.cancel"), style: "cancel" },
-                    {
-                      text: t("common.delete"),
-                      style: "destructive",
-                      onPress: () => {
-                        setOpen(false);
-                        actions.deleteGroup(groupId);
-                        onBack();
-                      },
-                    },
-                  ],
-                )
-              }
+              onPress={() => setSheetContent("delete")}
               className="min-h-14 flex-row items-center gap-3 border-t border-glass-divider active:opacity-80"
             >
               <Trash2 size={20} strokeWidth={2.4} color={palette.danger} />
@@ -217,6 +209,17 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
         )}
 
         {sheetContent === "people" && <People group={group} />}
+
+        {sheetContent === "delete" && (
+          <DeleteGroupForm
+            groupId={groupId}
+            onCancel={() => setOpen(false)}
+            onDeleted={() => {
+              setOpen(false);
+              onBack();
+            }}
+          />
+        )}
       </Sheet>
     </View>
   );

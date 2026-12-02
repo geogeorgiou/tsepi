@@ -9,6 +9,7 @@ import { HomePage, LanguageButton, NewGroupPage, OfflineButton } from "#features
 import { Tile } from "#shared/components/Tile";
 import { href, navigate, useRoute } from "#shared/utils/routes";
 import { BrandMark } from "./components/BrandMark";
+import { DeletedGroupNotice } from "./components/DeletedGroupNotice";
 import { LanguageScreen } from "./components/LanguageScreen";
 import { NavLink } from "./components/NavLink";
 import { Orbs } from "./components/Orbs";
@@ -104,6 +105,7 @@ export function App() {
           )}
         </main>
       </div>
+      <DeletedGroupNotice />
     </>
   );
 }

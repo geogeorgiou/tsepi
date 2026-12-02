@@ -15,6 +15,7 @@ import { SettleUpPage } from "#features/settle-up";
 import { LanguageProvider } from "#shared/components/LanguageProvider";
 import type { GroupIntent } from "#shared/types";
 import { AllSquareCelebration } from "./components/AllSquareCelebration";
+import { DeletedGroupNotice } from "./components/DeletedGroupNotice";
 import { HideSplashWhenHydrated } from "./components/HideSplashWhenHydrated";
 import { LanguageScreen } from "./components/LanguageScreen";
 import { Orbs } from "./components/Orbs";
@@ -103,6 +104,7 @@ function Tabs() {
         )}
       </SafeAreaView>
       {!open && <TabBar items={tabs} active={tab} onSelect={setTab} />}
+      <DeletedGroupNotice />
       <AllSquareCelebration />
     </View>
   );

@@ -39,6 +39,7 @@ export const button = tv({
       primary: { root: "border-primary bg-primary", label: "text-on-primary" },
       ghost: { root: "border-transparent bg-transparent" },
       danger: { root: "border-transparent bg-transparent", label: "text-danger" },
+      destructive: { root: "border-danger bg-danger", label: "text-on-danger" },
     },
     block: { true: { root: "w-full" } },
   },

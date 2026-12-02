@@ -207,6 +207,58 @@ describe("createTsepiStore actions", () => {
     expect(mem.raw()).not.toContain("allSquare");
   });
 
+  it("deleteGroup removes the group everywhere and leaves a one-off notice", () => {
+    const mem = memory();
+    const store = createTsepiStore(mem.adapter);
+    const a = store.getState().actions;
+    const id = a.createGroup("Flat", ["Ana", "Ben"], "EUR", 0);
+    const keep = a.createGroup("Lisbon", ["Cy", "Di"], "EUR", 0);
+    const [ana, ben] = store
+      .getState()
+      .groups.find((g) => g.id === id)!
+      .members.map((m) => m.id) as [string, string];
+    a.addExpense(id, {
+      description: "Dinner",
+      amountCents: 2000,
+      paidBy: ana,
+      splitAmong: [ana, ben],
+    });
+    a.recordSettlement(id, { from: ben, to: ana, amountCents: 1000 });
+    expect(store.getState().allSquare?.groupId).toBe(id);
+
+    a.deleteGroup(id);
+
+    const state = store.getState();
+    expect(state.groups.map((g) => g.id)).toEqual([keep]);
+    expect(state.allSquare).toBeNull();
+    expect(state.deletedGroup).toEqual({ groupName: "Flat", count: 1 });
+    expect(mem.raw()).not.toContain("deletedGroup");
+  });
+
+  it("deleteGroup keeps another group's all-square moment and ignores unknown ids", () => {
+    const store = createTsepiStore(memory().adapter);
+    const a = store.getState().actions;
+    const id = a.createGroup("Flat", ["Ana", "Ben"]);
+    const other = a.createGroup("Lisbon", ["Cy", "Di"]);
+    const [ana, ben] = store
+      .getState()
+      .groups.find((g) => g.id === id)!
+      .members.map((m) => m.id) as [string, string];
+    a.addExpense(id, {
+      description: "Dinner",
+      amountCents: 2000,
+      paidBy: ana,
+      splitAmong: [ana, ben],
+    });
+    a.recordSettlement(id, { from: ben, to: ana, amountCents: 1000 });
+
+    a.deleteGroup(other);
+    a.deleteGroup("missing");
+
+    expect(store.getState().allSquare?.groupId).toBe(id);
+    expect(store.getState().deletedGroup).toEqual({ groupName: "Lisbon", count: 1 });
+  });
+
   it("keep the same actions object across changes", () => {
     const store = createTsepiStore(memory().adapter);
     const before = store.getState().actions;

@@ -1,12 +1,12 @@
 import { button, cn, type ButtonIntent } from "@tsepi/theme/recipes";
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 
 export function Button({
   intent,
   block,
   className,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { intent?: ButtonIntent; block?: boolean }) {
+}: ComponentProps<"button"> & { intent?: ButtonIntent; block?: boolean }) {
   const b = button({ intent, block });
   return (
     <button

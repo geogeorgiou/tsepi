@@ -30,7 +30,16 @@ export interface AllSquare {
   count: number;
 }
 
-export type TsepiState = AppState & { allSquare: AllSquare | null; actions: TsepiActions };
+export interface DeletedGroup {
+  groupName: string;
+  count: number;
+}
+
+export type TsepiState = AppState & {
+  allSquare: AllSquare | null;
+  deletedGroup: DeletedGroup | null;
+  actions: TsepiActions;
+};
 
 export interface PersistedEnvelope {
   state: AppState;
@@ -122,7 +131,16 @@ export function createTsepiStore(adapter: StorageAdapter) {
           },
           setMe: (groupId, memberId) => run({ type: "setMe", groupId, memberId }),
           renameGroup: (groupId, name) => run({ type: "renameGroup", groupId, name }),
-          deleteGroup: (groupId) => run({ type: "deleteGroup", groupId }),
+          deleteGroup: (groupId) => {
+            const s = get();
+            const group = s.groups.find((g) => g.id === groupId);
+            if (!group) return;
+            set({
+              ...reducer(s, { type: "deleteGroup", groupId }),
+              allSquare: s.allSquare?.groupId === groupId ? null : s.allSquare,
+              deletedGroup: { groupName: group.name, count: (s.deletedGroup?.count ?? 0) + 1 },
+            });
+          },
           addMember: (groupId, name) => run({ type: "addMember", groupId, name }),
           removeMember: (groupId, memberId) => run({ type: "removeMember", groupId, memberId }),
           addExpense: (groupId, expense) => run({ type: "addExpense", groupId, expense }),
@@ -132,7 +150,7 @@ export function createTsepiStore(adapter: StorageAdapter) {
             run({ type: "setTrackCategories", groupId, enabled }),
           setLanguage: (language) => run({ type: "setLanguage", language }),
         } satisfies TsepiActions & Record<Exclude<Action["type"], "hydrate">, unknown>;
-        return { ...initialState, allSquare: null, actions };
+        return { ...initialState, allSquare: null, deletedGroup: null, actions };
       },
       {
         name: STORAGE_NAME,

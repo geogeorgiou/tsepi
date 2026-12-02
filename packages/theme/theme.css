@@ -15,6 +15,9 @@
   --color-positive: #1a5dc0;
   --color-negative: #be1854;
   --color-danger: #b42318;
+  --color-on-danger: #ffffff;
+  --color-danger-soft: rgba(180, 35, 24, 0.1);
+  --color-danger-border: rgba(180, 35, 24, 0.3);
   --color-on-swatch: #ffffff;
   --color-glass: rgba(255, 255, 255, 0.55);
   --color-glass-strong: rgba(255, 255, 255, 0.72);
@@ -66,6 +69,9 @@
       --color-positive: #1a5dc0;
       --color-negative: #be1854;
       --color-danger: #b42318;
+      --color-on-danger: #ffffff;
+      --color-danger-soft: rgba(180, 35, 24, 0.1);
+      --color-danger-border: rgba(180, 35, 24, 0.3);
       --color-on-swatch: #ffffff;
       --color-glass: rgba(255, 255, 255, 0.55);
       --color-glass-strong: rgba(255, 255, 255, 0.72);
@@ -92,6 +98,9 @@
       --color-positive: #8cc8ff;
       --color-negative: #ff8fa8;
       --color-danger: #ff7a6e;
+      --color-on-danger: #2a0703;
+      --color-danger-soft: rgba(255, 122, 110, 0.14);
+      --color-danger-border: rgba(255, 122, 110, 0.34);
       --color-on-swatch: #ffffff;
       --color-glass: rgba(255, 255, 255, 0.07);
       --color-glass-strong: rgba(16, 24, 44, 0.55);

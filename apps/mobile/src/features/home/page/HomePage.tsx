@@ -3,12 +3,13 @@ import { useTsepi, useHydrated, useOverview } from "@tsepi/core/react";
 import { useT } from "@tsepi/i18n";
 import { swatchAt } from "@tsepi/theme";
 import { balance, balanceTone, cn, text } from "@tsepi/theme/recipes";
-import { ArrowLeftRight, Plus, UserPlus } from "lucide-react-native";
+import { ArrowLeftRight, Plus, Trash2, UserPlus } from "lucide-react-native";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { ActionButton } from "#shared/components/ActionButton";
 import { ActivityRow } from "#shared/components/ActivityRow";
 import { Card } from "#shared/components/Card";
+import { DeleteGroupForm } from "#shared/components/DeleteGroupForm";
 import { Glass } from "#shared/components/Glass";
 import { H2 } from "#shared/components/H2";
 import { Mark } from "#shared/components/Mark";
@@ -16,6 +17,7 @@ import { Money } from "#shared/components/Money";
 import { Muted } from "#shared/components/Muted";
 import { Sheet } from "#shared/components/Sheet";
 import { useFloatingBar } from "#shared/hooks/useFloatingBar";
+import { usePalette } from "#shared/hooks/usePalette";
 import type { GroupIntent } from "#shared/types";
 import { LanguageButton } from "../components/LanguageButton";
 import { NewGroupForm } from "../components/NewGroupForm";
@@ -36,6 +38,8 @@ const SHEET_TITLE = {
   settle: "home.settleWhichGroup",
 } as const;
 
+type SheetKind = "new" | GroupIntent | "groupActions" | "delete";
+
 export interface HomePageProps {
   onOpen: (groupId: string, intent?: GroupIntent) => void;
 }
@@ -46,10 +50,12 @@ export function HomePage({ onOpen }: HomePageProps) {
   const overview = useOverview({ activityLimit: 3 });
   const t = useT();
   const { contentPadding } = useFloatingBar();
-  const [sheetContent, setSheetContent] = useState<"new" | GroupIntent>("new");
+  const palette = usePalette();
+  const [sheetContent, setSheetContent] = useState<SheetKind>("new");
   const [open, setOpen] = useState(false);
+  const [target, setTarget] = useState<{ id: string; name: string } | null>(null);
 
-  const show = (kind: "new" | GroupIntent) => {
+  const show = (kind: SheetKind) => {
     setSheetContent(kind);
     setOpen(true);
   };
@@ -57,6 +63,18 @@ export function HomePage({ onOpen }: HomePageProps) {
   if (!ready) return null;
 
   const status = STATUS[overview.net.status];
+
+  const groupActions = (g: { id: string; name: string }, kind: "groupActions" | "delete") => {
+    setTarget({ id: g.id, name: g.name });
+    show(kind);
+  };
+
+  const sheetTitle =
+    sheetContent === "groupActions"
+      ? (target?.name ?? "")
+      : sheetContent === "delete"
+        ? t("group.deleteDialog.title", { name: target?.name ?? "" })
+        : t(SHEET_TITLE[sheetContent]);
 
   const quick = (intent: GroupIntent) => {
     const only = overview.groups.length === 1 ? overview.groups[0] : undefined;
@@ -136,7 +154,17 @@ export function HomePage({ onOpen }: HomePageProps) {
                   <Pressable
                     key={g.id}
                     onPress={() => onOpen(g.id)}
+                    onLongPress={() => groupActions(g, "groupActions")}
                     accessibilityRole="button"
+                    accessibilityHint={t("home.groupLongPressHint")}
+                    accessibilityActions={[
+                      { name: "longpress", label: t("home.groupOptions", { name: g.name }) },
+                      { name: "delete", label: t("group.deleteGroup") },
+                    ]}
+                    onAccessibilityAction={(e) => {
+                      if (e.nativeEvent.actionName === "longpress") groupActions(g, "groupActions");
+                      if (e.nativeEvent.actionName === "delete") groupActions(g, "delete");
+                    }}
                     className="active:opacity-85"
                   >
                     <Glass className="h-37 w-39 justify-between p-3.5">
@@ -205,8 +233,27 @@ export function HomePage({ onOpen }: HomePageProps) {
         )}
       </ScrollView>
 
-      <Sheet open={open} title={t(SHEET_TITLE[sheetContent])} onClose={() => setOpen(false)}>
-        {sheetContent === "new" ? (
+      <Sheet open={open} title={sheetTitle} onClose={() => setOpen(false)}>
+        {sheetContent === "groupActions" ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setSheetContent("delete")}
+            className="min-h-14 flex-row items-center gap-3 active:opacity-80"
+          >
+            <Trash2 size={20} strokeWidth={2.4} color={palette.danger} />
+            <Text className="flex-1 text-md font-semibold text-danger">
+              {t("group.deleteGroup")}
+            </Text>
+          </Pressable>
+        ) : sheetContent === "delete" ? (
+          target && (
+            <DeleteGroupForm
+              groupId={target.id}
+              onCancel={() => setOpen(false)}
+              onDeleted={() => setOpen(false)}
+            />
+          )
+        ) : sheetContent === "new" ? (
           <NewGroupForm
             onCreated={(id) => {
               setOpen(false);
