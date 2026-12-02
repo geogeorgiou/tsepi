@@ -20,6 +20,9 @@ const light = {
   positiveSoft: "rgba(26, 93, 192, 0.1)",
   navActive: "rgba(194, 65, 12, 0.14)",
   scrim: "rgba(0, 0, 0, 0.35)",
+  warning: "#A14A08",
+  warningSoft: "rgba(217, 119, 6, 0.12)",
+  warningBorder: "rgba(217, 119, 6, 0.32)",
 } as const;
 
 export type ColorName = keyof typeof light;
@@ -47,6 +50,9 @@ const dark: Palette = {
   positiveSoft: "rgba(140, 200, 255, 0.16)",
   navActive: "rgba(255, 138, 76, 0.34)",
   scrim: "rgba(0, 0, 0, 0.55)",
+  warning: "#FBBF24",
+  warningSoft: "rgba(251, 191, 36, 0.12)",
+  warningBorder: "rgba(251, 191, 36, 0.32)",
 };
 
 export const palettes = { light, dark } as const;

@@ -14,6 +14,16 @@ describe("theme.css", () => {
     expect(Object.keys(palettes.dark).sort()).toEqual(Object.keys(palettes.light).sort());
   });
 
+  it("defines the warning colours in both light and dark variants", () => {
+    const css = toThemeCss();
+    for (const scheme of ["light", "dark"]) {
+      const block = css.match(new RegExp(`@variant ${scheme} \\{[\\s\\S]*?\\n\\s*\\}`))?.[0] ?? "";
+      for (const name of ["warning", "warning-soft", "warning-border"]) {
+        expect(block, `${scheme} --color-${name}`).toContain(`--color-${name}:`);
+      }
+    }
+  });
+
   it("exposes the glass utilities: colours, blur radii, big radii and hero sizes", () => {
     const css = toThemeCss();
     for (const v of [
@@ -99,6 +109,12 @@ describe.each(Object.entries(palettes))(
 
     it.each(["fg", "fgMuted"] as const)("%s on glass over canvas ≥ 4.5:1", (fg) => {
       expect(contrast(p[fg], alphaBlendOver(p.glass, p.canvas))).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it.each(["canvas", "glass"] as const)("warning text on its pill over %s ≥ 4.5:1", (under) => {
+      const backdrop = under === "glass" ? alphaBlendOver(p.glass, p.canvas) : p.canvas;
+      const pill = alphaBlendOver(p.warningSoft, backdrop);
+      expect(contrast(p.warning, pill)).toBeGreaterThanOrEqual(4.5);
     });
   },
 );

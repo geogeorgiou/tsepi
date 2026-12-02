@@ -23,6 +23,9 @@
   --color-positive-soft: rgba(26, 93, 192, 0.1);
   --color-nav-active: rgba(194, 65, 12, 0.14);
   --color-scrim: rgba(0, 0, 0, 0.35);
+  --color-warning: #a14a08;
+  --color-warning-soft: rgba(217, 119, 6, 0.12);
+  --color-warning-border: rgba(217, 119, 6, 0.32);
 
   --radius-*: initial;
   --radius-sm: 6px;
@@ -71,6 +74,9 @@
       --color-positive-soft: rgba(26, 93, 192, 0.1);
       --color-nav-active: rgba(194, 65, 12, 0.14);
       --color-scrim: rgba(0, 0, 0, 0.35);
+      --color-warning: #a14a08;
+      --color-warning-soft: rgba(217, 119, 6, 0.12);
+      --color-warning-border: rgba(217, 119, 6, 0.32);
     }
     @variant dark {
       --color-canvas: #0b1222;
@@ -94,6 +100,9 @@
       --color-positive-soft: rgba(140, 200, 255, 0.16);
       --color-nav-active: rgba(255, 138, 76, 0.34);
       --color-scrim: rgba(0, 0, 0, 0.55);
+      --color-warning: #fbbf24;
+      --color-warning-soft: rgba(251, 191, 36, 0.12);
+      --color-warning-border: rgba(251, 191, 36, 0.32);
     }
   }
 }

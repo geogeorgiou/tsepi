@@ -15,10 +15,18 @@ describe("translations", () => {
 });
 
 describe("supported languages", () => {
+  it("writes short names in the language itself", () => {
+    expect(supportedLanguages.map((l) => [l.code, l.shortName])).toEqual([
+      ["en", "EN"],
+      ["el", "ΕΛ"],
+    ]);
+  });
+
   it("lists every language with a flag and its own name", () => {
     expect(supportedLanguages.map((l) => l.code).sort()).toEqual(Object.keys(resources).sort());
     for (const l of supportedLanguages) {
       expect(l.nativeName).not.toBe("");
+      expect(l.shortName).not.toBe("");
       expect(l.flag.shapes.length).toBeGreaterThan(0);
     }
   });
