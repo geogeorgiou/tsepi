@@ -5,7 +5,7 @@ import { text } from "@tsepi/theme/recipes";
 import { House, UserPlus } from "lucide-react";
 import { useEffect } from "react";
 import { GroupPage } from "#features/group";
-import { HomePage, LanguageButton, NewGroupPage, OfflineBadge } from "#features/home";
+import { HomePage, LanguageButton, NewGroupPage, OfflineButton } from "#features/home";
 import { Tile } from "#shared/components/Tile";
 import { href, navigate, useRoute } from "#shared/utils/routes";
 import { BrandMark } from "./components/BrandMark";
@@ -90,9 +90,9 @@ export function App() {
 
         <main className="@container flex min-w-0 flex-[999_1_560px] flex-col gap-6">
           {route.page === "home" && (
-            <div className="-mb-3 flex justify-end gap-2">
+            <div className="-mb-3 flex justify-end gap-3">
+              <OfflineButton />
               <LanguageButton />
-              <OfflineBadge />
             </div>
           )}
           {route.page === "new" || empty ? (

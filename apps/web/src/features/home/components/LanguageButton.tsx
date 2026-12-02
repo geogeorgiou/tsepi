@@ -1,8 +1,7 @@
 import { useTsepiActions } from "@tsepi/core/react";
 import { languageOption, useLanguage, useT } from "@tsepi/i18n";
-import { X } from "lucide-react";
+import { ChevronDown, Globe, X } from "lucide-react";
 import { useRef } from "react";
-import { Flag } from "#shared/components/Flag";
 import { Glass } from "#shared/components/Glass";
 import { LanguageList } from "#shared/components/LanguageList";
 
@@ -11,17 +10,30 @@ export function LanguageButton() {
   const t = useT();
   const language = useLanguage();
   const { setLanguage } = useTsepiActions();
+  const option = languageOption(language);
+  const open = () => dialog.current?.showModal();
 
   return (
     <>
       <button
         type="button"
         aria-haspopup="dialog"
-        aria-label={t("language.current", { name: languageOption(language).nativeName })}
-        onClick={() => dialog.current?.showModal()}
-        className="flex size-11 items-center justify-center rounded-full border border-glass-border bg-glass hover:bg-glass-strong"
+        title={t("language.picker")}
+        onClick={open}
+        className="hidden min-h-11 shrink-0 items-center gap-2 rounded-full border border-glass-border bg-glass pr-3 pl-3.5 text-sm font-semibold text-fg hover:bg-glass-strong @min-[34rem]:flex"
       >
-        <Flag language={language} size={24} decorative />
+        <Globe size={18} aria-hidden="true" />
+        {option.nativeName}
+        <ChevronDown size={16} className="text-fg-muted" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={t("language.current", { name: option.nativeName })}
+        onClick={open}
+        className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-glass-border bg-glass px-2 text-sm font-bold tracking-[0.04em] text-fg hover:bg-glass-strong @min-[34rem]:hidden"
+      >
+        {option.shortName}
       </button>
 
       <dialog

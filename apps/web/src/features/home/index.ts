@@ -1,4 +1,4 @@
 export { HomePage } from "./page/HomePage";
 export { NewGroupPage, type NewGroupPageProps } from "./page/NewGroupPage";
 export { LanguageButton } from "./components/LanguageButton";
-export { OfflineBadge } from "./components/OfflineBadge";
+export { OfflineButton } from "./components/OfflineButton";

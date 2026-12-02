@@ -1,12 +1,12 @@
 import { useT } from "@tsepi/i18n";
 import { text } from "@tsepi/theme/recipes";
-import { CloudOff, Info, X } from "lucide-react";
+import { CloudOff, X } from "lucide-react";
 import { useRef } from "react";
 import { Glass } from "#shared/components/Glass";
 
 const OFFLINE_BODY = ["deviceOnly", "clearing", "syncLater"] as const;
 
-export function OfflineBadge() {
+export function OfflineButton() {
   const dialog = useRef<HTMLDialogElement>(null);
   const t = useT();
 
@@ -15,13 +15,21 @@ export function OfflineBadge() {
       <button
         type="button"
         aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+        className="hidden min-h-11 shrink-0 items-center gap-2 rounded-full border border-warning-border bg-warning-soft px-4 text-sm font-semibold text-warning hover:bg-warning-border/50 @min-[34rem]:flex"
+      >
+        <CloudOff size={18} strokeWidth={2.4} aria-hidden="true" />
+        {t("offlineMode.badge")}
+      </button>
+      <button
+        type="button"
+        aria-haspopup="dialog"
         aria-label={t("offlineMode.infoLabel")}
         onClick={() => dialog.current?.showModal()}
-        className="flex min-h-11 items-center gap-1.5 rounded-full border border-glass-border bg-glass px-3.5 text-sm font-semibold text-fg-muted hover:text-fg"
+        className="relative flex size-11 shrink-0 items-center justify-center rounded-full border border-glass-border bg-glass text-fg hover:bg-glass-strong @min-[34rem]:hidden"
       >
-        <CloudOff size={16} strokeWidth={2.4} aria-hidden="true" />
-        {t("offlineMode.label")}
-        <Info size={16} strokeWidth={2.4} aria-hidden="true" />
+        <CloudOff size={20} strokeWidth={2.4} aria-hidden="true" />
+        <span className="absolute top-[7px] right-[7px] size-3 rounded-full border-2 border-canvas bg-warning" />
       </button>
 
       <dialog

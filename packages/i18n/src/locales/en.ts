@@ -32,7 +32,6 @@ export const en = {
     splitTooSmall: "Pick at least {{min}} people to split with",
   },
   offlineMode: {
-    label: "Offline",
     badge: "Offline · saved on this device",
     infoLabel: "What is offline mode?",
     title: "You're in offline mode",

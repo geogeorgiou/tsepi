@@ -99,11 +99,13 @@ describe("App", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("switches to Greek from the flag on Home", async () => {
+    it("switches to Greek from the language picker on Home", async () => {
       const { user, saved } = renderWithTsepi(<App />, { seed: oneGroup });
       await screen.findByRole("heading", { name: "Groups" });
 
-      await user.click(screen.getByRole("button", { name: "Language: English" }));
+      const picker = screen.getByRole("button", { name: "English" });
+      expect(picker).toHaveAttribute("title", "Language");
+      await user.click(picker);
       await user.click(screen.getByRole("radio", { name: "Ελληνικά" }));
 
       expect(await screen.findByRole("heading", { name: "Ομάδες" })).toBeInTheDocument();
@@ -112,7 +114,8 @@ describe("App", () => {
           name: "Αρχική",
         }),
       ).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Γλώσσα: Ελληνικά" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Ελληνικά" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Γλώσσα: Ελληνικά" })).toHaveTextContent("ΕΛ");
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
       expect(saved().language).toBe("el");
     });
