@@ -1,5 +1,5 @@
-import { overviewStatusLabel } from "@tsepi/core";
 import { useOverview } from "@tsepi/core/react";
+import { useT } from "@tsepi/i18n";
 import { swatchAt } from "@tsepi/theme";
 import { cn, text } from "@tsepi/theme/recipes";
 import { ArrowLeftRight, Plus, UserPlus, X } from "lucide-react";
@@ -21,6 +21,7 @@ const STATUS_CLASS = {
 
 export function HomePage() {
   const overview = useOverview({ activityLimit: 5 });
+  const t = useT();
   const picker = useRef<HTMLDialogElement>(null);
   const pickerFocus = useRef<GroupFocus>("add");
   const settleRef = useRef<HTMLHeadingElement>(null);
@@ -43,7 +44,7 @@ export function HomePage() {
       >
         <div className="flex flex-col gap-2.5">
           <span id="net-label" className="text-md font-medium text-fg-muted">
-            Net across {net.groupCount} group{net.groupCount === 1 ? "" : "s"}
+            {t("overview.netAcross", { count: net.groupCount })}
           </span>
           <Money cents={net.cents} signed hero size="clamp(48px, 14vw, 72px)" />
           <span
@@ -52,12 +53,11 @@ export function HomePage() {
               STATUS_CLASS[net.status],
             )}
           >
-            {overviewStatusLabel(net.status)}
+            {t(`overview.status.${net.status}`)}
           </span>
           {unpicked > 0 && (
             <span className={text({ variant: "caption" })}>
-              Pick who you are in {unpicked} group{unpicked === 1 ? "" : "s"} to include{" "}
-              {unpicked === 1 ? "it" : "them"}.
+              {t("overview.unpicked", { count: unpicked })}
             </span>
           )}
         </div>
@@ -65,24 +65,28 @@ export function HomePage() {
           <PillButton
             intent="primary"
             icon={Plus}
-            label="Add expense"
+            label={t("home.actions.addExpense")}
             onClick={() => toGroup("add")}
           />
           <PillButton
             icon={ArrowLeftRight}
-            label="Settle up"
+            label={t("home.actions.settleUp")}
             onClick={() => {
               settleRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
               settleRef.current?.focus({ preventScroll: true });
             }}
           />
-          <PillButton icon={UserPlus} label="New group" onClick={() => navigate(href.new)} />
+          <PillButton
+            icon={UserPlus}
+            label={t("home.actions.newGroup")}
+            onClick={() => navigate(href.new)}
+          />
         </div>
       </Glass>
 
       <section aria-labelledby="groups-heading" className="flex flex-col gap-3.5">
         <h2 id="groups-heading" className="text-lg font-bold">
-          Groups
+          {t("home.groups")}
         </h2>
         <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-4">
           {groups.map((g) => (
@@ -96,12 +100,10 @@ export function HomePage() {
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))] items-start gap-4">
         <Glass as="section" aria-labelledby="activity-heading" className="px-5 py-2">
           <h2 id="activity-heading" className="pt-3.5 pb-1.5 text-lg font-bold">
-            Recent activity
+            {t("home.recentActivity")}
           </h2>
           {activity.length === 0 ? (
-            <p className={text({ variant: "muted", class: "pb-4" })}>
-              Nothing yet. Add an expense to a group to see it here.
-            </p>
+            <p className={text({ variant: "muted", class: "pb-4" })}>{t("home.activityEmpty")}</p>
           ) : (
             <ul>
               {activity.map((a, i) => (
@@ -119,18 +121,18 @@ export function HomePage() {
               tabIndex={-1}
               className="scroll-mt-6 text-lg font-bold"
             >
-              To settle
+              {t("home.toSettle")}
             </h2>
             <span className="text-sm text-fg-muted">
-              {toSettle.length} transfer{toSettle.length === 1 ? "" : "s"}
+              {t("home.transfers", { count: toSettle.length })}
             </span>
           </div>
           {toSettle.length === 0 ? (
-            <p className={text({ variant: "muted" })}>Nothing to settle. You're all square.</p>
+            <p className={text({ variant: "muted" })}>{t("home.settleEmpty")}</p>
           ) : (
             <ul className="flex flex-col">
-              {toSettle.map((t) => (
-                <TransferRow key={`${t.groupId}-${t.fromId}-${t.toId}`} transfer={t} />
+              {toSettle.map((s) => (
+                <TransferRow key={`${s.groupId}-${s.fromId}-${s.toId}`} transfer={s} />
               ))}
             </ul>
           )}
@@ -146,11 +148,11 @@ export function HomePage() {
         <Glass strong className="gap-2 p-5 no-backdrop:bg-surface">
           <div className="flex items-center justify-between">
             <h2 id="picker-heading" className="text-lg font-bold">
-              Which group?
+              {t("home.whichGroup")}
             </h2>
             <button
               type="button"
-              aria-label="Close"
+              aria-label={t("common.close")}
               className="flex size-11 items-center justify-center rounded-full hover:bg-glass"
               onClick={() => picker.current?.close()}
             >
@@ -169,7 +171,9 @@ export function HomePage() {
                     {g.initials}
                   </Tile>
                   <span className="flex-1 font-semibold">{g.name}</span>
-                  <span className="text-sm text-fg-muted">{g.memberCount} people</span>
+                  <span className="text-sm text-fg-muted">
+                    {t("group.memberCount", { count: g.memberCount })}
+                  </span>
                 </a>
               </li>
             ))}

@@ -1,5 +1,6 @@
 import { Skia, TextAlign, type SkImage } from "@shopify/react-native-skia";
 import { useTsepi } from "@tsepi/core/react";
+import { useT } from "@tsepi/i18n";
 import { AccessibilityInfo } from "react-native";
 import { CannonConfetti } from "react-native-fast-confetti";
 
@@ -29,6 +30,7 @@ function emojiTexture(emoji: string): SkImage | null {
 
 export function AllSquareCelebration() {
   const allSquare = useTsepi((s) => s.allSquare);
+  const t = useT();
 
   if (!allSquare) return null;
 
@@ -37,7 +39,7 @@ export function AllSquareCelebration() {
 
   if (!money || !moneyBag) return null;
 
-  const announcement = `Everyone's settled up in ${allSquare.groupName}`;
+  const announcement = t("settlement.celebration", { group: allSquare.groupName });
   return (
     <CannonConfetti
       key={allSquare.count}

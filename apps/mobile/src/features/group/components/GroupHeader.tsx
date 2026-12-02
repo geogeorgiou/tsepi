@@ -4,12 +4,12 @@ import {
   formatMoney,
   rankCategories,
   shareText,
-  spokenShare,
   type Group,
   type GroupSummary,
   type Id,
 } from "@tsepi/core";
 import { useTsepiActions } from "@tsepi/core/react";
+import { type Party, Trans, useCategoryLabel, useT } from "@tsepi/i18n";
 import { swatchAt } from "@tsepi/theme";
 import { balanceTone, cn, row, text } from "@tsepi/theme/recipes";
 import { ChevronLeft, Ellipsis } from "lucide-react-native";
@@ -31,13 +31,17 @@ const TONE = { positive: "text-positive", negative: "text-negative", settled: "t
 export interface GroupHeaderProps {
   group: Group;
   summary: GroupSummary;
-  who: (id: Id, subject?: boolean) => string;
+  who: (id: Id) => Party;
   onBack: () => void;
   onOptions: () => void;
 }
 
 export function GroupHeader({ group, summary, who, onBack, onOptions }: GroupHeaderProps) {
   const actions = useTsepiActions();
+  const t = useT();
+  const categoryLabel = useCategoryLabel();
+  const spokenShare = (c: { percent: number; tiny: boolean }) =>
+    c.tiny ? t("category.spokenShareTiny") : t("category.spokenShare", { percent: c.percent });
   const cur = group.currency;
   const categorySwatch = (c: string) => swatchAt(categorySwatchIndex(group, c));
   const mine = summary.members.find((m) => m.member.id === group.meId);
@@ -47,7 +51,7 @@ export function GroupHeader({ group, summary, who, onBack, onOptions }: GroupHea
 
   const memberCards = summary.members.map((m) => {
     const tone = balanceTone(m.balanceCents);
-    const word = balanceWord(m.balanceCents, m.member.id === group.meId);
+    const word = t(`balance.${balanceWord(m.balanceCents, m.member.id === group.meId)}`);
     return (
       <Glass
         key={m.member.id}
@@ -56,10 +60,13 @@ export function GroupHeader({ group, summary, who, onBack, onOptions }: GroupHea
       >
         <Avatar name={m.member.name} className="size-7" />
         <Text className="text-sm font-semibold text-fg" numberOfLines={1}>
-          {who(m.member.id)}
+          {who(m.member.id) ?? t("common.you")}
         </Text>
         <Text className={text({ variant: "caption" })} numberOfLines={1}>
-          paid <Money cents={m.paidCents} currency={cur} />
+          <Trans
+            i18nKey="group.memberPaid"
+            components={{ amount: <Money cents={m.paidCents} currency={cur} /> }}
+          />
         </Text>
         <View>
           <Money
@@ -77,38 +84,47 @@ export function GroupHeader({ group, summary, who, onBack, onOptions }: GroupHea
   return (
     <View className="gap-4 pb-4">
       <View className="flex-row items-center justify-between">
-        <IconButton icon={ChevronLeft} label="Back to home" onPress={onBack} />
+        <IconButton icon={ChevronLeft} label={t("group.back")} onPress={onBack} />
         <AvatarStack members={group.members} />
-        <IconButton icon={Ellipsis} label="Group options" onPress={onOptions} />
+        <IconButton icon={Ellipsis} label={t("group.options")} onPress={onOptions} />
       </View>
 
       <View className="gap-1 px-1 pt-2 pb-1">
         <Text className={text({ variant: "label" })}>
-          {group.name} · {expenseCount} expense{expenseCount === 1 ? "" : "s"}
+          {group.name} · {t("group.expenseCount", { count: expenseCount })}
         </Text>
         <Money cents={summary.totalCents} currency={cur} hero size={48} />
         {mine && (
           <View className={row({ wrap: true, class: "mt-2.5" })}>
             {mine.balanceCents === 0 ? (
               <View className={cn(pill, "border border-glass-border")}>
-                <Text className="text-sm font-bold text-fg-muted">You're all settled</Text>
+                <Text className="text-sm font-bold text-fg-muted">{t("group.mine.settled")}</Text>
               </View>
             ) : mine.balanceCents > 0 ? (
               <View className={cn(pill, "bg-positive-soft")}>
                 <Text className="text-sm font-bold text-positive">
-                  You get back <Money cents={mine.balanceCents} currency={cur} />
+                  <Trans
+                    i18nKey="group.mine.getBack"
+                    components={{ amount: <Money cents={mine.balanceCents} currency={cur} /> }}
+                  />
                 </Text>
               </View>
             ) : (
               <View className={cn(pill, "border border-glass-border")}>
                 <Text className="text-sm font-bold text-negative">
-                  You owe <Money cents={-mine.balanceCents} currency={cur} />
+                  <Trans
+                    i18nKey="group.mine.owe"
+                    components={{ amount: <Money cents={-mine.balanceCents} currency={cur} /> }}
+                  />
                 </Text>
               </View>
             )}
             <View className={cn(pill, "border border-glass-border bg-glass")}>
               <Text className="text-sm font-semibold text-fg">
-                Your share <Money cents={mine.shareCents} currency={cur} />
+                <Trans
+                  i18nKey="group.mine.share"
+                  components={{ amount: <Money cents={mine.shareCents} currency={cur} /> }}
+                />
               </Text>
             </View>
           </View>
@@ -117,8 +133,8 @@ export function GroupHeader({ group, summary, who, onBack, onOptions }: GroupHea
 
       {!mine && group.members.length > 0 && (
         <Card>
-          <H2>Who are you in this group?</H2>
-          <Muted>Pick yourself so balances read “you get back” and “you owe”.</Muted>
+          <H2>{t("group.whoAreYou.title")}</H2>
+          <Muted>{t("group.whoAreYou.body")}</Muted>
           <View className={row({ wrap: true })}>
             {group.members.map((m) => (
               <Chip key={m.id} label={m.name} onPress={() => actions.setMe(group.id, m.id)} />
@@ -143,9 +159,9 @@ export function GroupHeader({ group, summary, who, onBack, onOptions }: GroupHea
       {group.trackCategories && categories.length > 0 && (
         <Glass className="gap-3 p-4">
           <View className={row({ between: true })}>
-            <H2>Where it went</H2>
+            <H2>{t("group.categories.title")}</H2>
             <Text className={text({ variant: "caption" })}>
-              {categories.length} categor{categories.length === 1 ? "y" : "ies"}
+              {t("group.categories.count", { count: categories.length })}
             </Text>
           </View>
           <View>
@@ -153,7 +169,7 @@ export function GroupHeader({ group, summary, who, onBack, onOptions }: GroupHea
               <View
                 key={c.category}
                 accessible
-                accessibilityLabel={`${c.category}, ${spokenShare(c)}, ${formatMoney(c.totalCents, cur)}`}
+                accessibilityLabel={`${categoryLabel(c.category)}, ${spokenShare(c)}, ${formatMoney(c.totalCents, cur)}`}
                 className={cn(
                   "flex-row items-center gap-3 py-2.5",
                   i > 0 && "border-t border-glass-divider",
@@ -163,7 +179,9 @@ export function GroupHeader({ group, summary, who, onBack, onOptions }: GroupHea
                 <View className="flex-1 gap-[7px]">
                   <View className="flex-row items-baseline justify-between gap-3">
                     <Text className="flex-1" numberOfLines={1}>
-                      <Text className="text-[15px] font-semibold text-fg">{c.category}</Text>
+                      <Text className="text-[15px] font-semibold text-fg">
+                        {categoryLabel(c.category)}
+                      </Text>
                       <Text className="text-[13px] font-medium text-fg-muted">
                         {" "}
                         · {shareText(c)}

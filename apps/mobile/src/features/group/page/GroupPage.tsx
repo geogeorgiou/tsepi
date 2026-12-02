@@ -1,5 +1,6 @@
 import { type Id } from "@tsepi/core";
 import { useTsepiActions, useGroup } from "@tsepi/core/react";
+import { useT, useTransferText } from "@tsepi/i18n";
 import { cn, text } from "@tsepi/theme/recipes";
 import { ArrowLeftRight, Plus, Trash2, Users } from "lucide-react-native";
 import { useState } from "react";
@@ -20,12 +21,12 @@ import { People } from "../components/People";
 
 type SheetKind = "add" | "settle" | "options" | "people";
 
-const SHEET_TITLE: Record<SheetKind, string> = {
-  add: "Add expense",
-  settle: "Settle up",
-  options: "Group options",
-  people: "People",
-};
+const SHEET_TITLE = {
+  add: "group.addExpense",
+  settle: "group.settleUp",
+  options: "group.options",
+  people: "group.people",
+} as const satisfies Record<SheetKind, string>;
 
 export interface GroupPageProps {
   groupId: string;
@@ -38,6 +39,8 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
   const { group, summary } = useGroup(groupId);
   const palette = usePalette();
   const bar = useFloatingBar();
+  const t = useT();
+  const transfer = useTransferText();
 
   const [sheetContent, setSheetContent] = useState<SheetKind>(intent ?? "add");
   const [open, setOpen] = useState(intent !== undefined);
@@ -50,8 +53,7 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
   };
   const cur = group.currency;
   const nameOf = (id: Id) => group.members.find((m) => m.id === id)?.name ?? "?";
-  const who = (id: Id, subject = true) =>
-    id === group.meId ? (subject ? "You" : "you") : nameOf(id);
+  const who = (id: Id) => (id === group.meId ? null : nameOf(id));
   const expenseTotal = group.expenses.length;
 
   return (
@@ -84,13 +86,13 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
         }
         ListEmptyComponent={
           <View className={listSurface(0, 1)}>
-            <Muted className="py-4">Nothing yet. Tap Add expense to log the first one.</Muted>
+            <Muted className="py-4">{t("group.emptyTap")}</Muted>
           </View>
         }
         ListFooterComponent={
           expenseTotal > 0 ? (
             <Text className={text({ variant: "caption", class: "mt-2 px-1" })}>
-              Long-press an expense to delete it.
+              {t("group.longPressHint")}
             </Text>
           ) : undefined
         }
@@ -104,7 +106,7 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
         >
           <Glass strong radius="full" className="h-14 flex-row items-center justify-center gap-2">
             <ArrowLeftRight size={20} strokeWidth={2.4} color={palette.fg} />
-            <Text className="text-md font-semibold text-fg">Settle up</Text>
+            <Text className="text-md font-semibold text-fg">{t("group.settleUp")}</Text>
           </Glass>
         </Pressable>
         <Pressable
@@ -113,22 +115,22 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
           className="h-14 flex-1 flex-row items-center justify-center gap-2 rounded-full bg-primary active:opacity-85"
         >
           <Plus size={20} strokeWidth={2.6} color={palette.onPrimary} />
-          <Text className="text-md font-bold text-on-primary">Add expense</Text>
+          <Text className="text-md font-bold text-on-primary">{t("group.addExpense")}</Text>
         </Pressable>
       </View>
 
-      <Sheet open={open} title={SHEET_TITLE[sheetContent]} onClose={() => setOpen(false)}>
+      <Sheet open={open} title={t(SHEET_TITLE[sheetContent])} onClose={() => setOpen(false)}>
         {sheetContent === "add" && <AddExpense group={group} onAdded={() => setOpen(false)} />}
 
         {sheetContent === "settle" &&
           (summary.settlements.length === 0 ? (
-            <Muted>Everyone is square.</Muted>
+            <Muted>{t("settlement.everyoneSquare")}</Muted>
           ) : (
             <View>
               {summary.settlements.map((s, i) => {
                 const toMe = s.to === group.meId;
                 const fromMe = s.from === group.meId;
-                const phrase = `${who(s.from)} ${fromMe ? "pay" : "pays"} ${who(s.to, false)}`;
+                const phrase = transfer("pays", who(s.from), who(s.to));
                 return (
                   <TransferRow
                     key={`${s.from}-${s.to}`}
@@ -167,13 +169,17 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
               className="min-h-14 flex-row items-center gap-3 active:opacity-80"
             >
               <Users size={20} strokeWidth={2.4} color={palette.fg} />
-              <Text className={text({ variant: "strong", class: "flex-1" })}>People</Text>
+              <Text className={text({ variant: "strong", class: "flex-1" })}>
+                {t("group.people")}
+              </Text>
               <Muted>{group.members.length}</Muted>
             </Pressable>
             <View className="min-h-14 flex-row items-center gap-3 border-t border-glass-divider">
-              <Text className={text({ variant: "strong", class: "flex-1" })}>Track categories</Text>
+              <Text className={text({ variant: "strong", class: "flex-1" })}>
+                {t("group.trackCategories")}
+              </Text>
               <Switch
-                accessibilityLabel="Track categories"
+                accessibilityLabel={t("group.trackCategories")}
                 value={group.trackCategories}
                 onValueChange={(enabled) => actions.setTrackCategories(groupId, enabled)}
                 trackColorOnClassName="accent-primary"
@@ -183,23 +189,29 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
             <Pressable
               accessibilityRole="button"
               onPress={() =>
-                Alert.alert(`Delete "${group.name}"?`, "This can't be undone.", [
-                  { text: "Cancel", style: "cancel" },
-                  {
-                    text: "Delete",
-                    style: "destructive",
-                    onPress: () => {
-                      setOpen(false);
-                      actions.deleteGroup(groupId);
-                      onBack();
+                Alert.alert(
+                  t("group.deleteConfirm", { name: group.name }),
+                  t("group.deleteWarning"),
+                  [
+                    { text: t("common.cancel"), style: "cancel" },
+                    {
+                      text: t("common.delete"),
+                      style: "destructive",
+                      onPress: () => {
+                        setOpen(false);
+                        actions.deleteGroup(groupId);
+                        onBack();
+                      },
                     },
-                  },
-                ])
+                  ],
+                )
               }
               className="min-h-14 flex-row items-center gap-3 border-t border-glass-divider active:opacity-80"
             >
               <Trash2 size={20} strokeWidth={2.4} color={palette.danger} />
-              <Text className="flex-1 text-md font-semibold text-danger">Delete group</Text>
+              <Text className="flex-1 text-md font-semibold text-danger">
+                {t("group.deleteGroup")}
+              </Text>
             </Pressable>
           </View>
         )}

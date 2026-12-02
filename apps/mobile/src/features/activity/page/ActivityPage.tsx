@@ -1,4 +1,5 @@
 import { useOverview } from "@tsepi/core/react";
+import { useT } from "@tsepi/i18n";
 import { View } from "react-native";
 import { ActivityRow } from "#shared/components/ActivityRow";
 import { Muted } from "#shared/components/Muted";
@@ -11,9 +12,10 @@ export interface ActivityPageProps {
 
 export function ActivityPage({ onOpen }: ActivityPageProps) {
   const { activity } = useOverview({ activityLimit: Infinity });
+  const t = useT();
   return (
     <TabList
-      title="Activity"
+      title={t("activity.title")}
       data={activity}
       keyExtractor={(a) => a.id}
       renderItem={({ item, index }) => (
@@ -21,9 +23,7 @@ export function ActivityPage({ onOpen }: ActivityPageProps) {
           <ActivityRow item={item} first={index === 0} onPress={() => onOpen(item.groupId)} />
         </View>
       )}
-      ListEmptyComponent={
-        <Muted>Nothing yet. Expenses and settlements from every group show up here.</Muted>
-      }
+      ListEmptyComponent={<Muted>{t("activity.empty")}</Muted>}
     />
   );
 }

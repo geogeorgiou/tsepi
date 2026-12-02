@@ -111,7 +111,7 @@ describe("HomePage", () => {
     expect(within(settle).getByText("You pay Dana")).toBeInTheDocument();
 
     await user.click(
-      within(settle).getByRole("button", { name: "Mark as paid: you pay Dana, Flat" }),
+      within(settle).getByRole("button", { name: "Mark as paid: You pay Dana, Flat" }),
     );
     expect(within(settle).queryByText("You pay Dana")).not.toBeInTheDocument();
     expect(within(settle).getByText("2 transfers")).toBeInTheDocument();

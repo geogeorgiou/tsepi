@@ -1,16 +1,16 @@
 import { z } from "zod";
-import type { Group } from "../types";
+import type { FormErrorCode, Group } from "../types";
 import { CURRENCIES } from "./money";
 
 export const GROUP_ERRORS = {
-  name: "Name the group",
-  currency: "Pick a currency",
-} as const;
+  name: "groupNameRequired",
+  currency: "currencyRequired",
+} as const satisfies Record<string, FormErrorCode>;
 
 export const MEMBER_ERRORS = {
-  name: "Enter a name",
-  duplicate: "Already in the group",
-} as const;
+  name: "memberNameRequired",
+  duplicate: "memberDuplicate",
+} as const satisfies Record<string, FormErrorCode>;
 
 export const cleanName = (s: string) => s.trim().replace(/\s+/g, " ");
 

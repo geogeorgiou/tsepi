@@ -11,6 +11,7 @@ import { TsepiProvider, type StorageAdapter } from "@tsepi/core/react";
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
+import { LanguageProvider } from "#shared/components/LanguageProvider";
 
 export type SeedDispatch = (action: Action) => AppState;
 
@@ -19,9 +20,13 @@ const readEnvelope = (raw: string): AppState =>
 
 export function renderWithTsepi(
   ui: ReactElement,
-  { seed }: { seed?: (dispatch: SeedDispatch) => void } = {},
+  {
+    seed,
+    language = "en",
+  }: { seed?: (dispatch: SeedDispatch) => void; language?: string | null } = {},
 ) {
   let state: AppState = initialState;
+  if (language) state = reducer(state, { type: "setLanguage", language });
   seed?.((action) => (state = reducer(state, action)));
 
   let stored = JSON.stringify({ state, version: STORAGE_VERSION } satisfies PersistedEnvelope);
@@ -34,7 +39,11 @@ export function renderWithTsepi(
 
   const user = userEvent.setup();
   const result = render(ui, {
-    wrapper: ({ children }) => <TsepiProvider storage={storage}>{children}</TsepiProvider>,
+    wrapper: ({ children }) => (
+      <TsepiProvider storage={storage}>
+        <LanguageProvider>{children}</LanguageProvider>
+      </TsepiProvider>
+    ),
   });
   return { ...result, user, state, saved: () => readEnvelope(stored) };
 }

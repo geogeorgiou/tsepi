@@ -1,5 +1,6 @@
 import { balanceWord, categorySwatchIndex, rankCategories, shareText, type Id } from "@tsepi/core";
 import { useTsepiActions, useGroup } from "@tsepi/core/react";
+import { Trans, useCategoryLabel, useT, useTransferText } from "@tsepi/i18n";
 import { swatchAt } from "@tsepi/theme";
 import { cn, row, text } from "@tsepi/theme/recipes";
 import { ArrowLeftRight, ChevronLeft, Plus } from "lucide-react";
@@ -32,6 +33,9 @@ export interface GroupPageProps {
 
 export function GroupPage({ groupId, focus }: GroupPageProps) {
   const actions = useTsepiActions();
+  const t = useT();
+  const categoryLabel = useCategoryLabel();
+  const transfer = useTransferText();
   const { group, summary } = useGroup(groupId);
 
   useEffect(() => {
@@ -42,8 +46,7 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
 
   const cur = group.currency;
   const nameOf = (id: Id) => group.members.find((m) => m.id === id)?.name ?? "?";
-  const who = (id: Id, subject = true) =>
-    id === group.meId ? (subject ? "You" : "you") : nameOf(id);
+  const who = (id: Id) => (id === group.meId ? null : nameOf(id));
   const mine = summary.members.find((m) => m.member.id === group.meId);
   const setMe = (memberId: Id) => actions.setMe(groupId, memberId);
   const spending = group.expenses.filter((e) => e.kind !== "settlement").length;
@@ -55,7 +58,7 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
     <div className="mx-auto grid w-full max-w-[720px] items-start gap-4 @min-[960px]:max-w-none @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] @min-[960px]:gap-6">
       <div className="flex min-w-0 flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
-          <a href={href.home} aria-label="Back to home" className="shrink-0 rounded-full">
+          <a href={href.home} aria-label={t("group.back")} className="shrink-0 rounded-full">
             <Glass radius="full" className="size-11 items-center justify-center">
               <ChevronLeft size={20} strokeWidth={2.4} aria-hidden="true" />
             </Glass>
@@ -66,7 +69,7 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
 
         <div className="flex flex-col gap-1 px-1 pt-2 pb-1">
           <h1 className="text-sm font-medium text-fg-muted">
-            {group.name} · {spending} expense{spending === 1 ? "" : "s"}
+            {group.name} · {t("group.expenseCount", { count: spending })}
           </h1>
           <Money cents={summary.totalCents} currency={cur} hero size="clamp(44px, 11vw, 56px)" />
           {mine && (
@@ -78,11 +81,14 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
                     "border border-glass-border bg-glass font-bold text-fg-muted",
                   )}
                 >
-                  You're all settled
+                  {t("group.mine.settled")}
                 </span>
               ) : mine.balanceCents > 0 ? (
                 <span className={cn(pill, "bg-positive-soft font-bold text-positive")}>
-                  You get back <Money cents={mine.balanceCents} currency={cur} />
+                  <Trans
+                    i18nKey="group.mine.getBack"
+                    components={{ amount: <Money cents={mine.balanceCents} currency={cur} /> }}
+                  />
                 </span>
               ) : (
                 <span
@@ -91,11 +97,17 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
                     "border border-glass-border bg-glass font-bold text-negative",
                   )}
                 >
-                  You owe <Money cents={-mine.balanceCents} currency={cur} />
+                  <Trans
+                    i18nKey="group.mine.owe"
+                    components={{ amount: <Money cents={-mine.balanceCents} currency={cur} /> }}
+                  />
                 </span>
               )}
               <span className={cn(pill, "border border-glass-border bg-glass font-semibold")}>
-                Your share <Money cents={mine.shareCents} currency={cur} />
+                <Trans
+                  i18nKey="group.mine.share"
+                  components={{ amount: <Money cents={mine.shareCents} currency={cur} /> }}
+                />
               </span>
             </div>
           )}
@@ -104,14 +116,14 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
         <div className="flex gap-2.5 @min-[960px]:hidden">
           <PillButton
             icon={ArrowLeftRight}
-            label="Settle up"
+            label={t("group.settleUp")}
             className="h-14 flex-1 text-md"
             onClick={() => reveal(SETTLE_ID)}
           />
           <PillButton
             intent="primary"
             icon={Plus}
-            label="Add expense"
+            label={t("group.addExpense")}
             className="h-14 flex-1 text-md"
             onClick={() => reveal(ADD_ID)}
           />
@@ -119,10 +131,8 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
 
         {!mine && group.members.length > 0 && (
           <Glass as="section" className="gap-2 p-4">
-            <h2 className="text-md font-bold">Who are you in this group?</h2>
-            <p className={text({ variant: "muted" })}>
-              Pick yourself so balances read “you get back” and “you owe”.
-            </p>
+            <h2 className="text-md font-bold">{t("group.whoAreYou.title")}</h2>
+            <p className={text({ variant: "muted" })}>{t("group.whoAreYou.body")}</p>
             <div className={row({ wrap: true })}>
               {group.members.map((m) => (
                 <Chip key={m.id} label={m.name} onClick={() => setMe(m.id)} />
@@ -131,16 +141,24 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
           </Glass>
         )}
 
-        <ul aria-label="Balances" className="-mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1">
+        <ul
+          aria-label={t("group.balances")}
+          className="-mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1"
+        >
           {summary.members.map((m) => {
-            const word = balanceWord(m.balanceCents, m.member.id === group.meId);
+            const word = t(`balance.${balanceWord(m.balanceCents, m.member.id === group.meId)}`);
             return (
               <li key={m.member.id} className="flex w-[calc((100%-20px)/3)] shrink-0 snap-start">
                 <Glass radius="lg" className="min-w-0 flex-1 gap-1.5 p-3">
                   <Avatar name={m.member.name} size={28} />
-                  <span className="truncate text-sm font-semibold">{who(m.member.id)}</span>
+                  <span className="truncate text-sm font-semibold">
+                    {who(m.member.id) ?? t("common.you")}
+                  </span>
                   <span className="truncate text-xs text-fg-muted">
-                    paid <Money cents={m.paidCents} currency={cur} />
+                    <Trans
+                      i18nKey="group.memberPaid"
+                      components={{ amount: <Money cents={m.paidCents} currency={cur} /> }}
+                    />
                   </span>
                   <span className="flex flex-col">
                     <span className="text-xs text-fg-muted">{word}</span>
@@ -159,10 +177,10 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
 
         {showCategories && (
           <Card
-            title="Where it went"
-            aside={`${categories.length} categor${categories.length === 1 ? "y" : "ies"}`}
+            title={t("group.categories.title")}
+            aside={t("group.categories.count", { count: categories.length })}
           >
-            <ul aria-label="Spending by category" className="flex flex-col">
+            <ul aria-label={t("group.categories.label")} className="flex flex-col">
               {categories.map((c, i) => (
                 <li
                   key={c.category}
@@ -175,7 +193,9 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
                   <div className="flex min-w-0 flex-1 flex-col gap-[7px]">
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="min-w-0 truncate">
-                        <span className="text-[15px] font-semibold text-fg">{c.category}</span>{" "}
+                        <span className="text-[15px] font-semibold text-fg">
+                          {categoryLabel(c.category)}
+                        </span>{" "}
                         <span className="text-[13px] font-medium text-fg-muted">
                           · {shareText(c)}
                         </span>
@@ -204,12 +224,10 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
 
         <Glass as="section" aria-labelledby="expenses-heading" className="px-4 py-1">
           <h2 id="expenses-heading" className="sr-only">
-            Expenses
+            {t("group.expenses")}
           </h2>
           {group.expenses.length === 0 ? (
-            <p className={text({ variant: "muted", class: "py-4" })}>
-              Nothing yet. Add the first expense.
-            </p>
+            <p className={text({ variant: "muted", class: "py-4" })}>{t("group.empty")}</p>
           ) : (
             <ul>
               {group.expenses.map((e, i) => (
@@ -230,15 +248,15 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
       <div className="flex min-w-0 flex-col gap-4">
         <AddExpense group={group} />
 
-        <Card id={SETTLE_ID} title="Settle up" className="scroll-mt-6">
+        <Card id={SETTLE_ID} title={t("group.settleUp")} className="scroll-mt-6">
           {summary.settlements.length === 0 ? (
-            <p className={text({ variant: "muted" })}>Everyone is square.</p>
+            <p className={text({ variant: "muted" })}>{t("settlement.everyoneSquare")}</p>
           ) : (
             <ul className="flex flex-col">
               {summary.settlements.map((s) => {
                 const toMe = s.to === group.meId;
                 const fromMe = s.from === group.meId;
-                const phrase = `${who(s.from)} ${fromMe ? "pay" : "pays"} ${who(s.to, false)}`;
+                const phrase = transfer("pays", who(s.from), who(s.to));
                 return (
                   <li
                     key={`${s.from}-${s.to}`}
@@ -257,10 +275,10 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
                     />
                     <Button
                       className="ml-auto rounded-full border-primary/40 bg-transparent px-4 text-sm text-primary hover:bg-nav-active"
-                      aria-label={`Mark as paid: ${phrase}`}
+                      aria-label={t("settlement.markPaidLabel", { phrase })}
                       onClick={() => actions.recordSettlement(groupId, s)}
                     >
-                      Mark as paid
+                      {t("settlement.markPaid")}
                     </Button>
                   </li>
                 );

@@ -43,18 +43,21 @@ a transfer records a settlement for it.
 
 **Balance word**
 The word shown next to a signed balance so colour is never the only cue: "get back" / "owe" for me, "gets back" /
-"owes" for anyone else, "settled" at zero (`balanceWord`).
+"owes" for anyone else, "settled" at zero. `balanceWord` returns the code (`getBack`, `owe`, `getsBack`, `owes`,
+`settled`) and the apps translate it.
 
 **Overview net**
 My net summed across groups, shown as "Net across N groups". It covers only EUR groups that have "me" set, because
-currencies are never added together (ADR 0001). Its status is "You're owed overall", "You owe overall" or "All
-settled".
+currencies are never added together (ADR 0001). Its status code is `owed`, `owes` or `settled`, shown as
+"You're owed overall", "You owe overall" or "All settled".
 
 **Category**
-An optional label on an expense, used when the group tracks categories. Each group starts with Food, Supermarket
-and Gas. Choosing "Other…" reveals a free-text field, and a custom entry is remembered in the group's list.
-Expenses without a category are grouped as "Misc" in the breakdown. In the expense list each category shows an
-emoji (`categoryEmoji`): 🍽️ Food, 🛒 Supermarket, ⛽ Gas, 🏷️ any custom category, 🧾 no category.
+An optional label on an expense, used when the group tracks categories. Each group starts with the built-in
+categories Food, Supermarket and Gas, saved as the ids `food`, `supermarket` and `gas` and translated on display.
+Choosing "Other…" (`other`) reveals a free-text field, and a custom entry is remembered in the group's list as
+typed; one that matches a built-in id in any casing is saved as that id. Expenses without a category are grouped as
+"Misc" (`misc`) in the breakdown. In the expense list each category shows an emoji (`categoryEmoji`): 🍽️ Food,
+🛒 Supermarket, ⛽ Gas, 🏷️ any custom category, 🧾 no category.
 
 **Swatch**
 A colour from the theme's rotating palette, used for avatars, group tiles and categories. Members get a stable

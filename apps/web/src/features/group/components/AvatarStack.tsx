@@ -1,11 +1,17 @@
 import { avatarStack, type Member } from "@tsepi/core";
+import { useT } from "@tsepi/i18n";
 import { cn } from "@tsepi/theme/recipes";
 import { Avatar } from "#shared/components/Avatar";
 
 export function AvatarStack({ members }: { members: Member[] }) {
+  const t = useT();
   const { shown, hiddenCount } = avatarStack(members);
   return (
-    <div className="relative flex" aria-label={`${members.length} people`} role="img">
+    <div
+      className="relative flex"
+      aria-label={t("group.memberCount", { count: members.length })}
+      role="img"
+    >
       {shown.map((m, i) => (
         <Avatar
           key={m.id}

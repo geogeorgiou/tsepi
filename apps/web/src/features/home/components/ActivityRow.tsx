@@ -1,4 +1,5 @@
 import type { ActivityItem } from "@tsepi/core";
+import { useT, useTransferText } from "@tsepi/i18n";
 import { cn } from "@tsepi/theme/recipes";
 import { Avatar } from "#shared/components/Avatar";
 import { Money } from "#shared/components/Money";
@@ -6,7 +7,9 @@ import { href } from "#shared/utils/routes";
 import { amountTone } from "../utils/amountTone";
 
 export function ActivityRow({ item: a, first }: { item: ActivityItem; first: boolean }) {
-  const payer = a.paidByMe ? "You" : a.paidByName;
+  const t = useT();
+  const transfer = useTransferText();
+  const paid = a.paidByMe ? t("expense.youPaid") : t("expense.paid", { name: a.paidByName });
   const settlement = a.kind === "settlement";
   const mine = a.mySignedCents;
   return (
@@ -17,10 +20,12 @@ export function ActivityRow({ item: a, first }: { item: ActivityItem; first: boo
         className="flex min-h-11 min-w-0 flex-1 flex-col justify-center gap-0.5"
       >
         <span className="truncate text-md font-semibold">
-          {settlement ? `${payer} paid ${a.toMe ? "you" : (a.toName ?? "?")}` : a.description}
+          {settlement
+            ? transfer("paid", a.paidByMe ? null : a.paidByName, a.toMe ? null : (a.toName ?? "?"))
+            : a.description || t("expense.fallbackDescription")}
         </span>
         <span className="truncate text-sm text-fg-muted">
-          {settlement ? "Settlement" : `${payer} paid`} · {a.groupName}
+          {settlement ? t("settlement.label") : paid} · {a.groupName}
         </span>
       </a>
       <Money

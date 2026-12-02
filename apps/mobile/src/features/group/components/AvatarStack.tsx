@@ -1,12 +1,18 @@
 import { avatarStack, type Member } from "@tsepi/core";
+import { useT } from "@tsepi/i18n";
 import { cn } from "@tsepi/theme/recipes";
 import { Text, View } from "react-native";
 import { Avatar } from "#shared/components/Avatar";
 
 export function AvatarStack({ members }: { members: Member[] }) {
+  const t = useT();
   const { shown, hiddenCount } = avatarStack(members);
   return (
-    <View className="relative flex-row" accessible accessibilityLabel={`${members.length} people`}>
+    <View
+      className="relative flex-row"
+      accessible
+      accessibilityLabel={t("group.memberCount", { count: members.length })}
+    >
       {shown.map((m, i) => (
         <Avatar
           key={m.id}

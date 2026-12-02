@@ -20,9 +20,11 @@ function memory(initial: string | null = null, { async = false } = {}) {
 }
 
 const appState = (store: ReturnType<typeof createTsepiStore>): AppState => {
-  const { version, groups } = store.getState();
-  return { version, groups };
+  const { version, groups, language } = store.getState();
+  return { version, groups, language };
 };
+
+const asV1 = ({ groups }: AppState) => ({ version: 1, groups });
 
 const twoGroups = (): AppState => {
   let s = reducer(initialState, {
@@ -122,6 +124,10 @@ describe("createTsepiStore actions", () => {
       (x) => x.deleteGroup(g.id),
       () => ({ type: "deleteGroup", groupId: g.id }),
     );
+    step(
+      (x) => x.setLanguage("el"),
+      () => ({ type: "setLanguage", language: "el" }),
+    );
   });
 
   it("createGroup returns the id it made", () => {
@@ -210,10 +216,11 @@ describe("createTsepiStore actions", () => {
 });
 
 describe("createTsepiStore persistence", () => {
-  it("saves only version and groups in a persist envelope, and loads them back", () => {
+  it("saves only version, groups and language in a persist envelope, and loads them back", () => {
     const storage = memory();
     const first = createTsepiStore(storage.adapter);
     first.getState().actions.createGroup("Lisbon", ["Ana", "Ben"]);
+    first.getState().actions.setLanguage("el");
 
     expect(storage.saved()).toEqual({ state: appState(first), version: STORAGE_VERSION });
 
@@ -222,7 +229,7 @@ describe("createTsepiStore persistence", () => {
   });
 
   it("loads old bare-AppState data, adds default categories and rewrites it as an envelope", () => {
-    const old = twoGroups();
+    const old = asV1(twoGroups());
     old.groups[1]!.categories = ["Food", "Ski pass"];
     const storage = memory(JSON.stringify(old));
 
@@ -230,11 +237,12 @@ describe("createTsepiStore persistence", () => {
 
     expect(store.getState().groups.map((g) => g.id)).toEqual(["flat", "lisbon"]);
     expect(store.getState().groups[1]!.categories).toEqual([
-      "Food",
+      "food",
       "Ski pass",
-      "Supermarket",
-      "Gas",
+      "supermarket",
+      "gas",
     ]);
+    expect(store.getState().language).toBeNull();
     expect(storage.saved()).toEqual({ state: appState(store), version: STORAGE_VERSION });
   });
 
@@ -244,13 +252,27 @@ describe("createTsepiStore persistence", () => {
     const store = createTsepiStore(
       memory(JSON.stringify({ state, version: STORAGE_VERSION })).adapter,
     );
-    expect(store.getState().groups[0]!.categories).toEqual(["Food", "Supermarket", "Gas"]);
+    expect(store.getState().groups[0]!.categories).toEqual(["food", "supermarket", "gas"]);
+  });
+
+  it("migrates a version 1 envelope: built-in names become ids, the language is unset", () => {
+    const old = asV1(twoGroups());
+    old.groups[0]!.categories = ["Food", "Supermarket", "Gas", "Ski pass"];
+    const store = createTsepiStore(memory(JSON.stringify({ state: old, version: 1 })).adapter);
+    expect(store.getState().version).toBe(2);
+    expect(store.getState().language).toBeNull();
+    expect(store.getState().groups[0]!.categories).toEqual([
+      "food",
+      "supermarket",
+      "gas",
+      "Ski pass",
+    ]);
   });
 
   it.each([
     ["broken JSON", "{not json"],
     ["a bare value", "42"],
-    ["old data with the wrong version", JSON.stringify({ version: 2, groups: [] })],
+    ["old data with the wrong version", JSON.stringify({ version: 3, groups: [] })],
     ["old data without groups", JSON.stringify({ version: 1 })],
     ["an envelope with bad state", JSON.stringify({ state: { version: 1 }, version: 1 })],
     [

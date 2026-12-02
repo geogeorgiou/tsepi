@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useTsepiActions } from "#shared/hooks/useTsepi";
 import type { FormState, Group, Id } from "#shared/types";
+import { OTHER_CATEGORY } from "#shared/utils/category";
 import { EXPENSE_ERRORS, MIN_SPLIT, expenseSchema } from "#shared/utils/expense";
 import { parseAmountToCents } from "#shared/utils/money";
-import { OTHER_CATEGORY } from "#shared/utils/store";
+import { toFormError } from "#shared/utils/formError";
 
 export interface ExpenseFields {
   description: string;
@@ -29,7 +30,11 @@ export type ExpenseForm = FormState<ExpenseFields, ExpenseSetters> & {
   perPersonCents: number;
 };
 
-export function useExpenseForm(group: Group): ExpenseForm {
+export interface ExpenseFormOptions {
+  categoryId?: (typed: string) => string;
+}
+
+export function useExpenseForm(group: Group, { categoryId }: ExpenseFormOptions = {}): ExpenseForm {
   const { addExpense } = useTsepiActions();
   const memberIds = group.members.map((m) => m.id);
 
@@ -51,8 +56,13 @@ export function useExpenseForm(group: Group): ExpenseForm {
     });
 
   const amountCents = parseAmountToCents(amount);
+  const typedCategory = customCategory.trim();
   const resolvedCategory =
-    category === OTHER_CATEGORY ? customCategory.trim() || OTHER_CATEGORY : category;
+    category !== OTHER_CATEGORY
+      ? category
+      : typedCategory
+        ? (categoryId?.(typedCategory) ?? typedCategory)
+        : OTHER_CATEGORY;
 
   const parsed = expenseSchema(memberIds).safeParse({
     description,
@@ -65,7 +75,7 @@ export function useExpenseForm(group: Group): ExpenseForm {
     ? null
     : parsed.error.issues.find((i) => amount || i.message !== EXPENSE_ERRORS.amount);
 
-  const error = memberIds.length < MIN_SPLIT ? EXPENSE_ERRORS.members : (issue?.message ?? null);
+  const error = memberIds.length < MIN_SPLIT ? EXPENSE_ERRORS.members : toFormError(issue?.message);
   const canSubmit = parsed.success;
 
   const perPersonCents =

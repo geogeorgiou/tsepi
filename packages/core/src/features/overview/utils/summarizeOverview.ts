@@ -14,16 +14,6 @@ export interface Overview {
 
 export type OverviewStatus = "owed" | "owes" | "settled";
 
-const STATUS_LABELS: Record<OverviewStatus, string> = {
-  owed: "You're owed overall",
-  owes: "You owe overall",
-  settled: "All settled",
-};
-
-export function overviewStatusLabel(status: OverviewStatus): string {
-  return STATUS_LABELS[status];
-}
-
 export interface OverviewGroup {
   id: Id;
   name: string;

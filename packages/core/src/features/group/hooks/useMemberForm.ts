@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTsepiActions } from "#shared/hooks/useTsepi";
+import { toFormError } from "#shared/utils/formError";
 import type { FormState, Group } from "#shared/types";
 import { memberSchema } from "#shared/utils/group";
 
@@ -30,7 +31,7 @@ export function useMemberForm(group: Group): MemberForm {
   return {
     fields: { name },
     set: { setName },
-    error: issue?.message ?? null,
+    error: toFormError(issue?.message),
     canSubmit: parsed.success,
     submit,
   };

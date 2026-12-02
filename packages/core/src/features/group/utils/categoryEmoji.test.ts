@@ -3,9 +3,9 @@ import { categoryEmoji } from "./categoryEmoji";
 
 describe("categoryEmoji", () => {
   it("maps the default categories", () => {
-    expect(categoryEmoji("Food")).toBe("🍽️");
-    expect(categoryEmoji("Supermarket")).toBe("🛒");
-    expect(categoryEmoji("Gas")).toBe("⛽");
+    expect(categoryEmoji("food")).toBe("🍽️");
+    expect(categoryEmoji("supermarket")).toBe("🛒");
+    expect(categoryEmoji("gas")).toBe("⛽");
   });
 
   it("ignores case and surrounding whitespace", () => {

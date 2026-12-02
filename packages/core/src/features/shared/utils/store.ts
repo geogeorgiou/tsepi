@@ -1,11 +1,10 @@
 import type { AppState, Expense, Group, Id } from "../types";
 import { expenseSchema } from "./expense";
+import { DEFAULT_CATEGORIES, MISC_CATEGORY, OTHER_CATEGORY, toCategoryId } from "./category";
 import { cleanName as clean } from "./group";
+import { migrateAppState } from "./migrate";
 
-export const DEFAULT_CATEGORIES = ["Food", "Supermarket", "Gas"] as const;
-export const OTHER_CATEGORY = "Other";
-
-export const initialState: AppState = { version: 1, groups: [] };
+export const initialState: AppState = { version: 2, groups: [], language: null };
 
 export function createId(): Id {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -29,7 +28,8 @@ export type Action =
   | { type: "addExpense"; groupId: Id; expense: Omit<Expense, "id" | "createdAt"> }
   | { type: "recordSettlement"; groupId: Id; from: Id; to: Id; amountCents: number }
   | { type: "deleteExpense"; groupId: Id; expenseId: Id }
-  | { type: "setTrackCategories"; groupId: Id; enabled: boolean };
+  | { type: "setTrackCategories"; groupId: Id; enabled: boolean }
+  | { type: "setLanguage"; language: string };
 
 function updateGroup(state: AppState, groupId: Id, fn: (g: Group) => Group): AppState {
   return { ...state, groups: state.groups.map((g) => (g.id === groupId ? fn(g) : g)) };
@@ -113,17 +113,18 @@ export function reducer(state: AppState, action: Action): AppState {
         if (!parsed.success) return g;
         const e = parsed.data;
 
-        const category = e.category ? clean(e.category) : undefined;
+        const category = e.category ? toCategoryId(clean(e.category)) : undefined;
         const categories =
           category &&
-          category.toLowerCase() !== OTHER_CATEGORY.toLowerCase() &&
+          category !== OTHER_CATEGORY &&
+          category !== MISC_CATEGORY &&
           !g.categories.some((c) => c.toLowerCase() === category.toLowerCase())
             ? [...g.categories, category]
             : g.categories;
 
         const expense: Expense = {
           ...e,
-          description: clean(e.description) || "Expense",
+          description: clean(e.description),
           category: g.trackCategories ? category : undefined,
           id: createId(),
           createdAt: Date.now(),
@@ -139,7 +140,7 @@ export function reducer(state: AppState, action: Action): AppState {
         const settlement: Expense = {
           id: createId(),
           kind: "settlement",
-          description: "Settlement",
+          description: "",
           amountCents: Math.round(amountCents),
           paidBy: from,
           splitAmong: [to],
@@ -156,19 +157,17 @@ export function reducer(state: AppState, action: Action): AppState {
 
     case "setTrackCategories":
       return updateGroup(state, action.groupId, (g) => ({ ...g, trackCategories: action.enabled }));
-  }
-}
 
-export function isAppState(value: unknown): value is AppState {
-  const v = value as AppState | null | undefined;
-  return !!v && v.version === 1 && Array.isArray(v.groups);
+    case "setLanguage":
+      return { ...state, language: action.language };
+  }
 }
 
 export function deserialize(raw: string | null): AppState {
   if (!raw) return initialState;
   try {
     const parsed: unknown = JSON.parse(raw);
-    return isAppState(parsed) ? parsed : initialState;
+    return migrateAppState(parsed) ?? initialState;
   } catch {
     return initialState;
   }

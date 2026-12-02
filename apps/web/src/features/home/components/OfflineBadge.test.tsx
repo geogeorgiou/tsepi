@@ -1,4 +1,3 @@
-import { OFFLINE_MODE } from "@tsepi/core";
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 import { renderWithTsepi } from "#test/renderWithTsepi";
@@ -9,9 +8,9 @@ describe("OfflineBadge", () => {
     const { user } = renderWithTsepi(<OfflineBadge />);
     expect(screen.queryByRole("dialog")).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: OFFLINE_MODE.infoLabel }));
+    await user.click(screen.getByRole("button", { name: "What is offline mode?" }));
 
-    const dialog = screen.getByRole("dialog", { name: OFFLINE_MODE.title });
+    const dialog = screen.getByRole("dialog", { name: "You're in offline mode" });
     expect(dialog.textContent).toContain("Syncing across devices is coming");
 
     await user.click(screen.getByRole("button", { name: "Close" }));

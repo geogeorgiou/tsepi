@@ -71,4 +71,50 @@ describe("App", () => {
     await screen.findByRole("heading", { level: 1 });
     expect(current()).toEqual(["FLFlat"]);
   });
+
+  describe("language", () => {
+    it("asks for a language first when none is saved, even with existing data", async () => {
+      const { user, saved } = renderWithTsepi(<App />, { seed: oneGroup, language: null });
+
+      expect(
+        await screen.findByRole("heading", { name: "Choose your language" }),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole("navigation", { name: "Main" })).not.toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
+
+      await user.click(screen.getByRole("radio", { name: "Ελληνικά" }));
+      expect(screen.getByRole("heading", { name: "Διάλεξε γλώσσα" })).toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Συνέχεια" }));
+      expect(await screen.findByRole("heading", { name: "Ομάδες" })).toBeInTheDocument();
+      expect(saved().language).toBe("el");
+      expect(saved().groups).toHaveLength(1);
+    });
+
+    it("skips the language screen once a language is saved", async () => {
+      renderWithTsepi(<App />, { seed: oneGroup });
+      expect(await screen.findByRole("heading", { name: "Groups" })).toBeInTheDocument();
+      expect(
+        screen.queryByRole("heading", { name: "Choose your language" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("switches to Greek from the flag on Home", async () => {
+      const { user, saved } = renderWithTsepi(<App />, { seed: oneGroup });
+      await screen.findByRole("heading", { name: "Groups" });
+
+      await user.click(screen.getByRole("button", { name: "Language: English" }));
+      await user.click(screen.getByRole("radio", { name: "Ελληνικά" }));
+
+      expect(await screen.findByRole("heading", { name: "Ομάδες" })).toBeInTheDocument();
+      expect(
+        within(screen.getByRole("navigation", { name: "Κύριο μενού" })).getByRole("link", {
+          name: "Αρχική",
+        }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Γλώσσα: Ελληνικά" })).toBeInTheDocument();
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(saved().language).toBe("el");
+    });
+  });
 });

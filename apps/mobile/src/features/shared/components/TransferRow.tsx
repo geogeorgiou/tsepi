@@ -1,3 +1,4 @@
+import { useT } from "@tsepi/i18n";
 import { text } from "@tsepi/theme/recipes";
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -19,6 +20,7 @@ export function TransferRow({
   first?: boolean;
   onMarkPaid: () => void;
 }) {
+  const t = useT();
   return (
     <View className={rowClass(first)}>
       <Avatar name={avatar} className="size-10" labelClassName="text-sm" />
@@ -28,11 +30,11 @@ export function TransferRow({
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Mark as paid: ${label}`}
+        accessibilityLabel={t("settlement.markPaidLabel", { phrase: label })}
         onPress={onMarkPaid}
         className="min-h-11 justify-center rounded-full bg-primary px-4 active:opacity-80"
       >
-        <Text className="text-sm font-bold text-on-primary">Mark as paid</Text>
+        <Text className="text-sm font-bold text-on-primary">{t("settlement.markPaid")}</Text>
       </Pressable>
     </View>
   );

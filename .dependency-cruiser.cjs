@@ -72,6 +72,37 @@ module.exports = {
       to: { path: workspacePackage("core") },
     },
     {
+      name: "core-no-i18n",
+      comment: "Core returns codes and ids; only the apps turn them into words.",
+      severity: "error",
+      from: { path: "^packages/core/" },
+      to: { path: workspacePackage("i18n") },
+    },
+    {
+      name: "i18n-platform-agnostic",
+      comment: "UI copy is shared by web and mobile, so it may use neither platform's modules.",
+      severity: "error",
+      from: { path: "^packages/i18n/" },
+      to: { path: [WEB_BANNED, ...MOBILE_BANNED] },
+    },
+    {
+      name: "i18n-only-i18next",
+      comment: "i18n source may use no npm package except react, i18next and react-i18next.",
+      severity: "error",
+      from: { path: "^packages/i18n/src/", pathNot: "\\.test\\.tsx?$" },
+      to: {
+        dependencyTypesNot: ["local"],
+        pathNot: ["(^|/)node_modules/(react|i18next|react-i18next)/"],
+      },
+    },
+    {
+      name: "i18n-no-core-or-theme",
+      comment: "i18n holds words only and depends on no other workspace package.",
+      severity: "error",
+      from: { path: "^packages/i18n/" },
+      to: { path: [...workspacePackage("core"), ...workspacePackage("theme")] },
+    },
+    {
       name: "app-no-other-app",
       comment: "An app must not import another app.",
       severity: "error",
@@ -127,6 +158,11 @@ module.exports = {
       "mobile-entry-parsed",
       "^apps/mobile/index\\.ts$",
       "^apps/mobile/src/app/App\\.tsx$",
+    ),
+    entryParsed(
+      "i18n-entry-parsed",
+      "^packages/i18n/src/index\\.ts$",
+      "^packages/i18n/src/languages\\.ts$",
     ),
     entryParsed(
       "core-entry-parsed",

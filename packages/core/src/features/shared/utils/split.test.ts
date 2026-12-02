@@ -76,27 +76,49 @@ describe("reducer + summary", () => {
   });
 
   it("remembers custom categories", () => {
-    expect(setup().categories).toEqual(["Food", "Supermarket", "Gas", "Transport"]);
+    expect(setup().categories).toEqual(["food", "supermarket", "gas", "Transport"]);
+  });
+
+  it("saves a built-in category typed in any casing as its id", () => {
+    const g = setup();
+    expect(g.expenses.map((e) => e.category)).toEqual(["Transport", "food"]);
+  });
+
+  it("doesn't add other or misc to the group's list", () => {
+    let s = reducer(initialState, {
+      type: "hydrate",
+      state: { ...initialState, groups: [setup()] },
+    });
+    const [a, b] = s.groups[0]!.members.map((m) => m.id) as [string, string];
+    for (const category of ["Other", "MISC"]) {
+      s = reducer(s, {
+        type: "addExpense",
+        groupId: "g1",
+        expense: { description: "x", amountCents: 100, paidBy: a, splitAmong: [a, b], category },
+      });
+    }
+    expect(s.groups[0]!.categories).toEqual(["food", "supermarket", "gas", "Transport"]);
+    expect(s.groups[0]!.expenses.slice(0, 2).map((e) => e.category)).toEqual(["misc", "other"]);
   });
 
   it("adds new default categories to groups saved before they existed", () => {
-    const old = { ...setup(), categories: ["Food", "Supermarket", "gas station", "Transport"] };
-    const legacy = { ...setup(), id: "legacy", categories: ["Food", "Supermarket", "Transport"] };
-    const custom = { ...setup(), id: "custom", categories: ["Food", "GAS", "Supermarket"] };
+    const old = { ...setup(), categories: ["food", "supermarket", "gas station", "Transport"] };
+    const legacy = { ...setup(), id: "legacy", categories: ["food", "supermarket", "Transport"] };
+    const custom = { ...setup(), id: "custom", categories: ["food", "GAS", "supermarket"] };
     const s = reducer(initialState, {
       type: "hydrate",
-      state: { version: 1, groups: [old, legacy, custom] },
+      state: { ...initialState, groups: [old, legacy, custom] },
     });
     expect(s.groups[0]!.categories).toEqual([
-      "Food",
-      "Supermarket",
+      "food",
+      "supermarket",
       "gas station",
       "Transport",
-      "Gas",
+      "gas",
     ]);
-    expect(s.groups[1]!.categories).toEqual(["Food", "Supermarket", "Transport", "Gas"]);
+    expect(s.groups[1]!.categories).toEqual(["food", "supermarket", "Transport", "gas"]);
     const gasUnderAnotherCasing = s.groups[2]!;
-    expect(gasUnderAnotherCasing.categories).toEqual(["Food", "GAS", "Supermarket"]);
+    expect(gasUnderAnotherCasing.categories).toEqual(["food", "GAS", "supermarket"]);
   });
 
   it("computes totals, per-person balances and settlements", () => {
@@ -109,7 +131,7 @@ describe("reducer + summary", () => {
     expect(byName.Cleo).toMatchObject({ paidCents: 0, shareCents: 4500, balanceCents: -4500 });
     expect(sum.members.reduce((a, m) => a + m.balanceCents, 0)).toBe(0);
     expect(sum.byCategory).toEqual([
-      { category: "Food", totalCents: 9000 },
+      { category: "food", totalCents: 9000 },
       { category: "Transport", totalCents: 3000 },
     ]);
     expect(sum.settlements).toHaveLength(2);
@@ -118,7 +140,7 @@ describe("reducer + summary", () => {
   it("refuses to remove a member who has expenses", () => {
     const g = setup();
     const s = reducer(
-      { version: 1, groups: [g] },
+      { ...initialState, groups: [g] },
       { type: "removeMember", groupId: "g1", memberId: g.members[0]!.id },
     );
     expect(s.groups[0]!.members).toHaveLength(3);
@@ -143,7 +165,7 @@ describe("reducer + summary", () => {
         category: "Food",
       },
     });
-    expect(s.groups[0]!.expenses[0]).toMatchObject({ category: undefined, description: "Expense" });
+    expect(s.groups[0]!.expenses[0]).toMatchObject({ category: undefined, description: "" });
   });
 });
 
@@ -153,11 +175,11 @@ describe("categorySwatchIndex", () => {
       .groups[0]!;
 
   it("is the category's position in the group's list, whatever the spending order", () => {
-    expect(categorySwatchIndex(flat(), "Food")).toBe(0);
-    expect(categorySwatchIndex(flat(), "Gas")).toBe(2);
+    expect(categorySwatchIndex(flat(), "food")).toBe(0);
+    expect(categorySwatchIndex(flat(), "gas")).toBe(2);
   });
 
   it("puts a category missing from the list right after it", () => {
-    expect(categorySwatchIndex(flat(), "Misc")).toBe(3);
+    expect(categorySwatchIndex(flat(), "misc")).toBe(3);
   });
 });

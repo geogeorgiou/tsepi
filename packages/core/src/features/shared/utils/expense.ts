@@ -1,14 +1,14 @@
 import { z } from "zod";
-import type { Id } from "../types";
+import type { FormErrorCode, Id } from "../types";
 
 export const MIN_SPLIT = 2;
 
 export const EXPENSE_ERRORS = {
-  members: `Add at least ${MIN_SPLIT} people to the group first`,
-  amount: "Enter a valid amount",
-  paidBy: "Pick who paid",
-  split: `Pick at least ${MIN_SPLIT} people to split with`,
-} as const;
+  members: "notEnoughMembers",
+  amount: "amountInvalid",
+  paidBy: "payerRequired",
+  split: "splitTooSmall",
+} as const satisfies Record<string, FormErrorCode>;
 
 export function expenseSchema(memberIds: readonly Id[]) {
   const member = (error: string) => z.string().refine((id) => memberIds.includes(id), { error });

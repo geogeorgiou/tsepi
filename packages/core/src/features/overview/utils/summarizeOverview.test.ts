@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { AppState } from "#shared/types";
 import { type Action, initialState, reducer } from "#shared/utils/store";
-import { overviewStatusLabel, summarizeOverview } from "./summarizeOverview";
+import { summarizeOverview } from "./summarizeOverview";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -86,22 +86,6 @@ describe("overview net", () => {
   });
 });
 
-describe("overview status label", () => {
-  it("names each net status the way both home screens show it", () => {
-    expect(
-      overviewStatusLabel(
-        summarizeOverview(meUp60InLisbonDown20InFlatUp10InUsdSkiAndOldWithoutMe()).net.status,
-      ),
-    ).toBe("You're owed overall");
-    const owes = reduceOneSecondApart([
-      group("flat", "Flat", ["Me", "Dana"], "Me"),
-      expense("flat", "Internet", 40, "Dana", ["Me", "Dana"]),
-    ]);
-    expect(overviewStatusLabel(summarizeOverview(owes).net.status)).toBe("You owe overall");
-    expect(overviewStatusLabel(summarizeOverview(initialState).net.status)).toBe("All settled");
-  });
-});
-
 describe("overview groups", () => {
   it("lists every group with my balance in its own currency, or null without me", () => {
     const byId = Object.fromEntries(
@@ -164,8 +148,8 @@ describe("overview group categories", () => {
     ]);
     const trip = summarizeOverview(s).groups[0]!;
     expect(trip.categories).toEqual([
-      { category: "Food", totalCents: 7000, swatchIndex: 0 },
-      { category: "Gas", totalCents: 3000, swatchIndex: 2 },
+      { category: "food", totalCents: 7000, swatchIndex: 0 },
+      { category: "gas", totalCents: 3000, swatchIndex: 2 },
     ]);
   });
 
@@ -185,7 +169,7 @@ describe("overview activity", () => {
     const s = reducer(w, settle("lisbon", "Ben", "Me", 30)(w));
     const activity = summarizeOverview(s, { activityLimit: 3 }).activity;
     expect(activity.map((a) => [a.groupName, a.kind, a.description])).toEqual([
-      ["Lisbon trip", "settlement", "Settlement"],
+      ["Lisbon trip", "settlement", ""],
       ["Old trip", "expense", "Taxi"],
       ["Ski weekend", "expense", "Fuel"],
     ]);

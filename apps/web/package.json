@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@tsepi/core": "workspace:*",
+    "@tsepi/i18n": "workspace:*",
     "@tsepi/theme": "workspace:*",
     "lucide-react": "catalog:",
     "react": "catalog:",

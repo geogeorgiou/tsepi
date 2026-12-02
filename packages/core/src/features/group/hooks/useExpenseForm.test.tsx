@@ -1,8 +1,10 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vite-plus/test";
 import { TsepiProvider } from "#shared/components/TsepiProvider";
+import { useTsepi } from "#shared/hooks/useTsepi";
 import type { Group, Member } from "#shared/types";
+import { STORAGE_VERSION } from "#shared/utils/tsepiStore";
 import { initialState, reducer } from "#shared/utils/store";
 import { useExpenseForm } from "./useExpenseForm";
 
@@ -101,5 +103,46 @@ describe("useExpenseForm with changing members", () => {
 
     expect(submitted).toBe(true);
     expect(result.current.fields.splitAmong).toEqual([ana.id, ben.id, cy.id]);
+  });
+});
+
+describe("useExpenseForm custom category", () => {
+  it("saves the id the app maps a typed category to", async () => {
+    const state = reducer(
+      reducer(initialState, {
+        type: "createGroup",
+        id: "g",
+        name: "Lisbon",
+        memberNames: ["Ana", "Ben"],
+      }),
+      { type: "setTrackCategories", groupId: "g", enabled: true },
+    );
+    const stored = JSON.stringify({ state, version: STORAGE_VERSION });
+    const { result } = renderHook(
+      () => {
+        const group = useTsepi((s) => s.groups[0]);
+        const form = useExpenseForm(group ?? state.groups[0]!, {
+          categoryId: (typed) => (typed === "Φαγητό" ? "food" : typed),
+        });
+        return { form, expenses: group?.expenses ?? [] };
+      },
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <TsepiProvider storage={{ load: () => stored, save: () => undefined }}>
+            {children}
+          </TsepiProvider>
+        ),
+      },
+    );
+    await waitFor(() => expect(result.current.expenses).toEqual([]));
+
+    act(() => result.current.form.set.setCategory("other"));
+    act(() => result.current.form.set.setCustomCategory(" Φαγητό "));
+    act(() => result.current.form.set.setAmount("10"));
+    act(() => {
+      result.current.form.submit();
+    });
+
+    await waitFor(() => expect(result.current.expenses[0]?.category).toBe("food"));
   });
 });

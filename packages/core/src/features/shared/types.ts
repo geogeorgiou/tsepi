@@ -29,8 +29,9 @@ export interface Group {
 }
 
 export interface AppState {
-  version: 1;
+  version: 2;
   groups: Group[];
+  language: string | null;
 }
 
 export interface MemberStats {
@@ -53,10 +54,20 @@ export interface GroupSummary {
   settlements: Settlement[];
 }
 
+export type FormErrorCode =
+  | "groupNameRequired"
+  | "currencyRequired"
+  | "memberNameRequired"
+  | "memberDuplicate"
+  | "notEnoughMembers"
+  | "amountInvalid"
+  | "payerRequired"
+  | "splitTooSmall";
+
 export interface FormState<Fields, Setters, Result = true> {
   fields: Fields;
   set: Setters;
-  error: string | null;
+  error: FormErrorCode | null;
   canSubmit: boolean;
   submit: () => Result | null;
 }

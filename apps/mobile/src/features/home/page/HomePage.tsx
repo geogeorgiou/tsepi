@@ -1,5 +1,6 @@
-import { balanceWord, overviewStatusLabel } from "@tsepi/core";
+import { balanceWord } from "@tsepi/core";
 import { useTsepi, useHydrated, useOverview } from "@tsepi/core/react";
+import { useT } from "@tsepi/i18n";
 import { swatchAt } from "@tsepi/theme";
 import { balance, balanceTone, cn, text } from "@tsepi/theme/recipes";
 import { ArrowLeftRight, Plus, UserPlus } from "lucide-react-native";
@@ -16,6 +17,7 @@ import { Muted } from "#shared/components/Muted";
 import { Sheet } from "#shared/components/Sheet";
 import { useFloatingBar } from "#shared/hooks/useFloatingBar";
 import type { GroupIntent } from "#shared/types";
+import { LanguageButton } from "../components/LanguageButton";
 import { NewGroupForm } from "../components/NewGroupForm";
 import { OfflineBadge } from "../components/OfflineBadge";
 
@@ -29,9 +31,9 @@ const STATUS = {
 } as const;
 
 const SHEET_TITLE = {
-  new: "New group",
-  add: "Add to which group?",
-  settle: "Settle which group?",
+  new: "newGroup.title",
+  add: "home.addToWhichGroup",
+  settle: "home.settleWhichGroup",
 } as const;
 
 export interface HomePageProps {
@@ -42,6 +44,7 @@ export function HomePage({ onOpen }: HomePageProps) {
   const ready = useHydrated();
   const empty = useTsepi((s) => s.groups.length === 0);
   const overview = useOverview({ activityLimit: 3 });
+  const t = useT();
   const { contentPadding } = useFloatingBar();
   const [sheetContent, setSheetContent] = useState<"new" | GroupIntent>("new");
   const [open, setOpen] = useState(false);
@@ -74,43 +77,53 @@ export function HomePage({ onOpen }: HomePageProps) {
         <View className="min-h-11 flex-row items-center gap-2.5">
           <Mark size={36} radius={24} />
           <Text className="flex-1 text-lg font-bold tracking-tight text-fg">Tsepi</Text>
+          <LanguageButton />
           <OfflineBadge />
         </View>
 
         {empty ? (
           <Card>
-            <H2>Start your first group</H2>
-            <Muted>Add the people you share costs with, then log what anyone pays.</Muted>
+            <H2>{t("home.firstGroup.title")}</H2>
+            <Muted>{t("home.firstGroup.body")}</Muted>
             <NewGroupForm onCreated={(id) => onOpen(id)} />
           </Card>
         ) : (
           <>
             <View className="items-center gap-1.5 pt-3">
               <Text className={text({ variant: "label" })}>
-                Net across {overview.net.groupCount} group
-                {overview.net.groupCount === 1 ? "" : "s"}
+                {t("overview.netAcross", { count: overview.net.groupCount })}
               </Text>
               <Money cents={overview.net.cents} signed hero />
               <View className={cn("mt-2 rounded-full px-3.5 py-1.5", status.pill)}>
                 <Text className={cn("text-sm font-semibold", status.tone)}>
-                  {overviewStatusLabel(overview.net.status)}
+                  {t(`overview.status.${overview.net.status}`)}
                 </Text>
               </View>
               {overview.net.groupCount === 0 && (
-                <Muted className="mt-1 text-center">
-                  Open a group and pick who you are to see your balance here.
-                </Muted>
+                <Muted className="mt-1 text-center">{t("overview.noneCounted")}</Muted>
               )}
             </View>
 
             <View className="flex-row justify-around">
-              <ActionButton icon={Plus} label="Add" onPress={() => quick("add")} />
-              <ActionButton icon={ArrowLeftRight} label="Settle" onPress={() => quick("settle")} />
-              <ActionButton icon={UserPlus} label="New group" onPress={() => show("new")} />
+              <ActionButton
+                icon={Plus}
+                label={t("home.actions.add")}
+                onPress={() => quick("add")}
+              />
+              <ActionButton
+                icon={ArrowLeftRight}
+                label={t("home.actions.settle")}
+                onPress={() => quick("settle")}
+              />
+              <ActionButton
+                icon={UserPlus}
+                label={t("home.actions.newGroup")}
+                onPress={() => show("new")}
+              />
             </View>
 
             <View className="gap-3">
-              <H2>Groups</H2>
+              <H2>{t("home.groups")}</H2>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -136,12 +149,12 @@ export function HomePage({ onOpen }: HomePageProps) {
                           {g.name}
                         </Text>
                         <Text className={text({ variant: "caption" })} numberOfLines={1}>
-                          {g.memberCount} people ·{" "}
+                          {t("group.memberCount", { count: g.memberCount })} ·{" "}
                           <Money cents={g.totalCents} currency={g.currency} />
                         </Text>
                         {g.myBalanceCents === null ? (
                           <Text className="mt-1 text-sm font-semibold text-primary">
-                            Pick who you are
+                            {t("home.pickWhoYouAre")}
                           </Text>
                         ) : (
                           <View>
@@ -160,7 +173,7 @@ export function HomePage({ onOpen }: HomePageProps) {
                                 class: "mt-0 text-xs font-medium",
                               })}
                             >
-                              {balanceWord(g.myBalanceCents, true)}
+                              {t(`balance.${balanceWord(g.myBalanceCents, true)}`)}
                             </Text>
                           </View>
                         )}
@@ -173,7 +186,7 @@ export function HomePage({ onOpen }: HomePageProps) {
 
             {overview.activity.length > 0 && (
               <View className="gap-3">
-                <H2>Recent activity</H2>
+                <H2>{t("home.recentActivity")}</H2>
                 <Glass className="px-4 py-1.5">
                   {overview.activity.map((a, i) => (
                     <ActivityRow
@@ -190,7 +203,7 @@ export function HomePage({ onOpen }: HomePageProps) {
         )}
       </ScrollView>
 
-      <Sheet open={open} title={SHEET_TITLE[sheetContent]} onClose={() => setOpen(false)}>
+      <Sheet open={open} title={t(SHEET_TITLE[sheetContent])} onClose={() => setOpen(false)}>
         {sheetContent === "new" ? (
           <NewGroupForm
             onCreated={(id) => {
@@ -233,7 +246,7 @@ export function HomePage({ onOpen }: HomePageProps) {
                         class: "mt-0 text-xs font-medium",
                       })}
                     >
-                      {balanceWord(g.myBalanceCents, true)}
+                      {t(`balance.${balanceWord(g.myBalanceCents, true)}`)}
                     </Text>
                   </View>
                 )}

@@ -1,13 +1,15 @@
 import { useTsepi, useHydrated, useOverview } from "@tsepi/core/react";
+import { isLanguage, useT } from "@tsepi/i18n";
 import { swatchAt } from "@tsepi/theme";
 import { text } from "@tsepi/theme/recipes";
 import { House, UserPlus } from "lucide-react";
 import { useEffect } from "react";
 import { GroupPage } from "#features/group";
-import { HomePage, NewGroupPage, OfflineBadge } from "#features/home";
+import { HomePage, LanguageButton, NewGroupPage, OfflineBadge } from "#features/home";
 import { Tile } from "#shared/components/Tile";
 import { href, navigate, useRoute } from "#shared/utils/routes";
 import { BrandMark } from "./components/BrandMark";
+import { LanguageScreen } from "./components/LanguageScreen";
 import { NavLink } from "./components/NavLink";
 import { Orbs } from "./components/Orbs";
 import { SideNav } from "./components/SideNav";
@@ -16,7 +18,9 @@ export function App() {
   const ready = useHydrated();
   const overview = useOverview();
   const route = useRoute();
+  const t = useT();
   const empty = useTsepi((s) => s.groups.length === 0);
+  const chosen = useTsepi((s) => isLanguage(s.language));
   const missing = useTsepi(
     (s) => route.page === "group" && !s.groups.some((g) => g.id === route.id),
   );
@@ -32,13 +36,27 @@ export function App() {
 
   if (!ready) return null;
 
+  if (!chosen) {
+    return (
+      <>
+        <Orbs />
+        <LanguageScreen />
+      </>
+    );
+  }
+
   return (
     <>
       <Orbs />
       <div className="mx-auto flex max-w-[1360px] flex-wrap items-start gap-6 p-4 lg:p-6">
         <SideNav>
           <BrandMark />
-          <NavLink href={href.home} icon={House} label="Home" active={route.page === "home"} />
+          <NavLink
+            href={href.home}
+            icon={House}
+            label={t("nav.home")}
+            active={route.page === "home"}
+          />
           {overview.groups.length > 0 && (
             <span
               className={text({
@@ -46,7 +64,7 @@ export function App() {
                 class: "px-3 pt-4 pb-1 font-semibold max-[839px]:sr-only",
               })}
             >
-              Groups
+              {t("nav.groups")}
             </span>
           )}
           {overview.groups.map((g) => (
@@ -65,14 +83,15 @@ export function App() {
           <NavLink
             href={href.new}
             icon={UserPlus}
-            label="New group"
+            label={t("nav.newGroup")}
             active={route.page === "new"}
           />
         </SideNav>
 
         <main className="@container flex min-w-0 flex-[999_1_560px] flex-col gap-6">
           {route.page === "home" && (
-            <div className="-mb-3 flex justify-end">
+            <div className="-mb-3 flex justify-end gap-2">
+              <LanguageButton />
               <OfflineBadge />
             </div>
           )}

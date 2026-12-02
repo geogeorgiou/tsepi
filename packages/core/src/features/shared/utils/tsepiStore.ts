@@ -2,7 +2,8 @@ import { createJSONStorage, persist, type StateStorage } from "zustand/middlewar
 import { createStore } from "zustand/vanilla";
 import type { AppState, Expense, Group, Id, Settlement } from "../types";
 import { summarizeGroup } from "./split";
-import { type Action, createId, initialState, isAppState, reducer } from "./store";
+import { migrateAppState } from "./migrate";
+import { type Action, createId, initialState, reducer } from "./store";
 
 export interface StorageAdapter {
   load(): Promise<string | null> | string | null;
@@ -20,6 +21,7 @@ export interface TsepiActions {
   recordSettlement: (groupId: Id, settlement: Settlement) => boolean;
   deleteExpense: (groupId: Id, expenseId: Id) => void;
   setTrackCategories: (groupId: Id, enabled: boolean) => void;
+  setLanguage: (language: string) => void;
 }
 
 export interface AllSquare {
@@ -36,7 +38,7 @@ export interface PersistedEnvelope {
 }
 
 export const STORAGE_NAME = "tsepi:v1";
-export const STORAGE_VERSION = 1;
+export const STORAGE_VERSION = 2;
 const LEGACY_VERSION = 0;
 
 function toEnvelope(raw: string | null): string | null {
@@ -128,6 +130,7 @@ export function createTsepiStore(adapter: StorageAdapter) {
           deleteExpense: (groupId, expenseId) => run({ type: "deleteExpense", groupId, expenseId }),
           setTrackCategories: (groupId, enabled) =>
             run({ type: "setTrackCategories", groupId, enabled }),
+          setLanguage: (language) => run({ type: "setLanguage", language }),
         } satisfies TsepiActions & Record<Exclude<Action["type"], "hydrate">, unknown>;
         return { ...initialState, allSquare: null, actions };
       },
@@ -135,14 +138,16 @@ export function createTsepiStore(adapter: StorageAdapter) {
         name: STORAGE_NAME,
         version: STORAGE_VERSION,
         storage: createJSONStorage(() => adapterStorage(adapter)),
-        partialize: ({ version, groups }): AppState => ({ version, groups }),
+        partialize: ({ version, groups, language }): AppState => ({ version, groups, language }),
         migrate: (persisted, fromVersion) =>
-          fromVersion === LEGACY_VERSION ? persisted : initialState,
+          fromVersion > STORAGE_VERSION
+            ? initialState
+            : (migrateAppState(persisted) ?? initialState),
         merge: (persisted, current) => ({
           ...current,
           ...reducer(current, {
             type: "hydrate",
-            state: isAppState(persisted) ? persisted : initialState,
+            state: migrateAppState(persisted) ?? initialState,
           }),
         }),
       },

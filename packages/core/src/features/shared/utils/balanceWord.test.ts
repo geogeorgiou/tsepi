@@ -8,8 +8,8 @@ describe("balanceWord", () => {
   });
 
   it("says get back / gets back when the balance is positive", () => {
-    expect(balanceWord(6240, true)).toBe("get back");
-    expect(balanceWord(6240, false)).toBe("gets back");
+    expect(balanceWord(6240, true)).toBe("getBack");
+    expect(balanceWord(6240, false)).toBe("getsBack");
   });
 
   it("says owe / owes when the balance is negative", () => {

@@ -82,7 +82,7 @@ describe("deserialize", () => {
     ["nothing saved", null],
     ["not JSON", "{not json"],
     ["JSON null", "null"],
-    ["an unknown version", JSON.stringify({ version: 2, groups: [] })],
+    ["an unknown version", JSON.stringify({ version: 3, groups: [] })],
     ["groups that aren't a list", JSON.stringify({ version: 1, groups: {} })],
   ])("falls back to the empty state for %s", (_, raw) => {
     expect(deserialize(raw)).toEqual(initialState);
@@ -174,7 +174,7 @@ describe("mark as paid", () => {
     const was = summarizeGroup(before.groups[0]!);
     const now = summarizeGroup(s.groups[0]!);
     expect(now.totalCents).toBe(9000);
-    expect(now.byCategory).toEqual([{ category: "Food", totalCents: 9000 }]);
+    expect(now.byCategory).toEqual([{ category: "food", totalCents: 9000 }]);
     expect(now.members.map((m) => [m.paidCents, m.shareCents])).toEqual(
       was.members.map((m) => [m.paidCents, m.shareCents]),
     );

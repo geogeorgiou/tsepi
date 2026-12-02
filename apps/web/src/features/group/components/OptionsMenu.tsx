@@ -1,5 +1,6 @@
 import type { Group } from "@tsepi/core";
 import { useTsepiActions } from "@tsepi/core/react";
+import { useT } from "@tsepi/i18n";
 import { Ellipsis } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Glass } from "#shared/components/Glass";
@@ -8,6 +9,7 @@ import { href, navigate } from "#shared/utils/routes";
 export function OptionsMenu({ group }: { group: Group }) {
   const { setTrackCategories, deleteGroup } = useTsepiActions();
   const ref = useRef<HTMLDetailsElement>(null);
+  const t = useT();
 
   useEffect(() => {
     const close = (e: Event) => {
@@ -28,7 +30,7 @@ export function OptionsMenu({ group }: { group: Group }) {
   return (
     <details ref={ref} className="relative shrink-0">
       <summary
-        aria-label="Group options"
+        aria-label={t("group.options")}
         className="flex cursor-pointer list-none rounded-full [&::-webkit-details-marker]:hidden"
       >
         <Glass radius="full" className="size-11 items-center justify-center">
@@ -47,18 +49,18 @@ export function OptionsMenu({ group }: { group: Group }) {
             checked={group.trackCategories}
             onChange={(e) => setTrackCategories(group.id, e.target.checked)}
           />
-          Track categories
+          {t("group.trackCategories")}
         </label>
         <button
           type="button"
           className="flex min-h-11 items-center rounded-md px-3 text-left text-sm font-semibold text-danger hover:bg-glass"
           onClick={() => {
-            if (!confirm(`Delete "${group.name}"?`)) return;
+            if (!confirm(t("group.deleteConfirm", { name: group.name }))) return;
             deleteGroup(group.id);
             navigate(href.home);
           }}
         >
-          Delete group
+          {t("group.deleteGroup")}
         </button>
       </Glass>
     </details>

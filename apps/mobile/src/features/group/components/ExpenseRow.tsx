@@ -1,4 +1,5 @@
 import type { Expense, Id } from "@tsepi/core";
+import { type Party, useT, useTransferText } from "@tsepi/i18n";
 import { cn, text } from "@tsepi/theme/recipes";
 import { ArrowLeftRight } from "lucide-react-native";
 import { Alert, Pressable, Text, View } from "react-native";
@@ -10,24 +11,32 @@ export interface ExpenseRowProps {
   expense: Expense;
   currency: string;
   first: boolean;
-  who: (id: Id, subject?: boolean) => string;
+  who: (id: Id) => Party;
   onDelete: () => void;
 }
 
 export function ExpenseRow({ expense: e, currency, first, who, onDelete }: ExpenseRowProps) {
   const palette = usePalette();
+  const t = useT();
+  const transfer = useTransferText();
   const settlement = e.kind === "settlement";
+  const payer = who(e.paidBy);
+  const paid = payer === null ? t("expense.youPaid") : t("expense.paid", { name: payer });
   const title = settlement
-    ? `${who(e.paidBy)} paid ${who(e.splitAmong[0] ?? "", false)}`
-    : e.description;
+    ? transfer("paid", payer, who(e.splitAmong[0] ?? ""))
+    : e.description || t("expense.fallbackDescription");
   return (
     <Pressable
-      accessibilityHint="Long-press to delete"
+      accessibilityHint={t("expense.deleteHint")}
       onLongPress={() =>
-        Alert.alert(settlement ? "Delete settlement?" : "Delete expense?", title, [
-          { text: "Cancel", style: "cancel" },
-          { text: "Delete", style: "destructive", onPress: onDelete },
-        ])
+        Alert.alert(
+          settlement ? t("expense.deleteSettlementConfirm") : t("expense.deleteConfirm"),
+          title,
+          [
+            { text: t("common.cancel"), style: "cancel" },
+            { text: t("common.delete"), style: "destructive", onPress: onDelete },
+          ],
+        )
       }
       className={cn(
         "flex-row items-center gap-3 py-3 active:opacity-80",
@@ -44,7 +53,9 @@ export function ExpenseRow({ expense: e, currency, first, who, onDelete }: Expen
           {title}
         </Text>
         <Text className={text({ variant: "caption" })} numberOfLines={1}>
-          {settlement ? "Settlement" : `${who(e.paidBy)} paid · split ${e.splitAmong.length}`}
+          {settlement
+            ? t("settlement.label")
+            : `${paid} · ${t("expense.split", { count: e.splitAmong.length })}`}
         </Text>
       </View>
       <Money cents={e.amountCents} currency={currency} className="text-md font-bold text-fg" />

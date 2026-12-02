@@ -23,6 +23,7 @@
     "@react-native-async-storage/async-storage": "2.2.0",
     "@shopify/react-native-skia": "catalog:",
     "@tsepi/core": "workspace:*",
+    "@tsepi/i18n": "workspace:*",
     "@tsepi/theme": "workspace:*",
     "expo": "~58.0.26",
     "expo-blur": "catalog:",

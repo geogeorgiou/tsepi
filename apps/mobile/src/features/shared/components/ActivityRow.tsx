@@ -1,4 +1,5 @@
 import type { ActivityItem } from "@tsepi/core";
+import { useT, useTransferText } from "@tsepi/i18n";
 import { cn, text } from "@tsepi/theme/recipes";
 import { Pressable, Text, View } from "react-native";
 import { rowClass } from "../utils/rowClass";
@@ -14,12 +15,18 @@ export function ActivityRow({
   first?: boolean;
   onPress: () => void;
 }) {
-  const payer = item.paidByMe ? "You" : item.paidByName;
+  const t = useT();
+  const transfer = useTransferText();
+  const paid = item.paidByMe ? t("expense.youPaid") : t("expense.paid", { name: item.paidByName });
   const settlement = item.kind === "settlement";
   const title = settlement
-    ? `${payer} paid ${item.toMe ? "you" : (item.toName ?? "?")}`
-    : item.description;
-  const caption = settlement ? item.groupName : `${payer} paid · ${item.groupName}`;
+    ? transfer(
+        "paid",
+        item.paidByMe ? null : item.paidByName,
+        item.toMe ? null : (item.toName ?? "?"),
+      )
+    : item.description || t("expense.fallbackDescription");
+  const caption = settlement ? item.groupName : `${paid} · ${item.groupName}`;
   const mine = item.mySignedCents;
   return (
     <Pressable

@@ -1,4 +1,5 @@
 import type { Group, GroupSummary, Id, MemberStats, Settlement } from "../types";
+import { MISC_CATEGORY } from "./category";
 
 export function splitEqually(amountCents: number, memberIds: Id[]): Map<Id, number> {
   const shares = new Map<Id, number>();
@@ -68,7 +69,7 @@ export function summarizeGroup(group: Group): GroupSummary {
       if (s) s.shareCents += share;
     }
 
-    const cat = e.category ?? "Misc";
+    const cat = e.category ?? MISC_CATEGORY;
     categories.set(cat, (categories.get(cat) ?? 0) + e.amountCents);
   }
 

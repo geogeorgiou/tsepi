@@ -20,10 +20,12 @@ catalog:
   expo-blur: ~58.0.6
   expo-splash-screen: ~58.0.15
   happy-dom: 21.0.4
+  i18next: ^27.2.10
   lucide-react: ^1.82.0
   lucide-react-native: ^1.82.0
   react: 19.3.0
   react-dom: 19.3.0
+  react-i18next: ^18.0.3
   react-native-fast-confetti: 2.0.2
   react-native-reanimated: 4.7.1
   react-native-svg: 15.16.0

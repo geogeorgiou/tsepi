@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTsepiActions } from "#shared/hooks/useTsepi";
+import { toFormError } from "#shared/utils/formError";
 import type { FormState, Id } from "#shared/types";
 import { GROUP_ERRORS, groupSchema, splitNames } from "#shared/utils/group";
 import { CURRENCIES, isCurrency, type Currency } from "#shared/utils/money";
@@ -56,7 +57,7 @@ export function useNewGroupForm(): NewGroupForm {
     fields: { name, people, names, meIndex, currency },
     set: { setName, setPeople, setMeIndex, setCurrency },
     currencyOptions: CURRENCIES,
-    error: issue?.message ?? null,
+    error: toFormError(issue?.message),
     canSubmit: parsed.success,
     submit,
   };

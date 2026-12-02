@@ -1,3 +1,4 @@
+import { useT } from "@tsepi/i18n";
 import { text } from "@tsepi/theme/recipes";
 import { X } from "lucide-react-native";
 import type { ReactNode } from "react";
@@ -28,6 +29,7 @@ export function Sheet({
 }) {
   const insets = useSafeAreaInsets();
   const palette = usePalette();
+  const t = useT();
   return (
     <Modal
       visible={open}
@@ -42,7 +44,7 @@ export function Sheet({
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={t("common.close")}
           onPress={onClose}
           style={[StyleSheet.absoluteFill, { backgroundColor: palette.scrim }]}
         />
@@ -56,7 +58,7 @@ export function Sheet({
             <Text className={text({ variant: "h2", class: "text-lg" })}>{title}</Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Close"
+              accessibilityLabel={t("common.close")}
               onPress={onClose}
               className="size-11 items-center justify-center active:opacity-70"
             >
