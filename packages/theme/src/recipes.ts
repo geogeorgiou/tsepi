@@ -42,7 +42,18 @@ export const button = tv({
       destructive: { root: "border-danger bg-danger", label: "text-on-danger" },
     },
     block: { true: { root: "w-full" } },
+    disabled: { true: {} },
   },
+  compoundVariants: [
+    {
+      intent: "destructive",
+      disabled: true,
+      class: {
+        root: "border-glass-border bg-glass disabled:opacity-100",
+        label: "text-fg-muted",
+      },
+    },
+  ],
   defaultVariants: { intent: "default" },
 });
 export type ButtonIntent = NonNullable<VariantProps<typeof button>["intent"]>;

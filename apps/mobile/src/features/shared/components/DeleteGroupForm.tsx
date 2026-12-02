@@ -1,8 +1,9 @@
-import { formatMoney, groupDeletionSummary } from "@tsepi/core";
+import { deletionStats, formatMoney, groupDeletionSummary, groupTile } from "@tsepi/core";
 import { useTsepi, useTsepiActions } from "@tsepi/core/react";
-import { useDeleteGroupBody, useT } from "@tsepi/i18n";
+import { useT } from "@tsepi/i18n";
+import { swatchAt } from "@tsepi/theme";
 import { cn, text } from "@tsepi/theme/recipes";
-import { Check, TriangleAlert } from "lucide-react-native";
+import { Check, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { usePalette } from "../hooks/usePalette";
@@ -22,30 +23,57 @@ export function DeleteGroupForm({
   const { deleteGroup } = useTsepiActions();
   const palette = usePalette();
   const t = useT();
-  const body = useDeleteGroupBody();
   const [acknowledged, setAcknowledged] = useState(false);
   const [typed, setTyped] = useState("");
 
   if (!group) return null;
 
   const summary = groupDeletionSummary(group);
+  const tile = groupTile(group);
   const unsettled = summary.unsettledCents > 0;
   const canDelete = acknowledged && (!unsettled || typed.trim() === group.name.trim());
+  const stats = deletionStats(summary).map((s) => ({
+    count: s.count,
+    label: t(`group.deleteDialog.stat.${s.kind}`, { count: s.count }),
+  }));
 
   return (
-    <View className="gap-4">
-      <View className="size-12 items-center justify-center rounded-full border border-danger-border bg-danger-soft">
-        <TriangleAlert size={24} strokeWidth={2.4} color={palette.danger} />
+    <View className="gap-5">
+      <View className="mt-0.5 max-w-full flex-row items-center gap-2 self-center rounded-full border border-glass-border bg-glass py-1.5 pr-3 pl-1.5">
+        <View
+          className="size-6.5 items-center justify-center rounded-md"
+          style={{ backgroundColor: swatchAt(tile.swatchIndex) }}
+        >
+          <Text className="text-[10px] font-bold text-on-swatch">{tile.initials}</Text>
+        </View>
+        <Text className="shrink text-md font-semibold text-fg" numberOfLines={1}>
+          {group.name}
+        </Text>
       </View>
-      <View className="gap-2">
-        <Text className={text({ variant: "muted" })}>{body(summary)}</Text>
-        <Text className={text({ variant: "muted" })}>{t("group.deleteDialog.square")}</Text>
+
+      <View className="gap-3">
+        <View className="flex-row rounded-lg border border-glass-divider bg-glass">
+          {stats.map((s, i) => (
+            <View
+              key={s.label}
+              accessible
+              accessibilityLabel={`${s.count} ${s.label}`}
+              className={cn("flex-1 items-center py-3", i > 0 && "border-l border-glass-divider")}
+            >
+              <Text className="text-xl font-extrabold text-fg">{s.count}</Text>
+              <Text className="text-sm text-fg-muted">{s.label}</Text>
+            </View>
+          ))}
+        </View>
+        <Text className={text({ variant: "muted", class: "text-center" })}>
+          {t("group.deleteDialog.note")}
+        </Text>
       </View>
 
       {unsettled && (
         <View
           accessibilityRole="alert"
-          className="rounded-md border border-danger-border bg-danger-soft px-3.5 py-2.5"
+          className="rounded-lg border border-danger-border bg-danger-soft px-3.5 py-2.5"
         >
           <Text className="text-sm font-semibold text-danger">
             {t("group.deleteDialog.unsettled", {
@@ -59,17 +87,20 @@ export function DeleteGroupForm({
         accessibilityRole="checkbox"
         accessibilityState={{ checked: acknowledged }}
         onPress={() => setAcknowledged((v) => !v)}
-        className="min-h-11 flex-row items-start gap-3 active:opacity-80"
+        className={cn(
+          "min-h-14 flex-row items-center gap-3 rounded-lg border px-4 py-3.5 active:opacity-80",
+          acknowledged ? "border-danger-border bg-danger-soft" : "border-glass-border bg-glass",
+        )}
       >
         <View
           className={cn(
-            "mt-0.5 size-5 items-center justify-center rounded border",
-            acknowledged ? "border-danger bg-danger" : "border-border bg-surface",
+            "size-6 items-center justify-center rounded-[7px] border-2",
+            acknowledged ? "border-danger bg-danger" : "border-fg-muted",
           )}
         >
-          {acknowledged && <Check size={14} strokeWidth={3} color={palette.onDanger} />}
+          {acknowledged && <Check size={16} strokeWidth={3.2} color={palette.onDanger} />}
         </View>
-        <Text className="flex-1 text-sm font-medium text-fg">
+        <Text className="flex-1 text-md font-medium text-fg">
           {t("group.deleteDialog.acknowledge")}
         </Text>
       </Pressable>
@@ -89,16 +120,26 @@ export function DeleteGroupForm({
         </View>
       )}
 
-      <View className="gap-2.5">
-        <Button title={t("group.deleteDialog.keep")} onPress={onCancel} />
+      <View className="gap-1.5">
         <Button
           title={t("group.deleteDialog.confirm")}
           intent="destructive"
+          block
+          icon={Trash2}
           disabled={!canDelete}
+          className="min-h-13.5 rounded-lg"
+          labelClassName="text-[17px] font-bold"
           onPress={() => {
             onDeleted();
             deleteGroup(group.id);
           }}
+        />
+        <Button
+          title={t("group.deleteDialog.keep")}
+          intent="ghost"
+          block
+          className="min-h-12"
+          onPress={onCancel}
         />
       </View>
     </View>

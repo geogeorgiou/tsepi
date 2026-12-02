@@ -73,7 +73,7 @@ export function HomePage({ onOpen }: HomePageProps) {
     sheetContent === "groupActions"
       ? (target?.name ?? "")
       : sheetContent === "delete"
-        ? t("group.deleteDialog.title", { name: target?.name ?? "" })
+        ? t("group.deleteDialog.heading")
         : t(SHEET_TITLE[sheetContent]);
 
   const quick = (intent: GroupIntent) => {
@@ -233,7 +233,12 @@ export function HomePage({ onOpen }: HomePageProps) {
         )}
       </ScrollView>
 
-      <Sheet open={open} title={sheetTitle} onClose={() => setOpen(false)}>
+      <Sheet
+        open={open}
+        title={sheetTitle}
+        centerTitle={sheetContent === "delete"}
+        onClose={() => setOpen(false)}
+      >
         {sheetContent === "groupActions" ? (
           <Pressable
             accessibilityRole="button"

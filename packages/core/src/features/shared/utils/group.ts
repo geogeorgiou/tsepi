@@ -34,3 +34,22 @@ export function memberSchema(group: Group) {
       .refine((n) => !taken.has(cleanName(n).toLowerCase()), { error: MEMBER_ERRORS.duplicate }),
   });
 }
+
+export function groupTile(group: Pick<Group, "id" | "name">): {
+  initials: string;
+  swatchIndex: number;
+} {
+  return { initials: initialsOf(group.name), swatchIndex: hash(group.id) };
+}
+
+function initialsOf(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const letters = words.length > 1 ? words[0]!.charAt(0) + words[1]!.charAt(0) : name.slice(0, 2);
+  return letters.toUpperCase();
+}
+
+function hash(key: string): number {
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return h;
+}

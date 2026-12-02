@@ -1,5 +1,5 @@
 import { useT } from "@tsepi/i18n";
-import { text } from "@tsepi/theme/recipes";
+import { cn, text } from "@tsepi/theme/recipes";
 import { X } from "lucide-react-native";
 import type { ReactNode } from "react";
 import {
@@ -19,11 +19,13 @@ import { Glass } from "./Glass";
 export function Sheet({
   open,
   title,
+  centerTitle,
   onClose,
   children,
 }: {
   open: boolean;
   title: string;
+  centerTitle?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -54,13 +56,31 @@ export function Sheet({
           className="rounded-b-none"
           style={{ maxHeight: "88%", paddingBottom: insets.bottom + 12 }}
         >
-          <View className="flex-row items-center justify-between py-2 pr-2 pl-5">
-            <Text className={text({ variant: "h2", class: "text-lg" })}>{title}</Text>
+          <View
+            className={cn(
+              "flex-row items-center py-2",
+              centerTitle ? "justify-center px-13" : "justify-between pr-2 pl-5",
+            )}
+          >
+            <Text
+              accessibilityRole="header"
+              className={text({
+                variant: "h2",
+                class: centerTitle
+                  ? "text-center text-xl font-extrabold tracking-tight"
+                  : "text-lg",
+              })}
+            >
+              {title}
+            </Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t("common.close")}
               onPress={onClose}
-              className="size-11 items-center justify-center active:opacity-70"
+              className={cn(
+                "size-11 items-center justify-center active:opacity-70",
+                centerTitle && "absolute top-2 right-2",
+              )}
             >
               <X size={22} strokeWidth={2.4} color={palette.fgMuted} />
             </Pressable>

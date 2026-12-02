@@ -55,23 +55,3 @@ export function useTransferText(): (tense: "paid" | "pays", from: Party, to: Par
     return t(past ? "settlement.paid" : "settlement.pays", { from, to });
   };
 }
-
-export interface DeletedContents {
-  expenseCount: number;
-  settlementCount: number;
-  memberCount: number;
-}
-
-export function useDeleteGroupBody(): (contents: DeletedContents) => string {
-  const t = useT();
-  return ({ expenseCount, settlementCount, memberCount }) => {
-    const parts = {
-      expenses: t("group.expenseCount", { count: expenseCount }),
-      settlements: t("group.deleteDialog.settlements", { count: settlementCount }),
-      people: t("group.deleteDialog.people", { count: memberCount }),
-    };
-    return settlementCount > 0
-      ? t("group.deleteDialog.bodyWithSettlements", parts)
-      : t("group.deleteDialog.body", parts);
-  };
-}

@@ -17,3 +17,19 @@ export function groupDeletionSummary(group: Group): GroupDeletionSummary {
     unsettledCents: summarizeGroup(group).settlements.reduce((sum, s) => sum + s.amountCents, 0),
   };
 }
+
+export type DeletionStatKind = "expenses" | "settlements" | "people";
+
+export interface DeletionStat {
+  kind: DeletionStatKind;
+  count: number;
+}
+
+export function deletionStats(summary: GroupDeletionSummary): DeletionStat[] {
+  const stats: DeletionStat[] = [
+    { kind: "expenses", count: summary.expenseCount },
+    { kind: "settlements", count: summary.settlementCount },
+    { kind: "people", count: summary.memberCount },
+  ];
+  return stats.filter((s) => s.kind !== "settlements" || s.count > 0);
+}

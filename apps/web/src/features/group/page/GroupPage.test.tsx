@@ -271,7 +271,8 @@ describe("GroupPage options", () => {
     await openOptions(user);
     await user.click(screen.getByRole("button", { name: "Delete group" }));
 
-    const dialog = screen.getByRole("dialog", { name: "Delete “Lisbon trip” for good?" });
+    const dialog = screen.getByRole("dialog", { name: "Delete group?" });
+    expect(dialog).toHaveTextContent("Lisbon trip");
     expect(within(dialog).getByRole("button", { name: "Keep group" })).toHaveFocus();
     await user.click(within(dialog).getByRole("button", { name: "Keep group" }));
 

@@ -131,10 +131,12 @@ describe("HomePage", () => {
     await user.click(options);
     await user.click(within(options.closest("li")!).getByRole("button", { name: "Delete group" }));
 
-    const dialog = screen.getByRole("dialog", { name: "Delete “Lisbon trip” for good?" });
-    expect(dialog).toHaveTextContent(
-      "1 expense and the balances between 3 people. There's no undo and no way to get it back.",
-    );
+    const dialog = screen.getByRole("dialog", { name: "Delete group?" });
+    expect(dialog).toHaveTextContent("Lisbon trip");
+    expect(dialog).toHaveTextContent("1 expense");
+    expect(dialog).toHaveTextContent("3 people");
+    expect(dialog).not.toHaveTextContent(/settlement/);
+    expect(within(dialog).getByRole("button", { name: "Keep group" })).toHaveFocus();
     expect(within(dialog).getByRole("alert")).toHaveTextContent(
       "Heads up: 60.00 € is still unsettled in this group.",
     );

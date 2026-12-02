@@ -6,7 +6,6 @@ import {
   Trans,
   useCategoryId,
   useCategoryLabel,
-  useDeleteGroupBody,
   useLanguage,
   useT,
   useTransferText,
@@ -116,32 +115,5 @@ describe("I18nProvider", () => {
       ),
     });
     expect(result.current).toBe("el");
-  });
-});
-
-describe("useDeleteGroupBody", () => {
-  const greek = ({ children }: { children: ReactNode }) => (
-    <I18nProvider language="el">{children}</I18nProvider>
-  );
-
-  it("lists expenses, settlements and people", () => {
-    const { result } = renderHook(() => useDeleteGroupBody(), { wrapper: english });
-    expect(result.current({ expenseCount: 12, settlementCount: 3, memberCount: 4 })).toBe(
-      "This wipes the group and everything in it: 12 expenses, 3 settlements and the balances between 4 people. There's no undo and no way to get it back.",
-    );
-  });
-
-  it("leaves out settlements when there are none", () => {
-    const { result } = renderHook(() => useDeleteGroupBody(), { wrapper: english });
-    expect(result.current({ expenseCount: 1, settlementCount: 0, memberCount: 2 })).toBe(
-      "This wipes the group and everything in it: 1 expense and the balances between 2 people. There's no undo and no way to get it back.",
-    );
-  });
-
-  it("uses the genitive for people in Greek", () => {
-    const { result } = renderHook(() => useDeleteGroupBody(), { wrapper: greek });
-    expect(result.current({ expenseCount: 2, settlementCount: 1, memberCount: 3 })).toContain(
-      "2 έξοδα, 1 εξόφληση και οι λογαριασμοί μεταξύ 3 ατόμων.",
-    );
   });
 });

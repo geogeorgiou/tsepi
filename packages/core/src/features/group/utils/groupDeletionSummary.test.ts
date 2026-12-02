@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { initialState, reducer } from "#shared/utils/store";
-import { groupDeletionSummary } from "./groupDeletionSummary";
+import { deletionStats, groupDeletionSummary } from "./groupDeletionSummary";
 
 const lisbon = () => {
   const s = reducer(initialState, {
@@ -71,5 +71,26 @@ describe("groupDeletionSummary", () => {
     });
 
     expect(groupDeletionSummary(s.groups[0]!).unsettledCents).toBe(0);
+  });
+});
+
+describe("deletionStats", () => {
+  it("lists expenses, settlements and people", () => {
+    expect(
+      deletionStats({ expenseCount: 14, settlementCount: 2, memberCount: 4, unsettledCents: 0 }),
+    ).toEqual([
+      { kind: "expenses", count: 14 },
+      { kind: "settlements", count: 2 },
+      { kind: "people", count: 4 },
+    ]);
+  });
+
+  it("leaves out settlements when there are none", () => {
+    expect(
+      deletionStats({ expenseCount: 1, settlementCount: 0, memberCount: 3, unsettledCents: 0 }),
+    ).toEqual([
+      { kind: "expenses", count: 1 },
+      { kind: "people", count: 3 },
+    ]);
   });
 });

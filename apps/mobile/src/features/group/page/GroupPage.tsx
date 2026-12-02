@@ -123,10 +123,9 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
       <Sheet
         open={open}
         title={
-          sheetContent === "delete"
-            ? t("group.deleteDialog.title", { name: group.name })
-            : t(SHEET_TITLE[sheetContent])
+          sheetContent === "delete" ? t("group.deleteDialog.heading") : t(SHEET_TITLE[sheetContent])
         }
+        centerTitle={sheetContent === "delete"}
         onClose={() => setOpen(false)}
       >
         {sheetContent === "add" && <AddExpense group={group} onAdded={() => setOpen(false)} />}
