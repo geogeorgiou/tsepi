@@ -7,7 +7,6 @@ import { Check, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "./Button";
 import { Glass } from "./Glass";
-import { Input } from "./Input";
 import { Tile } from "./Tile";
 
 export function DeleteGroupDialog({
@@ -28,14 +27,12 @@ export function DeleteGroupDialog({
   const t = useT();
   const id = useId();
   const [acknowledged, setAcknowledged] = useState(false);
-  const [typed, setTyped] = useState("");
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (open && !el.open) {
       setAcknowledged(false);
-      setTyped("");
       el.showModal();
       keep.current?.focus();
     } else if (!open && el.open) {
@@ -47,7 +44,6 @@ export function DeleteGroupDialog({
 
   const summary = groupDeletionSummary(group);
   const unsettled = summary.unsettledCents > 0;
-  const canDelete = acknowledged && (!unsettled || typed.trim() === group.name.trim());
   const tile = groupTile(group);
   const stats = deletionStats(summary);
 
@@ -66,7 +62,7 @@ export function DeleteGroupDialog({
         className="gap-5 p-6 no-backdrop:bg-surface"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!canDelete) return;
+          if (!acknowledged) return;
           ref.current?.close();
           deleteGroup(group.id);
           onDeleted?.();
@@ -142,25 +138,13 @@ export function DeleteGroupDialog({
           {t("group.deleteDialog.acknowledge")}
         </label>
 
-        {unsettled && (
-          <label className="flex flex-col gap-1.5 text-sm font-medium">
-            {t("group.deleteDialog.typeName", { name: group.name })}
-            <Input
-              value={typed}
-              onChange={(e) => setTyped(e.target.value)}
-              autoComplete="off"
-              spellCheck={false}
-            />
-          </label>
-        )}
-
         <div className="flex flex-col gap-1.5">
           <Button
             type="submit"
             intent="destructive"
             block
             icon={Trash2}
-            disabled={!canDelete}
+            disabled={!acknowledged}
             className="min-h-13.5 rounded-lg text-[17px] font-bold"
           >
             {t("group.deleteDialog.confirm")}

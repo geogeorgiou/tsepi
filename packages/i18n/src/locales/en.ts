@@ -146,7 +146,6 @@ export const en = {
         people_other: "people",
       },
       unsettled: "Heads up: {{amount}} is still unsettled in this group.",
-      typeName: "Type “{{name}}” to confirm",
       acknowledge: "Everyone has settled up, and I understand this can't be undone.",
       keep: "Keep group",
       confirm: "Delete forever",

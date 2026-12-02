@@ -141,14 +141,11 @@ describe("HomePage", () => {
       "Heads up: 60.00 € is still unsettled in this group.",
     );
 
-    const confirm = within(dialog).getByRole("button", { name: "Delete forever" });
-    await user.click(within(dialog).getByRole("checkbox", { name: /Everyone has settled up/ }));
-    expect(confirm).toBeDisabled();
+    expect(within(dialog).queryByRole("textbox")).toBeNull();
 
-    const name = within(dialog).getByRole("textbox", { name: "Type “Lisbon trip” to confirm" });
-    await user.type(name, "Lisbon");
+    const confirm = within(dialog).getByRole("button", { name: "Delete forever" });
     expect(confirm).toBeDisabled();
-    await user.type(name, " trip");
+    await user.click(within(dialog).getByRole("checkbox", { name: /Everyone has settled up/ }));
     await user.click(confirm);
 
     expect(

@@ -8,7 +8,6 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { usePalette } from "../hooks/usePalette";
 import { Button } from "./Button";
-import { Input } from "./Input";
 
 export function DeleteGroupForm({
   groupId,
@@ -24,14 +23,12 @@ export function DeleteGroupForm({
   const palette = usePalette();
   const t = useT();
   const [acknowledged, setAcknowledged] = useState(false);
-  const [typed, setTyped] = useState("");
 
   if (!group) return null;
 
   const summary = groupDeletionSummary(group);
   const tile = groupTile(group);
   const unsettled = summary.unsettledCents > 0;
-  const canDelete = acknowledged && (!unsettled || typed.trim() === group.name.trim());
   const stats = deletionStats(summary).map((s) => ({
     count: s.count,
     label: t(`group.deleteDialog.stat.${s.kind}`, { count: s.count }),
@@ -105,28 +102,13 @@ export function DeleteGroupForm({
         </Text>
       </Pressable>
 
-      {unsettled && (
-        <View className="gap-1.5">
-          <Text className="text-sm font-medium text-fg">
-            {t("group.deleteDialog.typeName", { name: group.name })}
-          </Text>
-          <Input
-            accessibilityLabel={t("group.deleteDialog.typeName", { name: group.name })}
-            value={typed}
-            onChangeText={setTyped}
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-        </View>
-      )}
-
       <View className="gap-1.5">
         <Button
           title={t("group.deleteDialog.confirm")}
           intent="destructive"
           block
           icon={Trash2}
-          disabled={!canDelete}
+          disabled={!acknowledged}
           className="min-h-13.5 rounded-lg"
           labelClassName="text-[17px] font-bold"
           onPress={() => {
