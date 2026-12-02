@@ -20,7 +20,7 @@ export function LanguageButton() {
         aria-haspopup="dialog"
         title={t("language.picker")}
         onClick={open}
-        className="hidden min-h-11 shrink-0 items-center gap-2 rounded-full border border-glass-border bg-glass pr-3 pl-3.5 text-sm font-semibold text-fg hover:bg-glass-strong @min-[34rem]:flex"
+        className="hidden min-h-11 shrink-0 items-center gap-2 rounded-full border border-glass-border bg-glass pr-3 pl-3.5 text-sm font-semibold text-fg hover:bg-glass-strong reduce-transparency:border-border reduce-transparency:bg-surface-alt @min-[34rem]:flex"
       >
         <Globe size={18} aria-hidden="true" />
         {option.nativeName}
@@ -31,7 +31,7 @@ export function LanguageButton() {
         aria-haspopup="dialog"
         aria-label={t("language.current", { name: option.nativeName })}
         onClick={open}
-        className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-glass-border bg-glass px-2 text-sm font-bold tracking-[0.04em] text-fg hover:bg-glass-strong @min-[34rem]:hidden"
+        className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-glass-border bg-glass px-2 text-sm font-bold tracking-[0.04em] text-fg hover:bg-glass-strong reduce-transparency:border-border reduce-transparency:bg-surface-alt @min-[34rem]:hidden"
       >
         {option.shortName}
       </button>

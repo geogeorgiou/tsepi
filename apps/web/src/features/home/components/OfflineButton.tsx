@@ -26,7 +26,7 @@ export function OfflineButton() {
         aria-haspopup="dialog"
         aria-label={t("offlineMode.infoLabel")}
         onClick={() => dialog.current?.showModal()}
-        className="relative flex size-11 shrink-0 items-center justify-center rounded-full border border-glass-border bg-glass text-fg hover:bg-glass-strong @min-[34rem]:hidden"
+        className="relative flex size-11 shrink-0 items-center justify-center rounded-full border border-glass-border bg-glass text-fg hover:bg-glass-strong reduce-transparency:border-border reduce-transparency:bg-surface-alt @min-[34rem]:hidden"
       >
         <CloudOff size={20} strokeWidth={2.4} aria-hidden="true" />
         <span className="absolute top-[7px] right-[7px] size-3 rounded-full border-2 border-canvas bg-warning" />
