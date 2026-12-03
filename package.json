@@ -14,7 +14,8 @@
     "lint:boundaries": "depcruise apps packages",
     "typecheck": "vp lint --type-aware --type-check",
     "check:file-tokens": "node scripts/check-file-tokens.js",
-    "ready": "vp check && pnpm typecheck && pnpm check:file-tokens && pnpm lint:boundaries && vp run -r test && vp run -r build",
+    "check:component-tests": "node scripts/check-component-tests.js",
+    "ready": "vp check && pnpm typecheck && pnpm check:file-tokens && pnpm check:component-tests && pnpm lint:boundaries && vp run -r test && vp run -r build",
     "prepare": "vp config --no-agent"
   },
   "devDependencies": {
