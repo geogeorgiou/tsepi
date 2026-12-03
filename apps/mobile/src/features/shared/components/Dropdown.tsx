@@ -35,6 +35,7 @@ export function Dropdown<T extends string>({
             <Pressable
               key={o}
               accessibilityRole="button"
+              accessibilityLabel={labelFor(o)}
               accessibilityState={{ selected: o === value }}
               className={cn("p-3 active:bg-primary-soft", o === value && "bg-primary-soft")}
               onPress={() => {

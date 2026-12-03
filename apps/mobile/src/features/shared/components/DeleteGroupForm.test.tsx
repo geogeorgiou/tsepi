@@ -1,10 +1,11 @@
 import { screen } from "@testing-library/react-native";
-import { renderWithTsepi, seedLisbon } from "#test/renderWithTsepi";
+import { renderWithTsepi } from "#test/renderWithTsepi";
+import { seedLisbon } from "@tsepi/core/fixtures";
 import { DeleteGroupForm } from "./DeleteGroupForm";
 
 const renderForm = (onCancel = jest.fn(), onDeleted = jest.fn()) =>
   renderWithTsepi(<DeleteGroupForm groupId="g" onCancel={onCancel} onDeleted={onDeleted} />, {
-    seed: seedLisbon({ me: "Ana" }),
+    seed: seedLisbon(),
   });
 
 describe("DeleteGroupForm", () => {

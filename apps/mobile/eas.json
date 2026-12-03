@@ -1,0 +1,21 @@
+{
+  "cli": {
+    "version": ">= 27.0.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "e2e": {
+      "withoutCredentials": true,
+      "env": {
+        "EXPO_PUBLIC_E2E": "1"
+      },
+      "android": {
+        "buildType": "apk",
+        "gradleCommand": ":app:assembleRelease"
+      },
+      "ios": {
+        "simulator": true
+      }
+    }
+  }
+}

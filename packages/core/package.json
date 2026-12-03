@@ -12,7 +12,8 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./react": "./src/react.ts"
+    "./react": "./src/react.ts",
+    "./fixtures": "./src/fixtures.ts"
   },
   "scripts": {
     "test": "vp test"

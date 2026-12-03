@@ -15,11 +15,13 @@
     "start": "expo start --go",
     "ios": "expo start --go --ios",
     "android": "expo start --go --android",
-    "build": "expo export --platform ios --platform android --output-dir dist",
+    "build": "expo export --platform ios --platform android --output-dir dist && node scripts/check-no-e2e-seed.mts",
     "native:prebuild": "expo prebuild",
     "doctor": "expo-doctor",
     "icons": "node scripts/generate-icons.mts",
-    "test": "jest"
+    "test": "jest",
+    "e2e:android": "node e2e/scripts/build.mts android && wdio run e2e/wdio.android.conf.ts",
+    "e2e:ios": "node e2e/scripts/build.mts ios && wdio run e2e/wdio.ios.conf.ts"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -51,9 +53,22 @@
     "@types/jest": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "@wdio/appium-service": "catalog:",
+    "@wdio/cli": "catalog:",
+    "@wdio/globals": "catalog:",
+    "@wdio/junit-reporter": "catalog:",
+    "@wdio/local-runner": "catalog:",
+    "@wdio/mocha-framework": "catalog:",
+    "@wdio/spec-reporter": "catalog:",
+    "@wdio/types": "catalog:",
+    "appium": "catalog:",
+    "appium-uiautomator2-driver": "catalog:",
+    "appium-xcuitest-driver": "catalog:",
+    "eas-cli": "catalog:",
     "jest": "catalog:",
     "jest-expo": "catalog:",
     "test-renderer": "catalog:",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "webdriverio": "catalog:"
   }
 }

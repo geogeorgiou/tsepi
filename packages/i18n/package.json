@@ -5,7 +5,8 @@
   "description": "UI copy for web and mobile: translations, supported languages and the React provider.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./en": "./src/locales/en.ts"
   },
   "scripts": {
     "test": "vp test"

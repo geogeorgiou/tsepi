@@ -40,3 +40,11 @@ apps/mobile/android/
 
 # Local issue tracker scratch space
 .scratch/
+
+# Playwright
+apps/web/playwright-report/
+apps/web/test-results/
+
+# Mobile e2e
+apps/mobile/e2e/.build/
+apps/mobile/e2e/.results/

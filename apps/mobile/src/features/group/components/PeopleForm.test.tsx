@@ -1,11 +1,10 @@
 import { screen } from "@testing-library/react-native";
-import { groupOf, memberId, renderWithTsepi, seedLisbon, WithGroup } from "#test/renderWithTsepi";
+import { groupOf, memberId, renderWithTsepi, WithGroup } from "#test/renderWithTsepi";
+import { type Seed, seedLisbon, seedLisbonOwing } from "@tsepi/core/fixtures";
 import { PeopleForm } from "./PeopleForm";
 
-const renderForm = () =>
-  renderWithTsepi(<WithGroup>{(group) => <PeopleForm group={group} />}</WithGroup>, {
-    seed: seedLisbon({ me: "Ana" }),
-  });
+const renderForm = (seed: Seed = seedLisbon()) =>
+  renderWithTsepi(<WithGroup>{(group) => <PeopleForm group={group} />}</WithGroup>, { seed });
 
 const names = (state: Parameters<typeof groupOf>[0]) => groupOf(state).members.map((m) => m.name);
 
@@ -30,5 +29,12 @@ describe("PeopleForm", () => {
     expect(screen.queryByRole("button", { name: "Ana is me" })).not.toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Ben is me" }));
     expect(groupOf(saved()).meId).toBe(memberId(state, "g", "Ben"));
+  });
+
+  it("won't remove a person an expense refers to", async () => {
+    await renderForm(seedLisbonOwing);
+    expect(screen.queryByRole("button", { name: "Remove Ana" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Remove Ben" })).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Remove Cleo" })).toBeOnTheScreen();
   });
 });

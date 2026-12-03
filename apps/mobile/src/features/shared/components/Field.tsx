@@ -1,16 +1,28 @@
 import { text } from "@tsepi/theme/recipes";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 
-const FieldLabel = createContext<string | undefined>(undefined);
+const FieldLabel = createContext<{ label: string; claim: () => void } | undefined>(undefined);
 
-export const useFieldLabel = () => useContext(FieldLabel);
+export function useFieldLabel() {
+  const field = useContext(FieldLabel);
+  useEffect(() => field?.claim(), [field]);
+  return field?.label;
+}
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
+  const [claimedByChild, setClaimedByChild] = useState(false);
+  const field = useMemo(() => ({ label, claim: () => setClaimedByChild(true) }), [label]);
   return (
     <View className="gap-1">
-      <Text className={text({ variant: "label" })}>{label}</Text>
-      <FieldLabel.Provider value={label}>{children}</FieldLabel.Provider>
+      <Text
+        importantForAccessibility={claimedByChild ? "no" : "auto"}
+        accessibilityElementsHidden={claimedByChild}
+        className={text({ variant: "label" })}
+      >
+        {label}
+      </Text>
+      <FieldLabel.Provider value={field}>{children}</FieldLabel.Provider>
     </View>
   );
 }

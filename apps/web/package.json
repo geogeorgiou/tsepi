@@ -15,7 +15,8 @@
     "build": "vp build",
     "preview": "vp preview",
     "test": "vp test",
-    "icons": "node scripts/generate-favicon.mts"
+    "icons": "node scripts/generate-favicon.mts",
+    "e2e": "vp build && playwright test -c e2e"
   },
   "dependencies": {
     "@tsepi/core": "workspace:*",
@@ -26,6 +27,7 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/dom": "catalog:",
     "@testing-library/jest-dom": "catalog:",

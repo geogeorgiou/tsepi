@@ -4,7 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { StatusBar } from "expo-status-bar";
 import { Activity, House, Wallet } from "lucide-react-native";
 import { isLanguage, useT } from "@tsepi/i18n";
-import { useEffect, useState } from "react";
+import { type ComponentProps, type ComponentType, useEffect, useState } from "react";
 import { BackHandler, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView as RawSafeAreaView } from "react-native-safe-area-context";
@@ -32,16 +32,22 @@ const storage: StorageAdapter = {
 
 type Tab = "home" | "activity" | "settle";
 
+const StoreProvider: ComponentType<ComponentProps<typeof TsepiProvider>> =
+  process.env.EXPO_PUBLIC_E2E === "1"
+    ? (require("./components/E2ESeedProvider") as typeof import("./components/E2ESeedProvider"))
+        .E2ESeedProvider
+    : TsepiProvider;
+
 export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <TsepiProvider storage={storage}>
+        <StoreProvider storage={storage}>
           <LanguageProvider>
             <HideSplashWhenHydrated />
             <Shell />
           </LanguageProvider>
-        </TsepiProvider>
+        </StoreProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

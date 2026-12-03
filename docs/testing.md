@@ -30,7 +30,9 @@ Expo) target Jest. `pnpm test` runs every package's own `test` script, so both r
   in-memory storage adapter, and returns `user` and `saved()` (the persisted state). On mobile it is async
   (`await renderWithTsepi(...)`), because RNTL v14 renders asynchronously.
 - Forms that take a `group` prop render inside `<WithGroup>{(group) => ...}</WithGroup>`, so they see store
-  updates like they do in the app. `seedLisbon()` seeds the standard Ana/Ben/Cleo group with id `g`.
+  updates like they do in the app. Seeds come from `@tsepi/core/fixtures`, shared with e2e: `seedLisbon()`
+  is the standard Ana/Ben/Cleo group with id `g` and me = Ana (`seedLisbon({ me: null })` leaves me unset);
+  `seedLisbonOwing` adds a dinner Ben paid, so Ana owes Ben.
 - Assert on behaviour the user sees and on what was saved, not on internals.
 - Query by role and accessible label (`getByRole`, `getByLabelText`, `getByText`). If a query cannot find an
   element, fix the component's accessibility props. `testID` is a last resort. On mobile, `Field` passes its
@@ -41,6 +43,26 @@ Expo) target Jest. `pnpm test` runs every package's own `test` script, so both r
 
 ## e2e
 
-User journeys across pages live in `apps/mobile/e2e/` and `apps/web/e2e/` (Maestro and Playwright are the
-expected tools; chosen when that work starts). The existing web page tests (`*Page.test.tsx`, `App.test.tsx`)
-stay frozen until web e2e exists, then move there. Do not add new page unit tests.
+User journeys across pages live in `apps/web/e2e/` (Playwright) and `apps/mobile/e2e/` (Appium +
+WebdriverIO): two independent suites that follow the journey catalogue in `.scratch/e2e/spec.md` and name
+files after its ids (`j2-add-expense.spec.ts`).
+
+- **Pages have no unit tests**, on either app. A page case survives only as a journey, a Form or core test,
+  or a component test where there is real branching.
+- **Starting state** comes from the named fixtures in `@tsepi/core/fixtures` (`empty`, `lisbon`,
+  `lisbon-owing`). Web seeds them through Playwright `storageState`. Mobile opens
+  `tsepi://e2e/seed?fixture=<name>`, which replaces all stored state. That link only exists in builds made
+  with `EXPO_PUBLIC_E2E=1` (the `e2e` profile in `apps/mobile/eas.json`); the mobile `build` script fails if
+  it ever reaches a normal bundle.
+- **Selectors** are label-first: `getByRole` / `getByLabel` / `getByText` on web; on mobile, the
+  `byLabel` / `byText` / `byButton` helpers in `apps/mobile/e2e/support/selectors.ts`, never a raw `~`
+  selector. `byLabel` is the accessible name (Android adds the value to it, as in `Currency, EUR`);
+  `byText` is visible text (iOS merges a button's texts into one label, so it matches one segment of it).
+- **Copy** in a journey is imported from the `@tsepi/i18n` English dictionary (`@tsepi/i18n/en`), never
+  retyped. Fixture data (names, amounts) stays literal.
+- Assert on what is on screen only; never read storage.
+- Run web with `pnpm e2e:web` (builds, serves the production build, runs Chromium). Run mobile with
+  `pnpm e2e:android` (emulator running) or `pnpm e2e:ios` (boots the simulator, `E2E_IOS_DEVICE`
+  defaults to `iPhone 17`): each builds with `eas build --local --profile e2e`, or uses the binary in
+  `E2E_APP` and skips the build. Screen recordings on iOS need `ffmpeg`. None of these is part of
+  `pnpm ready`; CI runs them as the `e2e-web`, `e2e-android` and `e2e-ios` jobs.

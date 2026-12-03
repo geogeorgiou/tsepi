@@ -1,12 +1,13 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { renderWithTsepi, seedLisbon } from "#test/renderWithTsepi";
+import { renderWithTsepi } from "#test/renderWithTsepi";
+import { seedLisbon } from "@tsepi/core/fixtures";
 import { DeleteGroupForm } from "./DeleteGroupForm";
 
 async function renderForm(onClose = vi.fn(), onDeleted = vi.fn()) {
   const r = renderWithTsepi(
     <DeleteGroupForm groupId="g" open onClose={onClose} onDeleted={onDeleted} />,
-    { seed: seedLisbon({ me: "Ana" }) },
+    { seed: seedLisbon() },
   );
   await screen.findByRole("dialog", { name: "Delete group?" });
   return r;

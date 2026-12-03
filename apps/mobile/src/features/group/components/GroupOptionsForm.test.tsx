@@ -1,5 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { groupOf, renderWithTsepi, seedLisbon, WithGroup } from "#test/renderWithTsepi";
+import { groupOf, renderWithTsepi, WithGroup } from "#test/renderWithTsepi";
+import { seedLisbon } from "@tsepi/core/fixtures";
 import { GroupOptionsForm } from "./GroupOptionsForm";
 
 const renderForm = (onPeople = jest.fn(), onDelete = jest.fn()) =>

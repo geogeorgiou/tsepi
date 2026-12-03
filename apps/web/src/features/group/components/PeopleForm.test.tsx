@@ -1,11 +1,12 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
-import { groupOf, memberId, renderWithTsepi, seedLisbon, WithGroup } from "#test/renderWithTsepi";
+import { groupOf, memberId, renderWithTsepi, WithGroup } from "#test/renderWithTsepi";
+import { type Seed, seedLisbon, seedLisbonOwing } from "@tsepi/core/fixtures";
 import { PeopleForm } from "./PeopleForm";
 
-async function renderForm() {
+async function renderForm(seed: Seed = seedLisbon()) {
   const r = renderWithTsepi(<WithGroup>{(group) => <PeopleForm group={group} />}</WithGroup>, {
-    seed: seedLisbon({ me: "Ana" }),
+    seed,
   });
   await screen.findByLabelText("Name");
   return r;
@@ -35,5 +36,12 @@ describe("PeopleForm", () => {
       within(screen.getByText("Ben").closest("li")!).getByRole("button", { name: "That's me" }),
     );
     expect(groupOf(saved()).meId).toBe(memberId(state, "g", "Ben"));
+  });
+
+  it("won't remove a person an expense refers to", async () => {
+    await renderForm(seedLisbonOwing);
+    expect(screen.queryByRole("button", { name: "Remove Ana" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Remove Ben" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove Cleo" })).toBeInTheDocument();
   });
 });

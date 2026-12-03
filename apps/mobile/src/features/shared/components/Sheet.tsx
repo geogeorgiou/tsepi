@@ -45,8 +45,9 @@ export function Sheet({
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("common.close")}
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
           onPress={onClose}
           style={[StyleSheet.absoluteFill, { backgroundColor: palette.scrim }]}
         />

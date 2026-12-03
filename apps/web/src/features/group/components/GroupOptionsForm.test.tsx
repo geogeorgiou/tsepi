@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { groupOf, renderWithTsepi, seedLisbon, WithGroup } from "#test/renderWithTsepi";
+import { groupOf, renderWithTsepi, WithGroup } from "#test/renderWithTsepi";
+import { seedLisbon } from "@tsepi/core/fixtures";
 import { GroupOptionsForm } from "./GroupOptionsForm";
 
 afterEach(() => {
@@ -11,7 +12,7 @@ async function renderForm() {
   const r = renderWithTsepi(
     <WithGroup>{(group) => <GroupOptionsForm group={group} />}</WithGroup>,
     {
-      seed: seedLisbon({ me: "Ana" }),
+      seed: seedLisbon(),
     },
   );
   await r.user.click(await screen.findByLabelText("Group options"));
