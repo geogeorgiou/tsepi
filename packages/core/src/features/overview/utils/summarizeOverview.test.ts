@@ -140,7 +140,6 @@ describe("overview group categories", () => {
   it("breaks a tracked group's spending down by category, biggest first, coloured by position", () => {
     const s = reduceOneSecondApart([
       group("trip", "Trip", ["Me", "Ben"], "Me"),
-      (): Action => ({ type: "setTrackCategories", groupId: "trip", enabled: true }),
       categorized("trip", "Fuel", 30, "Gas"),
       categorized("trip", "Dinner", 50, "Food"),
       categorized("trip", "Lunch", 20, "Food"),
@@ -154,11 +153,12 @@ describe("overview group categories", () => {
   });
 
   it("has no breakdown when the group doesn't track categories", () => {
-    expect(
-      summarizeOverview(meUp60InLisbonDown20InFlatUp10InUsdSkiAndOldWithoutMe()).groups.every(
-        (g) => g.categories.length === 0,
-      ),
-    ).toBe(true);
+    const s = reduceOneSecondApart([
+      group("trip", "Trip", ["Me", "Ben"], "Me"),
+      (): Action => ({ type: "setTrackCategories", groupId: "trip", enabled: false }),
+      categorized("trip", "Dinner", 50, "Food"),
+    ]);
+    expect(summarizeOverview(s).groups[0]!.categories).toEqual([]);
   });
 });
 

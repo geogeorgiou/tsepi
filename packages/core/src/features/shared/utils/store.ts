@@ -68,7 +68,7 @@ export function reducer(state: AppState, action: Action): AppState {
         currency: action.currency ?? "EUR",
         members,
         expenses: [],
-        trackCategories: false,
+        trackCategories: true,
         categories: [...DEFAULT_CATEGORIES],
         createdAt: Date.now(),
         ...(meId && { meId }),

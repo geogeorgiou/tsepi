@@ -133,7 +133,7 @@ describe("GroupPage add expense", () => {
     );
     expect(form).toHaveTextContent("≈ 20.00 € each");
     await user.click(within(form).getByRole("button", { name: "Add expense" }));
-    expect(within(expenses()).getByText("You paid · split 2")).toBeInTheDocument();
+    expect(within(expenses()).getByText("You paid · split 2 · Food")).toBeInTheDocument();
     expect(splitChips().map((c) => c.textContent)).toEqual(["✓ You", "✓ Ben", "✓ Cleo"]);
   });
 
@@ -173,8 +173,6 @@ describe("GroupPage add expense", () => {
 
   it("files an expense under a custom category typed into Other", async () => {
     const { user, saved } = await renderGroup("Ana");
-    await openOptions(user);
-    await user.click(screen.getByRole("checkbox", { name: "Track categories" }));
     const form = addForm();
     await user.selectOptions(within(form).getByLabelText("Category"), "Other");
     await user.type(within(form).getByLabelText("Custom category"), "Transport");
@@ -204,7 +202,7 @@ describe("GroupPage add expense", () => {
 
     await user.type(within(form).getByLabelText("Amount (EUR)"), "30");
     await user.click(within(form).getByRole("button", { name: "Add expense" }));
-    expect(within(expenses()).getByText("You paid · split 3")).toBeInTheDocument();
+    expect(within(expenses()).getByText("You paid · split 3 · Food")).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Balances" })).toHaveTextContent("Dan");
   });
 
@@ -298,14 +296,8 @@ describe("GroupPage options", () => {
     expect(location.hash).toBe("#/");
   });
 
-  it("turns category tracking on and off", async () => {
+  it("tracks categories by default, and can turn tracking off and on", async () => {
     const { user, saved } = await renderGroup("Ana");
-    expect(within(addForm()).queryByLabelText("Category")).not.toBeInTheDocument();
-
-    await openOptions(user);
-    const track = screen.getByRole("checkbox", { name: "Track categories" });
-    await user.click(track);
-    expect(track).toBeChecked();
     expect(saved().groups[0]!.trackCategories).toBe(true);
     const form = addForm();
     expect(within(form).getByLabelText("Category")).toHaveDisplayValue("Food");
@@ -314,9 +306,17 @@ describe("GroupPage options", () => {
     expect(screen.getByRole("heading", { name: "Where it went" })).toBeInTheDocument();
     expect(within(expenses()).getByText("🍽️")).toBeInTheDocument();
 
+    await openOptions(user);
+    const track = screen.getByRole("checkbox", { name: "Track categories" });
+    expect(track).toBeChecked();
     await user.click(track);
     expect(saved().groups[0]!.trackCategories).toBe(false);
     expect(within(addForm()).queryByLabelText("Category")).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Where it went" })).not.toBeInTheDocument();
+
+    await user.click(track);
+    expect(track).toBeChecked();
+    expect(saved().groups[0]!.trackCategories).toBe(true);
+    expect(within(addForm()).getByLabelText("Category")).toBeInTheDocument();
   });
 });

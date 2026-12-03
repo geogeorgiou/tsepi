@@ -14,6 +14,17 @@ const create = (me?: number | string) =>
 const memberId = (s: ReturnType<typeof create>, name: string) =>
   s.groups[0]!.members.find((m) => m.name === name)!.id;
 
+describe("tracking categories", () => {
+  it("is on for a new group", () => {
+    expect(create().groups[0]!.trackCategories).toBe(true);
+  });
+
+  it("can be turned off", () => {
+    const s = reducer(create(), { type: "setTrackCategories", groupId: "g", enabled: false });
+    expect(s.groups[0]!.trackCategories).toBe(false);
+  });
+});
+
 describe("who is me in a group", () => {
   it("is unset unless chosen on create", () => {
     expect(create().groups[0]!.meId).toBeUndefined();

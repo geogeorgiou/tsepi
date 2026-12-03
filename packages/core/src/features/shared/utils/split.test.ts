@@ -153,6 +153,7 @@ describe("reducer + summary", () => {
       name: "Flat",
       memberNames: ["A", "B"],
     });
+    s = reducer(s, { type: "setTrackCategories", groupId: "g", enabled: false });
     const [a, b] = s.groups[0]!.members.map((m) => m.id) as [string, string];
     s = reducer(s, {
       type: "addExpense",
