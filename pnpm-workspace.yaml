@@ -2,6 +2,18 @@ packages:
   - apps/*
   - packages/*
 
+# Every dependency install script needs an explicit decision (strictDepBuilds).
+# All are skipped today: prebuilt binaries ship as optional dependencies, and the
+# wdio browser drivers are not used by the Appium suites.
+ignoredBuiltDependencies:
+  - "@parcel/watcher"
+  - "@swc/core"
+  - dtrace-provider
+  - edgedriver
+  - esbuild
+  - geckodriver
+  - protobufjs
+
 catalog:
   "@commitlint/cli": ^20.5.3
   "@commitlint/config-conventional": ^20.5.3
@@ -28,6 +40,7 @@ catalog:
   "@wdio/mocha-framework": ^10.2.0
   "@wdio/spec-reporter": ^10.2.0
   "@wdio/types": ^10.2.0
+  actions-up: 2.0.0
   appium: 4.0.2
   appium-uiautomator2-driver: 10.4.2
   appium-xcuitest-driver: 13.8.5
@@ -67,3 +80,11 @@ nodeLinker: hoisted
 
 overrides:
   vite@*: "catalog:"
+
+# Supply-chain guards: wait 2 days before adopting a new release, fail on
+# unreviewed install scripts, and refuse versions published with weaker trust.
+minimumReleaseAge: 2880
+
+strictDepBuilds: true
+
+trustPolicy: no-downgrade

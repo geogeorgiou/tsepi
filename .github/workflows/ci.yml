@@ -1,0 +1,235 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Read-only checkout; no job writes to the repo
+permissions:
+  contents: read
+
+jobs:
+  # The same checks as `pnpm ready`, one step each so a failure names its check.
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs vp, Node (from .nvmrc) and pnpm, then runs `vp install`
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        with:
+          node-version-file: .nvmrc
+          cache: true
+
+      - name: Check (format, lint)
+        run: vp check
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Design tokens only
+        run: pnpm check:file-tokens
+
+      # docs/testing.md: every *Form has a sibling test
+      - name: Form tests exist
+        run: pnpm check:component-tests
+
+      # Package and feature import layers (.dependency-cruiser.cjs)
+      - name: Import boundaries
+        run: pnpm lint:boundaries
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+  e2e-web:
+    name: E2E web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        with:
+          node-version-file: .nvmrc
+          cache: true
+
+      - name: Resolve Playwright version
+        id: playwright
+        run: echo "version=$(pnpm --filter @tsepi/web exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      # Browser binaries only: the system libraries they need live outside the cache
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+
+      - name: Install Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @tsepi/web exec playwright install --with-deps chromium
+
+      - name: Install Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @tsepi/web exec playwright install-deps chromium
+
+      # Builds the app and serves it with `vp preview` (e2e/playwright.config.ts)
+      - name: Run journeys
+        run: pnpm e2e:web
+
+      - name: Summarize results
+        if: ${{ !cancelled() }}
+        run: node apps/web/scripts/e2e-summary.mjs apps/web/test-results/report.json
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 14
+
+  # Mobile e2e is off on CI until the EAS setup lands: run it locally with
+  # `pnpm e2e:android` / `pnpm e2e:ios` (docs/testing.md). Drop `if: false` to enable.
+  e2e-android:
+    name: E2E Android
+    if: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      E2E_APP: ${{ github.workspace }}/apps/mobile/e2e/.build/tsepi.apk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check for mobile changes
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node .github/scripts/mobile-changed.mjs "$EVENT_NAME" "$BASE_SHA"
+
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        if: steps.changes.outputs.run == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: true
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.changes.outputs.run == 'true'
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build e2e APK
+        if: steps.changes.outputs.run == 'true'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          E2E_APP: ""
+        run: pnpm --filter @tsepi/mobile exec node e2e/scripts/build.mts android
+
+      - name: Enable KVM
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Releases are cut from a release branch, so actions-up can't verify them
+      # against the default branch: bump this pin by hand.
+      - name: Run journeys
+        if: steps.changes.outputs.run == 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot-save -noaudio -no-boot-anim -gpu swiftshader_indirect
+          script: pnpm e2e:android
+
+      - name: Summarize results
+        if: ${{ !cancelled() && steps.changes.outputs.run == 'true' }}
+        run: node apps/mobile/e2e/scripts/summary.mts Android
+
+      - name: Upload e2e results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-android-results
+          path: apps/mobile/e2e/.results/
+          retention-days: 14
+
+  e2e-ios:
+    name: E2E iOS
+    if: false
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      E2E_APP: ${{ github.workspace }}/apps/mobile/e2e/.build/Tsepi.app
+      E2E_IOS_DEVICE: iPhone 17
+      E2E_IOS_VERSION: "26.2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check for mobile changes
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node .github/scripts/mobile-changed.mjs "$EVENT_NAME" "$BASE_SHA"
+
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        if: steps.changes.outputs.run == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: true
+
+      - name: Install ffmpeg for screen recordings
+        if: steps.changes.outputs.run == 'true'
+        run: command -v ffmpeg || brew install ffmpeg
+
+      - name: Build e2e app
+        if: steps.changes.outputs.run == 'true'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          E2E_APP: ""
+        run: pnpm --filter @tsepi/mobile exec node e2e/scripts/build.mts ios
+
+      - name: Run journeys
+        if: steps.changes.outputs.run == 'true'
+        run: pnpm e2e:ios
+
+      - name: Summarize results
+        if: ${{ !cancelled() && steps.changes.outputs.run == 'true' }}
+        run: node apps/mobile/e2e/scripts/summary.mts iOS
+
+      - name: Upload e2e results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-ios-results
+          path: apps/mobile/e2e/.results/
+          retention-days: 14

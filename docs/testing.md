@@ -65,4 +65,6 @@ files after its ids (`j2-add-expense.spec.ts`).
   `pnpm e2e:android` (emulator running) or `pnpm e2e:ios` (boots the simulator, `E2E_IOS_DEVICE`
   defaults to `iPhone 17`): each builds with `eas build --local --profile e2e`, or uses the binary in
   `E2E_APP` and skips the build. Screen recordings on iOS need `ffmpeg`. None of these is part of
-  `pnpm ready`; CI runs them as the `e2e-web`, `e2e-android` and `e2e-ios` jobs.
+  `pnpm ready`. CI runs only web, as the `e2e-web` job (Chromium is cached per Playwright version); the
+  `e2e-android` and `e2e-ios` jobs stay in `.github/workflows/ci.yml` behind `if: false` until EAS is set up,
+  so mobile journeys run locally for now.

@@ -18,6 +18,9 @@
     "typecheck": "vp lint --type-aware --type-check",
     "check:file-tokens": "node scripts/check-file-tokens.js",
     "check:component-tests": "node scripts/check-component-tests.js",
+    "lint:actions": "scripts/lint-actions.sh",
+    "actions:up": "scripts/actions-up.sh && pnpm lint:actions",
+    "actions:outdated": "scripts/actions-up.sh --dry-run",
     "ready": "vp check && pnpm typecheck && pnpm check:file-tokens && pnpm check:component-tests && pnpm lint:boundaries && vp run -r test && vp run -r build",
     "prepare": "vp config --no-agent"
   },
@@ -26,6 +29,7 @@
     "@commitlint/config-conventional": "catalog:",
     "@swc/core": "catalog:",
     "@types/node": "catalog:",
+    "actions-up": "catalog:",
     "dependency-cruiser": "catalog:",
     "vite-plus": "catalog:"
   },
