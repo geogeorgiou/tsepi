@@ -8,22 +8,19 @@ import {
   type GroupSummary,
   type Id,
 } from "@tsepi/core";
-import { useTsepiActions } from "@tsepi/core/react";
 import { type Party, Trans, useCategoryLabel, useT } from "@tsepi/i18n";
 import { swatchAt } from "@tsepi/theme";
 import { balanceTone, cn, row, text } from "@tsepi/theme/recipes";
 import { ChevronLeft, Ellipsis } from "lucide-react-native";
 import { ScrollView, Text, View } from "react-native";
 import { Avatar } from "#shared/components/Avatar";
-import { Card } from "#shared/components/Card";
-import { Chip } from "#shared/components/Chip";
 import { Glass } from "#shared/components/Glass";
 import { H2 } from "#shared/components/H2";
 import { IconButton } from "#shared/components/IconButton";
 import { Money } from "#shared/components/Money";
-import { Muted } from "#shared/components/Muted";
 import { AvatarStack } from "./AvatarStack";
 import { CategoryTile } from "./CategoryTile";
+import { MeForm } from "./MeForm";
 
 const pill = "rounded-full px-3 py-1.5";
 const TONE = { positive: "text-positive", negative: "text-negative", settled: "text-fg-muted" };
@@ -37,7 +34,6 @@ export interface GroupHeaderProps {
 }
 
 export function GroupHeader({ group, summary, who, onBack, onOptions }: GroupHeaderProps) {
-  const actions = useTsepiActions();
   const t = useT();
   const categoryLabel = useCategoryLabel();
   const spokenShare = (c: { percent: number; tiny: boolean }) =>
@@ -131,17 +127,7 @@ export function GroupHeader({ group, summary, who, onBack, onOptions }: GroupHea
         )}
       </View>
 
-      {!mine && group.members.length > 0 && (
-        <Card>
-          <H2>{t("group.whoAreYou.title")}</H2>
-          <Muted>{t("group.whoAreYou.body")}</Muted>
-          <View className={row({ wrap: true })}>
-            {group.members.map((m) => (
-              <Chip key={m.id} label={m.name} onPress={() => actions.setMe(group.id, m.id)} />
-            ))}
-          </View>
-        </Card>
-      )}
+      {!mine && group.members.length > 0 && <MeForm group={group} />}
 
       {manyMembers ? (
         <ScrollView

@@ -1,6 +1,7 @@
 import { cn, input, text } from "@tsepi/theme/recipes";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import { useFieldLabel } from "./Field";
 
 export function Dropdown<T extends string>({
   value,
@@ -14,10 +15,14 @@ export function Dropdown<T extends string>({
   labelFor?: (v: T) => string;
 }) {
   const [open, setOpen] = useState(false);
+  const fieldLabel = useFieldLabel();
   return (
     <View>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={fieldLabel}
+        accessibilityValue={{ text: labelFor(value) }}
+        accessibilityState={{ expanded: open }}
         className={input({ class: "min-h-11 flex-row items-center justify-between" })}
         onPress={() => setOpen((o) => !o)}
       >
@@ -29,6 +34,8 @@ export function Dropdown<T extends string>({
           {options.map((o) => (
             <Pressable
               key={o}
+              accessibilityRole="button"
+              accessibilityState={{ selected: o === value }}
               className={cn("p-3 active:bg-primary-soft", o === value && "bg-primary-soft")}
               onPress={() => {
                 onChange(o);

@@ -1,19 +1,15 @@
-import { useTsepi, useTsepiActions, useOverview } from "@tsepi/core/react";
-import { useT, useTransferText } from "@tsepi/i18n";
-import { cn, text } from "@tsepi/theme/recipes";
+import { useOverview } from "@tsepi/core/react";
+import { useT } from "@tsepi/i18n";
+import { text } from "@tsepi/theme/recipes";
 import { Text } from "react-native";
 import { Glass } from "#shared/components/Glass";
-import { Money } from "#shared/components/Money";
 import { Muted } from "#shared/components/Muted";
 import { TabPage } from "#shared/components/TabPage";
-import { TransferRow } from "#shared/components/TransferRow";
+import { SettleUpForm } from "#shared/components/SettleUpForm";
 
 export function SettleUpPage() {
-  const allGroups = useTsepi((s) => s.groups);
-  const { recordSettlement } = useTsepiActions();
   const { toSettle, groups } = useOverview();
   const t = useT();
-  const transfer = useTransferText();
   const unknown = groups.filter((g) => g.myBalanceCents === null).length;
 
   return (
@@ -22,40 +18,15 @@ export function SettleUpPage() {
         <Muted>{t("settleUp.allSquare")}</Muted>
       ) : (
         <Glass className="px-4 py-1.5">
-          {toSettle.map((tr, i) => {
-            const me = allGroups.find((g) => g.id === tr.groupId)?.meId;
-            if (!me) return null;
-            const youPay = tr.direction === "you-pay";
-            const phrase = youPay
-              ? transfer("pays", null, tr.counterpartyName)
-              : transfer("pays", tr.counterpartyName, null);
-            return (
-              <TransferRow
-                key={`${tr.groupId}-${tr.counterpartyId}-${tr.direction}`}
-                first={i === 0}
-                avatar={tr.counterpartyName}
-                label={phrase}
-                caption={tr.groupName}
-                title={
-                  <>
-                    {phrase}{" "}
-                    <Money
-                      cents={tr.amountCents}
-                      currency={tr.currency}
-                      className={cn("font-bold", youPay ? "text-negative" : "text-positive")}
-                    />
-                  </>
-                }
-                onMarkPaid={() =>
-                  recordSettlement(tr.groupId, {
-                    from: youPay ? me : tr.counterpartyId,
-                    to: youPay ? tr.counterpartyId : me,
-                    amountCents: tr.amountCents,
-                  })
-                }
-              />
-            );
-          })}
+          <SettleUpForm
+            transfers={toSettle.map((tr) => ({
+              groupId: tr.groupId,
+              from: tr.fromId,
+              to: tr.toId,
+              amountCents: tr.amountCents,
+              caption: tr.groupName,
+            }))}
+          />
         </Glass>
       )}
       {unknown > 0 && (

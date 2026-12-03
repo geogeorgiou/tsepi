@@ -8,7 +8,8 @@
     "#shared/components/*": "./src/features/shared/components/*.tsx",
     "#shared/hooks/*": "./src/features/shared/hooks/*.ts",
     "#shared/types": "./src/features/shared/types.ts",
-    "#shared/utils/*": "./src/features/shared/utils/*.ts"
+    "#shared/utils/*": "./src/features/shared/utils/*.ts",
+    "#test/renderWithTsepi": "./src/test/renderWithTsepi.tsx"
   },
   "scripts": {
     "start": "expo start --go",
@@ -17,7 +18,8 @@
     "build": "expo export --platform ios --platform android --output-dir dist",
     "native:prebuild": "expo prebuild",
     "doctor": "expo-doctor",
-    "icons": "node scripts/generate-icons.mts"
+    "icons": "node scripts/generate-icons.mts",
+    "test": "jest"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -41,9 +43,15 @@
     "uniwind": "catalog:"
   },
   "devDependencies": {
+    "@react-native/jest-preset": "catalog:",
     "@resvg/resvg-js": "catalog:",
+    "@testing-library/react-native": "catalog:",
+    "@types/jest": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "jest": "catalog:",
+    "jest-expo": "catalog:",
+    "test-renderer": "catalog:",
     "typescript": "~6.0.3"
   }
 }
