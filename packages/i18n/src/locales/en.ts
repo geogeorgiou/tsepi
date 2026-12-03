@@ -8,7 +8,7 @@ export const en = {
   },
   language: {
     title: "Choose your language",
-    body: "You can change it any time from the flag on Home.",
+    body: "You can change it any time!",
     continue: "Continue",
     picker: "Language",
     current: "Language: {{name}}",
