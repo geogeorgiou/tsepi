@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { EXPENSE_ERRORS, expenseSchema } from "./expense";
+import type { Expense } from "../types";
+import { EXPENSE_ERRORS, expenseSchema, myCashFlow } from "./expense";
 
 const schema = expenseSchema(["ana", "ben", "cleo"]);
 const valid = {
@@ -39,5 +40,36 @@ describe("expenseSchema", () => {
     for (const amountCents of [null, 0, -100, 1.5]) {
       expect(messages({ ...valid, amountCents })).toEqual([EXPENSE_ERRORS.amount]);
     }
+  });
+});
+
+describe("myCashFlow", () => {
+  const e = (over: Partial<Expense>): Expense => ({
+    id: "x",
+    description: "",
+    amountCents: 900,
+    paidBy: "ana",
+    splitAmong: ["ana", "ben"],
+    createdAt: 0,
+    ...over,
+  });
+
+  it("is negative for an expense I paid", () => {
+    expect(myCashFlow(e({}), "ana")).toBe(-900);
+  });
+
+  it("is null for an expense someone else paid, even when I share it", () => {
+    expect(myCashFlow(e({}), "ben")).toBeNull();
+  });
+
+  it("is negative for a settlement I paid and positive for one paid to me", () => {
+    const s = e({ kind: "settlement", paidBy: "ben", splitAmong: ["ana"] });
+    expect(myCashFlow(s, "ben")).toBe(-900);
+    expect(myCashFlow(s, "ana")).toBe(900);
+    expect(myCashFlow(s, "cleo")).toBeNull();
+  });
+
+  it("is null when the group has no me", () => {
+    expect(myCashFlow(e({}), undefined)).toBeNull();
   });
 });

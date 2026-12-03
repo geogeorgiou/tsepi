@@ -224,6 +224,7 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
                   expense={e}
                   first={i === 0}
                   currency={cur}
+                  meId={group.meId}
                   who={who}
                   onDelete={() => actions.deleteExpense(groupId, e.id)}
                 />

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { FormErrorCode, Id } from "../types";
+import type { Expense, FormErrorCode, Id } from "../types";
 
 export const MIN_SPLIT = 2;
 
@@ -28,3 +28,10 @@ export function expenseSchema(memberIds: readonly Id[]) {
 }
 
 export type ExpenseInput = z.infer<ReturnType<typeof expenseSchema>>;
+
+export function myCashFlow(e: Expense, meId: Id | undefined): number | null {
+  if (!meId) return null;
+  if (e.paidBy === meId) return -e.amountCents;
+  if (e.kind === "settlement" && e.splitAmong[0] === meId) return e.amountCents;
+  return null;
+}

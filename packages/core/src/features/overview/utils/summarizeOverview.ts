@@ -1,4 +1,5 @@
 import { categorySwatchIndex, summarizeGroup } from "#shared/utils/split";
+import { myCashFlow } from "#shared/utils/expense";
 import { groupTile } from "#shared/utils/group";
 import type { AppState, Expense, Group, Id } from "#shared/types";
 
@@ -154,15 +155,13 @@ function activityItem(
     paidById: e.paidBy,
     paidByName: nameOf(e.paidBy),
     paidByMe: !!me && e.paidBy === me,
-    mySignedCents: null,
+    mySignedCents: myCashFlow(e, me),
     createdAt: e.createdAt,
   };
   const to = e.splitAmong[0];
   if (item.kind === "settlement" && to !== undefined) {
     item.toName = nameOf(to);
     item.toMe = !!me && to === me;
-    if (item.toMe) item.mySignedCents = e.amountCents;
-    else if (item.paidByMe) item.mySignedCents = -e.amountCents;
   }
   return item;
 }

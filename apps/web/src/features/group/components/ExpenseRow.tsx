@@ -1,4 +1,4 @@
-import type { Expense, Id } from "@tsepi/core";
+import { type Expense, type Id, myCashFlow } from "@tsepi/core";
 import { type Party, useCategoryLabel, useT, useTransferText } from "@tsepi/i18n";
 import { cn } from "@tsepi/theme/recipes";
 import { ArrowLeftRight } from "lucide-react";
@@ -10,12 +10,14 @@ export function ExpenseRow({
   expense: e,
   first,
   currency,
+  meId,
   who,
   onDelete,
 }: {
   expense: Expense;
   first: boolean;
   currency: string;
+  meId: Id | undefined;
   who: (id: Id) => Party;
   onDelete: () => void;
 }) {
@@ -26,6 +28,7 @@ export function ExpenseRow({
   const settlement = e.kind === "settlement";
   const to = e.splitAmong[0] ?? "";
   const payer = who(e.paidBy);
+  const mine = myCashFlow(e, meId);
   const paid = payer === null ? t("expense.youPaid") : t("expense.paid", { name: payer });
   return (
     <li className={cn("flex items-center gap-3 py-3", !first && "border-t border-glass-divider")}>
@@ -45,7 +48,15 @@ export function ExpenseRow({
           {e.category && ` · ${categoryLabel(e.category)}`}
         </span>
       </div>
-      <Money cents={e.amountCents} currency={currency} className="text-md font-bold" />
+      <Money
+        cents={mine ?? e.amountCents}
+        currency={currency}
+        signed={mine !== null}
+        className={cn(
+          "text-md font-bold",
+          mine !== null && (mine > 0 ? "text-positive" : "text-negative"),
+        )}
+      />
       <IconButton
         aria-label={
           settlement

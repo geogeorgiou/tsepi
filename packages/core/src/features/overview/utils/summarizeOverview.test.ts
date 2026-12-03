@@ -185,7 +185,7 @@ describe("overview activity", () => {
     expect(activity[2]).toMatchObject({ currency: "USD", paidByName: "Me", paidByMe: true });
   });
 
-  it("signs a settlement from my side: + when I received it, − when I paid it", () => {
+  it("signs money from my side: − for what I paid, + for a settlement I received", () => {
     const s = reduceOneSecondApart([
       group("trip", "Trip", ["Me", "Ben", "Cleo"], "Me"),
       expense("trip", "Dinner", 90, "Me", ["Me", "Ben", "Cleo"]),
@@ -203,11 +203,11 @@ describe("overview activity", () => {
       ["Me→Cleo", -500],
       ["Ben→Me", 2000],
       ["Taxi", null],
-      ["Dinner", null],
+      ["Dinner", -9000],
     ]);
   });
 
-  it("leaves settlements unsigned in groups without me", () => {
+  it("leaves amounts unsigned in groups without me", () => {
     const s = reduceOneSecondApart([
       group("old", "Old", ["Ana", "Ben"]),
       expense("old", "Taxi", 50, "Ana", ["Ana", "Ben"]),
