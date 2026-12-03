@@ -1,4 +1,4 @@
-import { canRemoveMember, type Group, type Id } from "@tsepi/core";
+import { canRemoveMember, type Group } from "@tsepi/core";
 import { useMemberForm, useTsepiActions } from "@tsepi/core/react";
 import { useT } from "@tsepi/i18n";
 import { row } from "@tsepi/theme/recipes";
@@ -9,8 +9,8 @@ import { Input } from "#shared/components/Input";
 import { useFormErrorText } from "#shared/hooks/useFormErrorText";
 import { Card } from "./Card";
 
-export function People({ group, onSetMe }: { group: Group; onSetMe: (id: Id) => void }) {
-  const { removeMember } = useTsepiActions();
+export function PeopleForm({ group }: { group: Group }) {
+  const { removeMember, setMe } = useTsepiActions();
   const t = useT();
   const f = useMemberForm(group);
   const error = useFormErrorText()(f.error);
@@ -27,7 +27,7 @@ export function People({ group, onSetMe }: { group: Group; onSetMe: (id: Id) => 
               <button
                 type="button"
                 className="min-h-11 rounded-full px-3 text-xs font-semibold text-primary hover:bg-nav-active"
-                onClick={() => onSetMe(m.id)}
+                onClick={() => setMe(group.id, m.id)}
               >
                 {t("member.thatsMe")}
               </button>

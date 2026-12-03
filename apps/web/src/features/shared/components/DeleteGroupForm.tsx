@@ -9,7 +9,7 @@ import { Button } from "./Button";
 import { Glass } from "./Glass";
 import { Tile } from "./Tile";
 
-export function DeleteGroupDialog({
+export function DeleteGroupForm({
   groupId,
   open,
   onClose,

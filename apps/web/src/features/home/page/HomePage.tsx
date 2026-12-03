@@ -8,10 +8,10 @@ import { Glass } from "#shared/components/Glass";
 import { Money } from "#shared/components/Money";
 import { PillButton } from "#shared/components/PillButton";
 import { Tile } from "#shared/components/Tile";
+import { SettleUpForm } from "#shared/components/SettleUpForm";
 import { href, navigate, type GroupFocus } from "#shared/utils/routes";
 import { ActivityRow } from "../components/ActivityRow";
 import { GroupCard } from "../components/GroupCard";
-import { TransferRow } from "../components/TransferRow";
 
 const STATUS_CLASS = {
   owed: "border-positive/30 bg-positive-soft text-positive",
@@ -130,11 +130,15 @@ export function HomePage() {
           {toSettle.length === 0 ? (
             <p className={text({ variant: "muted" })}>{t("home.settleEmpty")}</p>
           ) : (
-            <ul className="flex flex-col">
-              {toSettle.map((s) => (
-                <TransferRow key={`${s.groupId}-${s.fromId}-${s.toId}`} transfer={s} />
-              ))}
-            </ul>
+            <SettleUpForm
+              transfers={toSettle.map((s) => ({
+                groupId: s.groupId,
+                from: s.fromId,
+                to: s.toId,
+                amountCents: s.amountCents,
+                caption: s.groupName,
+              }))}
+            />
           )}
         </Glass>
       </div>

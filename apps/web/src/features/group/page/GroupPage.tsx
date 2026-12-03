@@ -1,24 +1,24 @@
 import { balanceWord, categorySwatchIndex, rankCategories, shareText, type Id } from "@tsepi/core";
 import { useTsepiActions, useGroup } from "@tsepi/core/react";
-import { Trans, useCategoryLabel, useT, useTransferText } from "@tsepi/i18n";
+import { Trans, useCategoryLabel, useT } from "@tsepi/i18n";
 import { swatchAt } from "@tsepi/theme";
 import { cn, row, text } from "@tsepi/theme/recipes";
 import { ArrowLeftRight, ChevronLeft, Plus } from "lucide-react";
 import { useEffect } from "react";
 import { Avatar } from "#shared/components/Avatar";
-import { Button } from "#shared/components/Button";
-import { Chip } from "#shared/components/Chip";
 import { Glass } from "#shared/components/Glass";
 import { Money } from "#shared/components/Money";
 import { PillButton } from "#shared/components/PillButton";
+import { SettleUpForm } from "#shared/components/SettleUpForm";
 import { href, type GroupFocus } from "#shared/utils/routes";
-import { AddExpense } from "../components/AddExpense";
+import { AddExpenseForm } from "../components/AddExpenseForm";
 import { AvatarStack } from "../components/AvatarStack";
 import { Card } from "../components/Card";
 import { CategoryTile } from "../components/CategoryTile";
 import { ExpenseRow } from "../components/ExpenseRow";
-import { OptionsMenu } from "../components/OptionsMenu";
-import { People } from "../components/People";
+import { GroupOptionsForm } from "../components/GroupOptionsForm";
+import { MeForm } from "../components/MeForm";
+import { PeopleForm } from "../components/PeopleForm";
 import { ADD_ID, reveal, SETTLE_ID } from "../utils/reveal";
 
 const pill = "rounded-full px-3 py-1.5 text-sm";
@@ -35,7 +35,6 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
   const actions = useTsepiActions();
   const t = useT();
   const categoryLabel = useCategoryLabel();
-  const transfer = useTransferText();
   const { group, summary } = useGroup(groupId);
 
   useEffect(() => {
@@ -48,7 +47,6 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
   const nameOf = (id: Id) => group.members.find((m) => m.id === id)?.name ?? "?";
   const who = (id: Id) => (id === group.meId ? null : nameOf(id));
   const mine = summary.members.find((m) => m.member.id === group.meId);
-  const setMe = (memberId: Id) => actions.setMe(groupId, memberId);
   const spending = group.expenses.filter((e) => e.kind !== "settlement").length;
   const categorySwatch = (c: string) => swatchAt(categorySwatchIndex(group, c));
   const categories = rankCategories(summary);
@@ -64,7 +62,7 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
             </Glass>
           </a>
           <AvatarStack members={group.members} />
-          <OptionsMenu group={group} />
+          <GroupOptionsForm group={group} />
         </div>
 
         <div className="flex flex-col gap-1 px-1 pt-2 pb-1">
@@ -129,17 +127,7 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
           />
         </div>
 
-        {!mine && group.members.length > 0 && (
-          <Glass as="section" className="gap-2 p-4">
-            <h2 className="text-md font-bold">{t("group.whoAreYou.title")}</h2>
-            <p className={text({ variant: "muted" })}>{t("group.whoAreYou.body")}</p>
-            <div className={row({ wrap: true })}>
-              {group.members.map((m) => (
-                <Chip key={m.id} label={m.name} onClick={() => setMe(m.id)} />
-              ))}
-            </div>
-          </Glass>
-        )}
+        {!mine && group.members.length > 0 && <MeForm group={group} />}
 
         <ul
           aria-label={t("group.balances")}
@@ -246,48 +234,17 @@ export function GroupPage({ groupId, focus }: GroupPageProps) {
       </div>
 
       <div className="flex min-w-0 flex-col gap-4">
-        <AddExpense group={group} />
+        <AddExpenseForm group={group} />
 
         <Card id={SETTLE_ID} title={t("group.settleUp")} className="scroll-mt-6">
           {summary.settlements.length === 0 ? (
             <p className={text({ variant: "muted" })}>{t("settlement.everyoneSquare")}</p>
           ) : (
-            <ul className="flex flex-col">
-              {summary.settlements.map((s) => {
-                const toMe = s.to === group.meId;
-                const fromMe = s.from === group.meId;
-                const phrase = transfer("pays", who(s.from), who(s.to));
-                return (
-                  <li
-                    key={`${s.from}-${s.to}`}
-                    className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-glass-divider py-3 first:border-t-0"
-                  >
-                    <Avatar name={nameOf(fromMe ? s.to : s.from)} size={36} />
-                    <span className="min-w-32 flex-1 text-md font-semibold">{phrase}</span>
-                    <Money
-                      cents={s.amountCents}
-                      currency={cur}
-                      className={cn(
-                        "text-md font-bold",
-                        toMe && "text-positive",
-                        fromMe && "text-negative",
-                      )}
-                    />
-                    <Button
-                      className="ml-auto rounded-full border-primary/40 bg-transparent px-4 text-sm text-primary hover:bg-nav-active"
-                      aria-label={t("settlement.markPaidLabel", { phrase })}
-                      onClick={() => actions.recordSettlement(groupId, s)}
-                    >
-                      {t("settlement.markPaid")}
-                    </Button>
-                  </li>
-                );
-              })}
-            </ul>
+            <SettleUpForm transfers={summary.settlements.map((s) => ({ groupId, ...s }))} />
           )}
         </Card>
 
-        <People group={group} onSetMe={setMe} />
+        <PeopleForm group={group} />
       </div>
     </div>
   );

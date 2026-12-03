@@ -3,12 +3,12 @@ import { useTsepiActions } from "@tsepi/core/react";
 import { useT } from "@tsepi/i18n";
 import { Ellipsis } from "lucide-react";
 import { useRef, useState } from "react";
-import { DeleteGroupDialog } from "#shared/components/DeleteGroupDialog";
+import { DeleteGroupForm } from "#shared/components/DeleteGroupForm";
 import { Glass } from "#shared/components/Glass";
 import { useDismissDetails } from "#shared/hooks/useDismissDetails";
 import { href, navigate } from "#shared/utils/routes";
 
-export function OptionsMenu({ group }: { group: Group }) {
+export function GroupOptionsForm({ group }: { group: Group }) {
   const { setTrackCategories } = useTsepiActions();
   const ref = useRef<HTMLDetailsElement>(null);
   const [deleting, setDeleting] = useState(false);
@@ -53,7 +53,7 @@ export function OptionsMenu({ group }: { group: Group }) {
           </button>
         </Glass>
       </details>
-      <DeleteGroupDialog
+      <DeleteGroupForm
         groupId={group.id}
         open={deleting}
         onClose={() => setDeleting(false)}

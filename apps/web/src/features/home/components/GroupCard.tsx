@@ -5,7 +5,7 @@ import { cn } from "@tsepi/theme/recipes";
 import { Ellipsis } from "lucide-react";
 import { useRef, useState } from "react";
 import { CategoryBar } from "#shared/components/CategoryBar";
-import { DeleteGroupDialog } from "#shared/components/DeleteGroupDialog";
+import { DeleteGroupForm } from "#shared/components/DeleteGroupForm";
 import { Glass } from "#shared/components/Glass";
 import { Money } from "#shared/components/Money";
 import { Tile } from "#shared/components/Tile";
@@ -94,7 +94,7 @@ function CardMenu({ groupId, groupName }: { groupId: string; groupName: string }
           </button>
         </Glass>
       </details>
-      <DeleteGroupDialog groupId={groupId} open={deleting} onClose={() => setDeleting(false)} />
+      <DeleteGroupForm groupId={groupId} open={deleting} onClose={() => setDeleting(false)} />
     </>
   );
 }

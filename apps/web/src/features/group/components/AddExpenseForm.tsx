@@ -12,7 +12,7 @@ import { Select } from "#shared/components/Select";
 import { useFormErrorText } from "#shared/hooks/useFormErrorText";
 import { ADD_ID } from "../utils/reveal";
 
-export function AddExpense({ group }: { group: Group }) {
+export function AddExpenseForm({ group }: { group: Group }) {
   const t = useT();
   const f = useExpenseForm(group, { categoryId: useCategoryId() });
   const categoryLabel = useCategoryLabel();
