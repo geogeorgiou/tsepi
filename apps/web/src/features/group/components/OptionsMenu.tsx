@@ -34,7 +34,7 @@ export function OptionsMenu({ group }: { group: Group }) {
           <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 text-sm font-medium hover:bg-glass">
             <input
               type="checkbox"
-              className="size-4 accent-primary"
+              className="m-0 size-4 shrink-0 accent-primary"
               checked={group.trackCategories}
               onChange={(e) => setTrackCategories(group.id, e.target.checked)}
             />

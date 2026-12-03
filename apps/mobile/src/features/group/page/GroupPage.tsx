@@ -2,7 +2,7 @@ import { type Id } from "@tsepi/core";
 import { useTsepiActions, useGroup } from "@tsepi/core/react";
 import { useT, useTransferText } from "@tsepi/i18n";
 import { cn, text } from "@tsepi/theme/recipes";
-import { ArrowLeftRight, Plus, Trash2, Users } from "lucide-react-native";
+import { ArrowLeftRight, Plus, Tags, Trash2, Users } from "lucide-react-native";
 import { useState } from "react";
 import { FlatList, Pressable, Switch, Text, View } from "react-native";
 import { DeleteGroupForm } from "#shared/components/DeleteGroupForm";
@@ -183,16 +183,19 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
               <Muted>{group.members.length}</Muted>
             </Pressable>
             <View className="min-h-14 flex-row items-center gap-3 border-t border-glass-divider">
+              <Tags size={20} strokeWidth={2.4} color={palette.fg} />
               <Text className={text({ variant: "strong", class: "flex-1" })}>
                 {t("group.trackCategories")}
               </Text>
-              <Switch
-                accessibilityLabel={t("group.trackCategories")}
-                value={group.trackCategories}
-                onValueChange={(enabled) => actions.setTrackCategories(groupId, enabled)}
-                trackColorOnClassName="accent-primary"
-                trackColorOffClassName="accent-border"
-              />
+              <View className="h-14 justify-center">
+                <Switch
+                  accessibilityLabel={t("group.trackCategories")}
+                  value={group.trackCategories}
+                  onValueChange={(enabled) => actions.setTrackCategories(groupId, enabled)}
+                  trackColorOnClassName="accent-primary"
+                  trackColorOffClassName="accent-border"
+                />
+              </View>
             </View>
             <Pressable
               accessibilityRole="button"
