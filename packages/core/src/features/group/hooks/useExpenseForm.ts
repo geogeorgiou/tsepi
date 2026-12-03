@@ -37,15 +37,17 @@ export interface ExpenseFormOptions {
 export function useExpenseForm(group: Group, { categoryId }: ExpenseFormOptions = {}): ExpenseForm {
   const { addExpense } = useTsepiActions();
   const memberIds = group.members.map((m) => m.id);
+  const defaultPayer =
+    group.meId && memberIds.includes(group.meId) ? group.meId : (memberIds[0] ?? "");
 
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
-  const [pickedPayer, setPaidBy] = useState<Id>(memberIds[0] ?? "");
+  const [pickedPayer, setPaidBy] = useState<Id>(defaultPayer);
   const [excludedIds, setExcludedIds] = useState<ReadonlySet<Id>>(() => new Set());
   const [category, setCategory] = useState<string>(group.categories[0] ?? OTHER_CATEGORY);
   const [customCategory, setCustomCategory] = useState("");
 
-  const paidBy = memberIds.includes(pickedPayer) ? pickedPayer : (memberIds[0] ?? "");
+  const paidBy = memberIds.includes(pickedPayer) ? pickedPayer : defaultPayer;
   const orderedSplit = memberIds.filter((id) => !excludedIds.has(id));
 
   const toggleSplitMember = (id: Id) =>

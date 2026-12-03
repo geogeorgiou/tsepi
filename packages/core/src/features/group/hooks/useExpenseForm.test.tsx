@@ -146,3 +146,29 @@ describe("useExpenseForm custom category", () => {
     await waitFor(() => expect(result.current.expenses[0]?.category).toBe("food"));
   });
 });
+
+describe("useExpenseForm default payer", () => {
+  it("starts as me when the group has me set", () => {
+    const group = lisbon();
+    const [, ben] = group.members as [Member, Member, Member];
+    const { result } = renderForm({ ...group, meId: ben.id });
+
+    expect(result.current.fields.paidBy).toBe(ben.id);
+  });
+
+  it("starts as the first member when me is not set", () => {
+    const group = lisbon();
+    const [ana] = group.members as [Member, Member, Member];
+    const { result } = renderForm(group);
+
+    expect(result.current.fields.paidBy).toBe(ana.id);
+  });
+
+  it("falls back to the first member when me is no longer a member", () => {
+    const group = lisbon();
+    const [ana] = group.members as [Member, Member, Member];
+    const { result } = renderForm({ ...group, meId: "gone" });
+
+    expect(result.current.fields.paidBy).toBe(ana.id);
+  });
+});
