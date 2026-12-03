@@ -7,6 +7,7 @@ import { Check, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { usePalette } from "../hooks/usePalette";
+import { haptics } from "../utils/haptics";
 import { Button } from "./Button";
 
 export function DeleteGroupForm({
@@ -114,6 +115,7 @@ export function DeleteGroupForm({
           onPress={() => {
             onDeleted();
             deleteGroup(group.id);
+            void haptics.deleted();
           }}
         />
         <Button

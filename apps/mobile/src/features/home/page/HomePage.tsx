@@ -3,7 +3,7 @@ import { useTsepi, useHydrated, useOverview } from "@tsepi/core/react";
 import { useT } from "@tsepi/i18n";
 import { swatchAt } from "@tsepi/theme";
 import { balance, balanceTone, cn, text } from "@tsepi/theme/recipes";
-import { ArrowLeftRight, Plus, Trash2, UserPlus } from "lucide-react-native";
+import { ArrowLeftRight, Plus, UserPlus, X } from "lucide-react-native";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { ActionButton } from "#shared/components/ActionButton";
@@ -38,7 +38,18 @@ const SHEET_TITLE = {
   settle: "home.settleWhichGroup",
 } as const;
 
-type SheetKind = "new" | GroupIntent | "groupActions" | "delete";
+const CORNER_BUTTON_HALF = 44 / 2;
+const CARD_RADIUS_XL = 24;
+const CORNER_ARC_INSET = Math.round(CARD_RADIUS_XL * (1 - Math.SQRT1_2));
+const CORNER_BUTTON_POSITION = { top: CORNER_ARC_INSET, right: CORNER_ARC_INSET } as const;
+const CARD_CONTAINING_CORNER_BUTTON_TOUCHES = {
+  paddingTop: CORNER_BUTTON_HALF,
+  paddingRight: CORNER_BUTTON_HALF,
+  marginTop: -CORNER_BUTTON_HALF,
+  marginRight: -CORNER_BUTTON_HALF,
+} as const;
+
+type SheetKind = "new" | GroupIntent | "delete";
 
 export interface HomePageProps {
   onOpen: (groupId: string, intent?: GroupIntent) => void;
@@ -64,17 +75,13 @@ export function HomePage({ onOpen }: HomePageProps) {
 
   const status = STATUS[overview.net.status];
 
-  const groupActions = (g: { id: string; name: string }, kind: "groupActions" | "delete") => {
+  const askDelete = (g: { id: string; name: string }) => {
     setTarget({ id: g.id, name: g.name });
-    show(kind);
+    show("delete");
   };
 
   const sheetTitle =
-    sheetContent === "groupActions"
-      ? (target?.name ?? "")
-      : sheetContent === "delete"
-        ? t("group.deleteDialog.heading")
-        : t(SHEET_TITLE[sheetContent]);
+    sheetContent === "delete" ? t("group.deleteDialog.heading") : t(SHEET_TITLE[sheetContent]);
 
   const quick = (intent: GroupIntent) => {
     const only = overview.groups.length === 1 ? overview.groups[0] : undefined;
@@ -147,69 +154,75 @@ export function HomePage({ onOpen }: HomePageProps) {
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                className="-mx-5"
-                contentContainerClassName="gap-3 px-5"
+                className="-mx-5 -mt-6"
+                contentContainerClassName="gap-4 px-5 pt-6"
               >
                 {overview.groups.map((g) => (
-                  <Pressable
-                    key={g.id}
-                    onPress={() => onOpen(g.id)}
-                    onLongPress={() => groupActions(g, "groupActions")}
-                    accessibilityRole="button"
-                    accessibilityHint={t("home.groupLongPressHint")}
-                    accessibilityActions={[
-                      { name: "longpress", label: t("home.groupOptions", { name: g.name }) },
-                      { name: "delete", label: t("group.deleteGroup") },
-                    ]}
-                    onAccessibilityAction={(e) => {
-                      if (e.nativeEvent.actionName === "longpress") groupActions(g, "groupActions");
-                      if (e.nativeEvent.actionName === "delete") groupActions(g, "delete");
-                    }}
-                    className="active:opacity-85"
-                  >
-                    <Glass className="h-37 w-39 justify-between p-3.5">
-                      <View
-                        className="size-9 items-center justify-center rounded-md"
-                        style={{ backgroundColor: swatchAt(g.swatchIndex) }}
-                      >
-                        <Text className="text-sm font-bold text-on-swatch">{g.initials}</Text>
-                      </View>
-                      <View className="gap-0.5">
-                        <Text className={text({ variant: "strong" })} numberOfLines={1}>
-                          {g.name}
-                        </Text>
-                        <Text className={text({ variant: "caption" })} numberOfLines={1}>
-                          {t("group.memberCount", { count: g.memberCount })} ·{" "}
-                          <Money cents={g.totalCents} currency={g.currency} />
-                        </Text>
-                        {g.myBalanceCents === null ? (
-                          <Text className="mt-1 text-sm font-semibold text-primary">
-                            {t("home.pickWhoYouAre")}
+                  <View key={g.id} style={CARD_CONTAINING_CORNER_BUTTON_TOUCHES}>
+                    <Pressable
+                      onPress={() => onOpen(g.id)}
+                      accessibilityRole="button"
+                      accessibilityActions={[{ name: "delete", label: t("group.deleteGroup") }]}
+                      onAccessibilityAction={(e) => {
+                        if (e.nativeEvent.actionName === "delete") askDelete(g);
+                      }}
+                      className="active:opacity-85"
+                    >
+                      <Glass className="h-37 w-39 justify-between p-3.5">
+                        <View
+                          className="size-9 items-center justify-center rounded-md"
+                          style={{ backgroundColor: swatchAt(g.swatchIndex) }}
+                        >
+                          <Text className="text-sm font-bold text-on-swatch">{g.initials}</Text>
+                        </View>
+                        <View className="gap-0.5">
+                          <Text className={text({ variant: "strong" })} numberOfLines={1}>
+                            {g.name}
                           </Text>
-                        ) : (
-                          <View>
-                            <Text
-                              className={balance({
-                                tone: balanceTone(g.myBalanceCents),
-                                class: "font-bold",
-                              })}
-                              numberOfLines={1}
-                            >
-                              <Money cents={g.myBalanceCents} currency={g.currency} signed />
+                          <Text className={text({ variant: "caption" })} numberOfLines={1}>
+                            {t("group.memberCount", { count: g.memberCount })} ·{" "}
+                            <Money cents={g.totalCents} currency={g.currency} />
+                          </Text>
+                          {g.myBalanceCents === null ? (
+                            <Text className="mt-1 text-sm font-semibold text-primary">
+                              {t("home.pickWhoYouAre")}
                             </Text>
-                            <Text
-                              className={balance({
-                                tone: balanceTone(g.myBalanceCents),
-                                class: "mt-0 text-xs font-medium",
-                              })}
-                            >
-                              {t(`balance.${balanceWord(g.myBalanceCents, true)}`)}
-                            </Text>
-                          </View>
-                        )}
+                          ) : (
+                            <View>
+                              <Text
+                                className={balance({
+                                  tone: balanceTone(g.myBalanceCents),
+                                  class: "font-bold",
+                                })}
+                                numberOfLines={1}
+                              >
+                                <Money cents={g.myBalanceCents} currency={g.currency} signed />
+                              </Text>
+                              <Text
+                                className={balance({
+                                  tone: balanceTone(g.myBalanceCents),
+                                  class: "mt-0 text-xs font-medium",
+                                })}
+                              >
+                                {t(`balance.${balanceWord(g.myBalanceCents, true)}`)}
+                              </Text>
+                            </View>
+                          )}
+                        </View>
+                      </Glass>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => askDelete(g)}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("group.deleteGroupLabel", { name: g.name })}
+                      style={CORNER_BUTTON_POSITION}
+                      className="absolute size-11 items-center justify-center active:opacity-60"
+                    >
+                      <View className="size-6 items-center justify-center rounded-full border border-glass-border bg-surface">
+                        <X size={12} strokeWidth={2.8} color={palette.fg} />
                       </View>
-                    </Glass>
-                  </Pressable>
+                    </Pressable>
+                  </View>
                 ))}
               </ScrollView>
             </View>
@@ -239,18 +252,7 @@ export function HomePage({ onOpen }: HomePageProps) {
         centerTitle={sheetContent === "delete"}
         onClose={() => setOpen(false)}
       >
-        {sheetContent === "groupActions" ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setSheetContent("delete")}
-            className="min-h-14 flex-row items-center gap-3 active:opacity-80"
-          >
-            <Trash2 size={20} strokeWidth={2.4} color={palette.danger} />
-            <Text className="flex-1 text-md font-semibold text-danger">
-              {t("group.deleteGroup")}
-            </Text>
-          </Pressable>
-        ) : sheetContent === "delete" ? (
+        {sheetContent === "delete" ? (
           target && (
             <DeleteGroupForm
               groupId={target.id}

@@ -53,7 +53,7 @@ export function Sheet({
         <Glass
           strong
           radius="2xl"
-          className="rounded-b-none"
+          flatBottom
           style={{ maxHeight: "88%", paddingBottom: insets.bottom + 12 }}
         >
           <View

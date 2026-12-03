@@ -6,6 +6,7 @@ import { Activity, House, Wallet } from "lucide-react-native";
 import { isLanguage, useT } from "@tsepi/i18n";
 import { useEffect, useState } from "react";
 import { BackHandler, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView as RawSafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import { ActivityPage } from "#features/activity";
@@ -33,14 +34,16 @@ type Tab = "home" | "activity" | "settle";
 
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <TsepiProvider storage={storage}>
-        <LanguageProvider>
-          <HideSplashWhenHydrated />
-          <Shell />
-        </LanguageProvider>
-      </TsepiProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <TsepiProvider storage={storage}>
+          <LanguageProvider>
+            <HideSplashWhenHydrated />
+            <Shell />
+          </LanguageProvider>
+        </TsepiProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 

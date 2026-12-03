@@ -78,7 +78,6 @@ export const en = {
     },
     pickWhoYouAre: "Pick who you are",
     groupOptions: "Options for {{name}}",
-    groupLongPressHint: "Long-press for group options",
     spent: "<amount/> spent",
   },
   activity: {
@@ -129,11 +128,12 @@ export const en = {
     expenses: "Expenses",
     empty: "Nothing yet. Add the first expense.",
     emptyTap: "Nothing yet. Tap Add expense to log the first one.",
-    longPressHint: "Long-press an expense to delete it.",
+    swipeHint: "Swipe left to delete",
     addExpense: "Add expense",
     settleUp: "Settle up",
     trackCategories: "Track categories",
     deleteGroup: "Delete group",
+    deleteGroupLabel: "Delete group {{name}}",
     deleteDialog: {
       heading: "Delete group?",
       note: "Everything is erased from this device, with no undo. Only do this once everyone's square.",
@@ -204,7 +204,7 @@ export const en = {
     deleteSettlementLabel: "Delete settlement",
     deleteConfirm: "Delete expense?",
     deleteSettlementConfirm: "Delete settlement?",
-    deleteHint: "Long-press to delete",
+    deleteNote: "Balances will be recalculated.",
     form: {
       title: "Add expense",
       description: "What for?",

@@ -1,33 +1,35 @@
 import { type Id } from "@tsepi/core";
-import { useTsepiActions, useGroup } from "@tsepi/core/react";
+import { useGroup } from "@tsepi/core/react";
 import { useT } from "@tsepi/i18n";
 import { text } from "@tsepi/theme/recipes";
 import { ArrowLeftRight, Plus } from "lucide-react-native";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
+import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 import { DeleteGroupForm } from "#shared/components/DeleteGroupForm";
 import { Glass } from "#shared/components/Glass";
+import { ListSurface } from "#shared/components/ListSurface";
 import { Muted } from "#shared/components/Muted";
 import { Sheet } from "#shared/components/Sheet";
 import { SettleUpForm } from "#shared/components/SettleUpForm";
 import { useFloatingBar } from "#shared/hooks/useFloatingBar";
 import { usePalette } from "#shared/hooks/usePalette";
 import type { GroupIntent } from "#shared/types";
-import { listSurface } from "#shared/utils/listSurface";
 import { AddExpenseForm } from "../components/AddExpenseForm";
+import { DeleteExpenseForm } from "../components/DeleteExpenseForm";
 import { ExpenseRow } from "../components/ExpenseRow";
 import { GroupHeader } from "../components/GroupHeader";
 import { GroupOptionsForm } from "../components/GroupOptionsForm";
 import { PeopleForm } from "../components/PeopleForm";
 
-type SheetKind = "add" | "settle" | "options" | "people" | "delete";
+type SheetKind = "add" | "settle" | "options" | "people" | "delete" | "deleteExpense";
 
 const SHEET_TITLE = {
   add: "group.addExpense",
   settle: "group.settleUp",
   options: "group.options",
   people: "group.people",
-} as const satisfies Record<Exclude<SheetKind, "delete">, string>;
+} as const satisfies Record<Exclude<SheetKind, "delete" | "deleteExpense">, string>;
 
 export interface GroupPageProps {
   groupId: string;
@@ -36,7 +38,6 @@ export interface GroupPageProps {
 }
 
 export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
-  const actions = useTsepiActions();
   const { group, summary } = useGroup(groupId);
   const palette = usePalette();
   const bar = useFloatingBar();
@@ -44,6 +45,8 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
 
   const [sheetContent, setSheetContent] = useState<SheetKind>(intent ?? "add");
   const [open, setOpen] = useState(intent !== undefined);
+  const openRow = useRef<SwipeableMethods | null>(null);
+  const [expenseId, setExpenseId] = useState<Id | null>(null);
 
   if (!group || !summary) return null;
 
@@ -55,6 +58,17 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
   const nameOf = (id: Id) => group.members.find((m) => m.id === id)?.name ?? "?";
   const who = (id: Id) => (id === group.meId ? null : nameOf(id));
   const expenseTotal = group.expenses.length;
+  const pendingDelete = group.expenses.find((e) => e.id === expenseId);
+  const sheetTitle =
+    sheetContent === "delete"
+      ? t("group.deleteDialog.heading")
+      : sheetContent === "deleteExpense"
+        ? t(
+            pendingDelete?.kind === "settlement"
+              ? "expense.deleteSettlementConfirm"
+              : "expense.deleteConfirm",
+          )
+        : t(SHEET_TITLE[sheetContent]);
 
   return (
     <View className="flex-1">
@@ -62,19 +76,27 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
         data={group.expenses}
         keyExtractor={(e) => e.id}
         renderItem={({ item, index }) => (
-          <View className={listSurface(index, expenseTotal)}>
+          <ListSurface index={index} count={expenseTotal} divider className="overflow-hidden">
             <ExpenseRow
               expense={item}
               currency={cur}
-              first={index === 0}
+              meId={group.meId}
               who={who}
-              onDelete={() => actions.deleteExpense(groupId, item.id)}
+              onAskDelete={() => {
+                setExpenseId(item.id);
+                show("deleteExpense");
+              }}
+              onSwipeOpen={(row) => {
+                if (openRow.current !== row) openRow.current?.close();
+                openRow.current = row;
+              }}
             />
-          </View>
+          </ListSurface>
         )}
         contentContainerClassName="px-5 pt-4"
         contentContainerStyle={{ paddingBottom: bar.contentPadding }}
         keyboardShouldPersistTaps="handled"
+        onScrollBeginDrag={() => openRow.current?.close()}
         ListHeaderComponent={
           <GroupHeader
             group={group}
@@ -85,14 +107,14 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
           />
         }
         ListEmptyComponent={
-          <View className={listSurface(0, 1)}>
+          <ListSurface index={0} count={1}>
             <Muted className="py-4">{t("group.emptyTap")}</Muted>
-          </View>
+          </ListSurface>
         }
         ListFooterComponent={
           expenseTotal > 0 ? (
             <Text className={text({ variant: "caption", class: "mt-2 px-1" })}>
-              {t("group.longPressHint")}
+              {t("group.swipeHint")}
             </Text>
           ) : undefined
         }
@@ -121,10 +143,8 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
 
       <Sheet
         open={open}
-        title={
-          sheetContent === "delete" ? t("group.deleteDialog.heading") : t(SHEET_TITLE[sheetContent])
-        }
-        centerTitle={sheetContent === "delete"}
+        title={sheetTitle}
+        centerTitle={sheetContent === "delete" || sheetContent === "deleteExpense"}
         onClose={() => setOpen(false)}
       >
         {sheetContent === "add" && <AddExpenseForm group={group} onAdded={() => setOpen(false)} />}
@@ -148,6 +168,15 @@ export function GroupPage({ groupId, intent, onBack }: GroupPageProps) {
         )}
 
         {sheetContent === "people" && <PeopleForm group={group} />}
+
+        {sheetContent === "deleteExpense" && expenseId && (
+          <DeleteExpenseForm
+            group={group}
+            expenseId={expenseId}
+            onCancel={() => setOpen(false)}
+            onDeleted={() => setOpen(false)}
+          />
+        )}
 
         {sheetContent === "delete" && (
           <DeleteGroupForm

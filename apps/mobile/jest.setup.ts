@@ -8,3 +8,10 @@ jest.mock("@shopify/react-native-skia", () => new Proxy({}, { get: () => mockVie
 jest.mock("expo-blur", () => ({ BlurView: mockView() }));
 jest.mock("react-native-fast-confetti", () => ({ Confetti: mockView(), PIConfetti: mockView() }));
 jest.mock("lucide-react-native", () => new Proxy({}, { get: () => mockView() }));
+jest.mock("expo-haptics", () => ({
+  impactAsync: jest.fn(() => Promise.resolve()),
+  notificationAsync: jest.fn(() => Promise.resolve()),
+  ImpactFeedbackStyle: { Light: "light" },
+  NotificationFeedbackType: { Success: "success" },
+}));
+require("react-native-gesture-handler/jestSetup");

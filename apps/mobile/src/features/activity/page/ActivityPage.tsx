@@ -1,10 +1,9 @@
 import { useOverview } from "@tsepi/core/react";
 import { useT } from "@tsepi/i18n";
-import { View } from "react-native";
 import { ActivityRow } from "#shared/components/ActivityRow";
 import { Muted } from "#shared/components/Muted";
+import { ListSurface } from "#shared/components/ListSurface";
 import { TabList } from "#shared/components/TabList";
-import { listSurface } from "#shared/utils/listSurface";
 
 export interface ActivityPageProps {
   onOpen: (groupId: string) => void;
@@ -19,9 +18,9 @@ export function ActivityPage({ onOpen }: ActivityPageProps) {
       data={activity}
       keyExtractor={(a) => a.id}
       renderItem={({ item, index }) => (
-        <View className={listSurface(index, activity.length)}>
+        <ListSurface index={index} count={activity.length}>
           <ActivityRow item={item} first={index === 0} onPress={() => onOpen(item.groupId)} />
-        </View>
+        </ListSurface>
       )}
       ListEmptyComponent={<Muted>{t("activity.empty")}</Muted>}
     />

@@ -80,7 +80,6 @@ export const el = {
     },
     pickWhoYouAre: "Διάλεξε ποιος είσαι",
     groupOptions: "Επιλογές για {{name}}",
-    groupLongPressHint: "Πάτα παρατεταμένα για επιλογές ομάδας",
     spent: "<amount/> σε έξοδα",
   },
   activity: {
@@ -131,11 +130,12 @@ export const el = {
     expenses: "Έξοδα",
     empty: "Τίποτα ακόμα. Πρόσθεσε το πρώτο έξοδο.",
     emptyTap: "Τίποτα ακόμα. Πάτα Νέο έξοδο για να γράψεις το πρώτο.",
-    longPressHint: "Πάτα παρατεταμένα ένα έξοδο για να το διαγράψεις.",
+    swipeHint: "Κάνε swipe αριστερά για διαγραφή",
     addExpense: "Νέο έξοδο",
     settleUp: "Εξόφληση",
     trackCategories: "Κατηγορίες εξόδων",
     deleteGroup: "Διαγραφή ομάδας",
+    deleteGroupLabel: "Διαγραφή ομάδας {{name}}",
     deleteDialog: {
       heading: "Διαγραφή ομάδας;",
       note: "Όλα σβήνονται από αυτή τη συσκευή, χωρίς αναίρεση. Κάν’ το μόνο όταν είστε όλοι πάτσι.",
@@ -206,7 +206,7 @@ export const el = {
     deleteSettlementLabel: "Διαγραφή εξόφλησης",
     deleteConfirm: "Διαγραφή εξόδου;",
     deleteSettlementConfirm: "Διαγραφή εξόφλησης;",
-    deleteHint: "Πάτα παρατεταμένα για διαγραφή",
+    deleteNote: "Τα υπόλοιπα θα υπολογιστούν ξανά.",
     form: {
       title: "Νέο έξοδο",
       description: "Για τι;",
