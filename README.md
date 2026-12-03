@@ -301,6 +301,7 @@ Useful commands:
 pnpm --filter @tsepi/mobile doctor           # expo-doctor: checks SDK version alignment
 cd apps/mobile && npx expo install <pkg>         # installs the SDK-compatible version of a native lib
 cd apps/mobile && npx expo run:ios               # local native build (needs Xcode)
+cd apps/mobile && pnpm exec expo run:ios --configuration Release --device  # Release build on a connected iPhone (pick it from the list)
 ```
 
 ## Future Ideas
