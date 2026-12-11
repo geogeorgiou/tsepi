@@ -21,8 +21,8 @@ describe("AddExpenseForm", () => {
 
     const submit = screen.getByRole("button", { name: "Add expense" });
     expect(submit).toBeDisabled();
-    await user.type(screen.getByLabelText("What for?"), "Dinner");
-    await user.type(screen.getByLabelText("Amount (EUR)"), "30");
+    await user.paste(screen.getByLabelText("What for?"), "Dinner");
+    await user.paste(screen.getByLabelText("Amount (EUR)"), "30");
     await user.press(submit);
 
     const ids = ["Ana", "Ben", "Cleo"].map((n) => memberId(state, "g", n));
@@ -39,8 +39,8 @@ describe("AddExpenseForm", () => {
 
   it("splits only between the people left selected", async () => {
     const { user, saved, state } = await renderForm();
-    await user.type(screen.getByLabelText("What for?"), "Taxi");
-    await user.type(screen.getByLabelText("Amount (EUR)"), "12");
+    await user.paste(screen.getByLabelText("What for?"), "Taxi");
+    await user.paste(screen.getByLabelText("Amount (EUR)"), "12");
     await user.press(screen.getByRole("button", { name: "Cleo", selected: true }));
     await user.press(screen.getByRole("button", { name: "Add expense" }));
 
@@ -62,7 +62,7 @@ describe("AddExpenseForm", () => {
   it("won't add an expense split with only one person", async () => {
     const { user, saved } = await renderForm();
     const submit = screen.getByRole("button", { name: "Add expense" });
-    await user.type(screen.getByLabelText("Amount (EUR)"), "10");
+    await user.paste(screen.getByLabelText("Amount (EUR)"), "10");
     await user.press(screen.getByRole("button", { name: "Ben", selected: true }));
     await user.press(screen.getByRole("button", { name: "Cleo", selected: true }));
     expect(screen.getByText("Pick at least 2 people to split with")).toBeOnTheScreen();
@@ -77,7 +77,7 @@ describe("AddExpenseForm", () => {
 
   it("won't add with nobody to split with", async () => {
     const { user } = await renderForm();
-    await user.type(screen.getByLabelText("Amount (EUR)"), "10");
+    await user.paste(screen.getByLabelText("Amount (EUR)"), "10");
     for (const name of ["You", "Ben", "Cleo"]) {
       await user.press(screen.getByRole("button", { name, selected: true }));
     }
@@ -87,7 +87,7 @@ describe("AddExpenseForm", () => {
 
   it("won't add with an invalid amount", async () => {
     const { user } = await renderForm();
-    await user.type(screen.getByLabelText("Amount (EUR)"), "abc");
+    await user.paste(screen.getByLabelText("Amount (EUR)"), "abc");
     expect(screen.getByText("Enter a valid amount")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Add expense" })).toBeDisabled();
   });
@@ -96,9 +96,9 @@ describe("AddExpenseForm", () => {
     const { user, saved } = await renderForm();
     await user.press(screen.getByRole("button", { name: "Category" }));
     await user.press(screen.getByRole("button", { name: "Other" }));
-    await user.type(screen.getByLabelText("Custom category"), "Transport");
-    await user.type(screen.getByLabelText("What for?"), "Taxi");
-    await user.type(screen.getByLabelText("Amount (EUR)"), "12");
+    await user.paste(screen.getByLabelText("Custom category"), "Transport");
+    await user.paste(screen.getByLabelText("What for?"), "Taxi");
+    await user.paste(screen.getByLabelText("Amount (EUR)"), "12");
     await user.press(screen.getByRole("button", { name: "Add expense" }));
 
     const group = groupOf(saved());
