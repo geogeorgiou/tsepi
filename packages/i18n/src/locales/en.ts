@@ -31,15 +31,14 @@ export const en = {
     payerRequired: "Pick who paid",
     splitTooSmall: "Pick at least {{min}} people to split with",
   },
-  offlineMode: {
-    badge: "Offline · saved on this device",
-    infoLabel: "What is offline mode?",
-    title: "You're in offline mode",
+  deviceStorage: {
+    badge: "Saved on this device",
+    infoLabel: "Where is my data stored?",
+    title: "Your data stays on this device",
     body: {
       deviceOnly:
         "Your groups and expenses are saved on this device only. They aren't synced to your other devices or shared with the people in your groups.",
       clearing: "Clearing this app's data or uninstalling it deletes them.",
-      syncLater: "Syncing across devices is coming in a later update.",
     },
   },
   overview: {

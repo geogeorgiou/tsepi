@@ -61,6 +61,7 @@ const generatedFiles = ["apps/mobile/src/uniwind-types.d.ts"];
 
 export default defineConfig({
   fmt: { ignorePatterns: generatedFiles },
+  test: { projects: ["apps/web", "packages/*"] },
   lint: {
     ignorePatterns: generatedFiles,
     jsPlugins: [

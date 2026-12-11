@@ -21,7 +21,7 @@ import { usePalette } from "#shared/hooks/usePalette";
 import type { GroupIntent } from "#shared/types";
 import { LanguageButton } from "../components/LanguageButton";
 import { NewGroupForm } from "../components/NewGroupForm";
-import { OfflineButton } from "../components/OfflineButton";
+import { DeviceStorageButton } from "../components/DeviceStorageButton";
 
 const STATUS = {
   owed: {
@@ -103,7 +103,7 @@ export function HomePage({ onOpen }: HomePageProps) {
           <Mark size={36} radius={24} />
           <Text className="flex-1 text-lg font-bold tracking-tight text-fg">Tsepi</Text>
           <View className="flex-row gap-2">
-            <OfflineButton />
+            <DeviceStorageButton />
             <LanguageButton />
           </View>
         </View>

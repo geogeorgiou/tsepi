@@ -7,7 +7,7 @@ export { expect } from "@wdio/globals";
 export { en };
 export { byButton, byLabel, byText, byTextContaining };
 
-export const APP_ID = "dev.tsepi.app";
+export const APP_ID = "com.gstack.tsepi";
 
 const appArgs = () => (driver.isIOS ? { bundleId: APP_ID } : { appId: APP_ID });
 

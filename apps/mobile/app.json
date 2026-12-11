@@ -11,7 +11,7 @@
     "backgroundColor": "#F2F5FA",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "dev.tsepi.app",
+      "bundleIdentifier": "com.gstack.tsepi",
       "icon": {
         "light": "./assets/icon.png",
         "dark": "./assets/icon-dark.png",
@@ -19,7 +19,8 @@
       }
     },
     "android": {
-      "package": "dev.tsepi.app",
+      "package": "com.gstack.tsepi",
+      "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/monochrome.png",
