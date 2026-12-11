@@ -14,3 +14,4 @@ export * from "./features/group/utils/avatarStack";
 export * from "./features/group/utils/rankCategories";
 export * from "./features/group/utils/categoryShare";
 export * from "./features/group/utils/groupDeletionSummary";
+export * from "./features/privacy/policy";

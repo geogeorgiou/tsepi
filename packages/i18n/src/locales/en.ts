@@ -260,5 +260,6 @@ export const en = {
       },
     },
     openApp: "Open Tsepi",
+    back: "Back",
   },
 } as const;

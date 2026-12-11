@@ -9,6 +9,8 @@ import { LanguageList } from "#shared/components/LanguageList";
 import { Mark } from "#shared/components/Mark";
 import { Muted } from "#shared/components/Muted";
 import { PrivacyLink } from "#shared/components/PrivacyLink";
+import { PrivacyPolicy } from "#shared/components/PrivacyPolicy";
+import { Sheet } from "#shared/components/Sheet";
 
 export function LanguageScreen() {
   const [picked, setPicked] = useState<Language>(FALLBACK_LANGUAGE);
@@ -22,6 +24,7 @@ export function LanguageScreen() {
 function LanguageForm({ picked, onPick }: { picked: Language; onPick: (l: Language) => void }) {
   const t = useT();
   const { setLanguage } = useTsepiActions();
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   return (
     <View className="flex-1 justify-center px-5">
       <Card className="gap-4 p-5">
@@ -36,8 +39,11 @@ function LanguageForm({ picked, onPick }: { picked: Language; onPick: (l: Langua
           intent="primary"
           onPress={() => setLanguage(picked)}
         />
-        <PrivacyLink className="self-center" />
+        <PrivacyLink className="self-center" onPress={() => setPrivacyOpen(true)} />
       </Card>
+      <Sheet open={privacyOpen} title={t("privacy.title")} onClose={() => setPrivacyOpen(false)}>
+        <PrivacyPolicy />
+      </Sheet>
     </View>
   );
 }

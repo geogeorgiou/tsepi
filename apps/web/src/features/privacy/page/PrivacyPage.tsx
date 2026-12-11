@@ -1,26 +1,18 @@
+import { privacyPolicy } from "@tsepi/core";
 import { supportedLanguages, useLanguage, useT } from "@tsepi/i18n";
 import { cn, text } from "@tsepi/theme/recipes";
 import { type ReactNode, useEffect } from "react";
 import { Glass } from "#shared/components/Glass";
 import { Mark } from "#shared/components/Mark";
-import { CONTACT_EMAIL, DEVELOPER, LAST_UPDATED } from "../policy";
 
-const SECTIONS = [
-  "stored",
-  "notCollected",
-  "hosting",
-  "deleting",
-  "rights",
-  "children",
-  "changes",
-] as const;
+const { developer, contactEmail, lastUpdated, sections } = privacyPolicy;
 
 export function PrivacyPage() {
   const t = useT();
   const language = useLanguage();
   const title = t("privacy.title");
   const date = new Intl.DateTimeFormat(language, { dateStyle: "long" }).format(
-    new Date(`${LAST_UPDATED}T00:00:00`),
+    new Date(`${lastUpdated}T00:00:00`),
   );
 
   useEffect(() => {
@@ -60,16 +52,16 @@ export function PrivacyPage() {
           </h1>
           <p className={text({ variant: "caption" })}>{t("privacy.lastUpdated", { date })}</p>
         </div>
-        <p className={text()}>{t("privacy.intro", { developer: DEVELOPER })}</p>
-        {SECTIONS.map((key) => (
+        <p className={text()}>{t("privacy.intro", { developer })}</p>
+        {sections.map((key) => (
           <Section key={key} title={t(`privacy.sections.${key}.title`)}>
             {t(`privacy.sections.${key}.body`)}
           </Section>
         ))}
         <Section title={t("privacy.sections.contact.title")}>
           {t("privacy.sections.contact.body")}{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className={text({ variant: "link" })}>
-            {CONTACT_EMAIL}
+          <a href={`mailto:${contactEmail}`} className={text({ variant: "link" })}>
+            {contactEmail}
           </a>
           .
         </Section>

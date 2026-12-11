@@ -262,5 +262,6 @@ export const el = {
       },
     },
     openApp: "Άνοιξε το Tsepi",
+    back: "Πίσω",
   },
 } satisfies Translations;

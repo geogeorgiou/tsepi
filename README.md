@@ -75,11 +75,13 @@ The web app is deployed on Vercel at `https://tsepi.vercel.app`. The root `verce
 
 The privacy policy is its own page, `apps/web/privacy/index.html`, served at `/privacy` (Vercel's `cleanUrls`; a
 small Vite plugin does the same in dev and preview). It picks English or Greek from `?lang=`, then the browser. Its
-copy is in `@tsepi/i18n` under `privacy.*`; the developer name, contact email and "Last updated" date are in
-`apps/web/src/features/privacy/policy.ts`. **When the policy text changes, update `LAST_UPDATED`.**
+copy is in `@tsepi/i18n` under `privacy.*`. The developer name, contact email, "Last updated" date and section order
+are `privacyPolicy` in `@tsepi/core`, so web and mobile show the same policy. **When the policy text changes, update
+`lastUpdated`.**
 
-The store listings and the mobile app (`apps/mobile/src/features/shared/utils/privacy.ts`) link to
-`https://tsepi.vercel.app/privacy`. Moving to another domain means updating both store listings and that constant.
+Mobile shows the policy inside the app: in the device-storage sheet ("Privacy policy" swaps the sheet to the policy)
+and in a sheet from the first-run language screen. The store listings link to `https://tsepi.vercel.app/privacy`;
+moving to another domain means updating both listings.
 
 ## Architecture
 

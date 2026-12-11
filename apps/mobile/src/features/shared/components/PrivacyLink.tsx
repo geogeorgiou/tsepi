@@ -1,15 +1,13 @@
-import { useLanguage, useT } from "@tsepi/i18n";
+import { useT } from "@tsepi/i18n";
 import { cn, text } from "@tsepi/theme/recipes";
-import { Linking, Pressable, Text } from "react-native";
-import { privacyUrl } from "../utils/privacy";
+import { Pressable, Text } from "react-native";
 
-export function PrivacyLink({ className }: { className?: string }) {
+export function PrivacyLink({ onPress, className }: { onPress: () => void; className?: string }) {
   const t = useT();
-  const language = useLanguage();
   return (
     <Pressable
-      accessibilityRole="link"
-      onPress={() => void Linking.openURL(privacyUrl(language))}
+      accessibilityRole="button"
+      onPress={onPress}
       hitSlop={8}
       className={cn("min-h-11 justify-center active:opacity-70", className)}
     >

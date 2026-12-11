@@ -38,7 +38,7 @@ Expo) target Jest. `pnpm test` runs every package's own `test` script, so both r
   element, fix the component's accessibility props. `testID` is a last resort. On mobile, `Field` passes its
   label to the `Input` or `Dropdown` inside it.
 - Mobile: decorative native modules (Skia, blur, confetti, lucide icons) are stubbed globally in
-  `apps/mobile/jest.setup.ts`, along with the official Reanimated and AsyncStorage mocks. Tests never mock
+  `apps/mobile/jest.setup.ts`, along with the official Reanimated, AsyncStorage and safe-area-context mocks. Tests never mock
   them themselves.
 
 ## e2e
