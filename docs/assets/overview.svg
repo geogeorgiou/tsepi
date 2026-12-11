@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="976" height="480" viewBox="0 0 976 480" role="img" aria-label="Tsepi monorepo layers. Two apps, web (React 19, Vite+, Tailwind v4, localStorage) and mobile (React Native, Expo, Uniwind, AsyncStorage), each import all three packages: core (money, split, the Zustand store and React hooks, on zod and zustand), i18n (UI copy in English and Greek, on i18next) and theme (palette tokens, class recipes and the generated theme.css, on tailwind-variants). Packages never import each other or an app, and apps never import each other.">
+<defs><marker id="arrow-web" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#5B8CFF"/></marker><marker id="arrow-mobile" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#FF8A4C"/></marker></defs>
+<defs>
+<clipPath id="card"><rect width="976" height="480" rx="24"/></clipPath>
+<filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="60"/></filter>
+</defs>
+<g clip-path="url(#card)">
+<rect width="976" height="480" fill="#0B1222"/>
+<g filter="url(#soft)"><circle cx="160" cy="90" r="150" fill="#FF7A3D" opacity="0.35"/><circle cx="900" cy="200" r="130" fill="#2F6BFF" opacity="0.35"/><circle cx="520" cy="520" r="160" fill="#C026D3" opacity="0.3"/></g>
+<rect x="0.5" y="0.5" width="975" height="479" rx="24" fill="none" stroke="#FFFFFF" stroke-opacity="0.14"/>
+</g>
+<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="40" y="134" font-size="12" font-weight="700" letter-spacing="2" fill="#9DA8BE">APPS</text><text x="40" y="150" font-size="12" fill="#9DA8BE">apps/*</text>
+<text x="40" y="364" font-size="12" font-weight="700" letter-spacing="2" fill="#9DA8BE">PACKAGES</text><text x="40" y="380" font-size="12" fill="#9DA8BE">packages/*</text>
+<line x1="40" y1="245" x2="936" y2="245" stroke="#FFFFFF" stroke-opacity="0.1" stroke-dasharray="4 6"/>
+<g fill="none" stroke-width="2" stroke-linecap="round"><g stroke="#5B8CFF" stroke-opacity="0.85"><path d="M320 190 C320 250, 248 245, 248 296" marker-end="url(#arrow-web)"/><path d="M320 190 C320 250, 526 245, 526 296" marker-end="url(#arrow-web)"/><path d="M320 190 C320 250, 804 245, 804 296" marker-end="url(#arrow-web)"/></g><g stroke="#FF8A4C" stroke-opacity="0.85"><path d="M756 190 C756 250, 272 245, 272 296" marker-end="url(#arrow-mobile)"/><path d="M756 190 C756 250, 550 245, 550 296" marker-end="url(#arrow-mobile)"/><path d="M756 190 C756 250, 828 245, 828 296" marker-end="url(#arrow-mobile)"/></g></g>
+<g transform="translate(140 70)">
+<rect width="360" height="120" rx="16" fill="#FFFFFF" fill-opacity="0.07" stroke="#FFFFFF" stroke-opacity="0.14"/>
+<rect x="0" y="22" width="4" height="34" rx="2" fill="#5B8CFF"/>
+<text x="24" y="44"><tspan font-size="22" font-weight="700" fill="#EAF0FA">web</tspan><tspan dx="12" font-size="13" fill="#9DA8BE">@tsepi/web</tspan></text>
+<text x="24" y="72" font-size="14" fill="#EAF0FA">React 19 · Vite+ · Tailwind v4</text>
+<rect x="24" y="86" width="101" height="22" rx="11" fill="#5B8CFF" fill-opacity="0.16"/>
+<text x="74.5" y="101" font-size="12" fill="#5B8CFF" text-anchor="middle">localStorage</text>
+</g>
+<g transform="translate(576 70)">
+<rect width="360" height="120" rx="16" fill="#FFFFFF" fill-opacity="0.07" stroke="#FFFFFF" stroke-opacity="0.14"/>
+<rect x="0" y="22" width="4" height="34" rx="2" fill="#FF8A4C"/>
+<text x="24" y="44"><tspan font-size="22" font-weight="700" fill="#EAF0FA">mobile</tspan><tspan dx="12" font-size="13" fill="#9DA8BE">@tsepi/mobile</tspan></text>
+<text x="24" y="72" font-size="14" fill="#EAF0FA">React Native · Expo SDK 58 · Uniwind</text>
+<rect x="24" y="86" width="101" height="22" rx="11" fill="#FF8A4C" fill-opacity="0.16"/>
+<text x="74.5" y="101" font-size="12" fill="#FF8A4C" text-anchor="middle">AsyncStorage</text>
+</g>
+<g transform="translate(140 300)">
+<rect width="240" height="120" rx="16" fill="#FFFFFF" fill-opacity="0.07" stroke="#FFFFFF" stroke-opacity="0.14"/>
+<rect x="0" y="22" width="4" height="34" rx="2" fill="#8CC8FF"/>
+<text x="24" y="44"><tspan font-size="22" font-weight="700" fill="#EAF0FA">core</tspan><tspan dx="12" font-size="13" fill="#9DA8BE">@tsepi/core</tspan></text>
+<text x="24" y="72" font-size="14" fill="#EAF0FA">Money, split, store, hooks</text>
+<rect x="24" y="86" width="107" height="22" rx="11" fill="#8CC8FF" fill-opacity="0.16"/>
+<text x="77.5" y="101" font-size="12" fill="#8CC8FF" text-anchor="middle">zod · zustand</text>
+</g>
+<g transform="translate(418 300)">
+<rect width="240" height="120" rx="16" fill="#FFFFFF" fill-opacity="0.07" stroke="#FFFFFF" stroke-opacity="0.14"/>
+<rect x="0" y="22" width="4" height="34" rx="2" fill="#FF8FA8"/>
+<text x="24" y="44"><tspan font-size="22" font-weight="700" fill="#EAF0FA">i18n</tspan><tspan dx="12" font-size="13" fill="#9DA8BE">@tsepi/i18n</tspan></text>
+<text x="24" y="72" font-size="14" fill="#EAF0FA">UI copy: English, Greek</text>
+<rect x="24" y="86" width="69" height="22" rx="11" fill="#FF8FA8" fill-opacity="0.16"/>
+<text x="58.5" y="101" font-size="12" fill="#FF8FA8" text-anchor="middle">i18next</text>
+</g>
+<g transform="translate(696 300)">
+<rect width="240" height="120" rx="16" fill="#FFFFFF" fill-opacity="0.07" stroke="#FFFFFF" stroke-opacity="0.14"/>
+<rect x="0" y="22" width="4" height="34" rx="2" fill="#FBBF24"/>
+<text x="24" y="44"><tspan font-size="22" font-weight="700" fill="#EAF0FA">theme</tspan><tspan dx="12" font-size="13" fill="#9DA8BE">@tsepi/theme</tspan></text>
+<text x="24" y="72" font-size="14" fill="#EAF0FA">Tokens, recipes, theme.css</text>
+<rect x="24" y="86" width="133" height="22" rx="11" fill="#FBBF24" fill-opacity="0.16"/>
+<text x="90.5" y="101" font-size="12" fill="#FBBF24" text-anchor="middle">tailwind-variants</text>
+</g>
+<text x="488" y="456" font-size="13" fill="#9DA8BE" text-anchor="middle">Arrows are imports. Packages never import each other or an app, and apps never import each other (pnpm lint:boundaries).</text>
+</g>
+</svg>

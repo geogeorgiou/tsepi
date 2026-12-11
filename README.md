@@ -1,13 +1,36 @@
+<div align="center">
+
+<img src="docs/assets/banner.svg" alt="Tsepi: the coin-and-pocket logo next to the name and the tagline 'Split shared expenses. No ads, no paywall.'" width="100%" />
+
 # Tsepi
 
-A no-ads, no-paywall app for splitting shared expenses. One monorepo, two apps:
+A no-ads, no-paywall app for splitting shared expenses, on the web and on your phone.
 
-| App    | Stack                                               | Where         |
-| ------ | --------------------------------------------------- | ------------- |
-| Web    | React 19 + **Vite+** (`vp dev` / `vp build`)        | `apps/web`    |
-| Mobile | React Native 0.88 + **Expo SDK 58** (Metro, Hermes) | `apps/mobile` |
+</div>
 
-Both use the same domain logic, state, form logic, colour palette (light + dark) and styling classes.
+---
+
+## Overview
+
+One pnpm monorepo, two layers: **apps** that run on a platform and **packages** that both apps share. Both apps
+use the same domain logic, state, form logic, UI copy, colour palette (light + dark) and styling classes; only
+rendering and storage differ.
+
+<img src="docs/assets/overview.svg" alt="Tsepi monorepo layers. Two apps, web (React 19, Vite+, Tailwind v4, localStorage) and mobile (React Native, Expo, Uniwind, AsyncStorage), each import all three packages: core (money, split, the Zustand store and React hooks, on zod and zustand), i18n (UI copy in English and Greek, on i18next) and theme (palette tokens, class recipes and the generated theme.css, on tailwind-variants). Packages never import each other or an app, and apps never import each other." width="100%" />
+
+| Layer   | Workspace                       | What it does                                                                                                                                                      |
+| ------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App     | `@tsepi/web` (`apps/web`)       | Browser app: React 19 + **Vite+** (`vp dev` / `vp build`), Tailwind v4. Saves groups to `localStorage`.                                                           |
+| App     | `@tsepi/mobile` (`apps/mobile`) | iOS and Android app: React Native 0.88 + **Expo SDK 58** (Metro, Hermes), Tailwind classes through Uniwind. Saves groups to `AsyncStorage`.                       |
+| Package | `@tsepi/core`                   | Pure TypeScript domain: types, money, splitting, settle-up, the Zustand store and the React provider and hooks (`@tsepi/core/react`). No platform code, no words. |
+| Package | `@tsepi/i18n`                   | Every string the apps show, in English and Greek, plus the i18next setup and `I18nProvider`. Words only.                                                          |
+| Package | `@tsepi/theme`                  | The look: palette tokens (light + dark), swatches, radius, type scale, the logo (`brand.ts`), class recipes and the generated Tailwind `theme.css`.               |
+
+Imports only point down: apps use packages, packages never use an app or each other, and the apps never import each
+other. `pnpm lint:boundaries` enforces it.
+
+The banner and this diagram are generated from the theme tokens and the logo in `brand.ts`: redraw them with
+`pnpm docs:assets` after changing either (`pnpm ready` fails if they're stale).
 
 ## Quick start
 

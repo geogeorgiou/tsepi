@@ -18,10 +18,12 @@
     "typecheck": "vp lint --type-aware --type-check",
     "check:file-tokens": "node scripts/check-file-tokens.js",
     "check:component-tests": "node scripts/check-component-tests.js",
+    "docs:assets": "node scripts/generate-docs-assets.ts",
+    "check:docs-assets": "node scripts/generate-docs-assets.ts --check",
     "lint:actions": "scripts/lint-actions.sh",
     "actions:up": "scripts/actions-up.sh && pnpm lint:actions",
     "actions:outdated": "scripts/actions-up.sh --dry-run",
-    "ready": "vp check && pnpm typecheck && pnpm check:file-tokens && pnpm check:component-tests && pnpm lint:boundaries && vp run -r test && vp run -r build",
+    "ready": "vp check && pnpm typecheck && pnpm check:file-tokens && pnpm check:component-tests && pnpm check:docs-assets && pnpm lint:boundaries && vp run -r test && vp run -r build",
     "prepare": "vp config --no-agent"
   },
   "devDependencies": {

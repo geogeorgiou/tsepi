@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="976" height="220" viewBox="0 0 976 220" role="img" aria-label="Tsepi: the coin-and-pocket logo next to the name and the tagline 'Split shared expenses. No ads, no paywall.'">
+<defs>
+<clipPath id="card"><rect width="976" height="220" rx="24"/></clipPath>
+<filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="48"/></filter>
+</defs>
+<g clip-path="url(#card)">
+<rect width="976" height="220" fill="#0B1222"/>
+<g filter="url(#soft)"><circle cx="150" cy="40" r="140" fill="#FF7A3D" opacity="0.5"/><circle cx="900" cy="150" r="120" fill="#2F6BFF" opacity="0.5"/><circle cx="560" cy="270" r="130" fill="#C026D3" opacity="0.45"/></g>
+<rect x="0.5" y="0.5" width="975" height="219" rx="24" fill="none" stroke="#FFFFFF" stroke-opacity="0.14"/>
+</g>
+<svg x="232" y="54" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="112" height="112"><rect width="100" height="100" rx="22" fill="#C2410C"/><g transform="translate(50 50) scale(1) translate(-50 -49)"><circle cx="50" cy="27" r="13" fill="#FFFFFF"/><circle cx="50" cy="27" r="8.2" fill="none" stroke="#C2410C" stroke-width="2.4" stroke-opacity="1"/><path d="M22 36 H78 V68 Q78 72 74.4 73.7 L52.6 83.4 Q50 84.6 47.4 83.4 L25.6 73.7 Q22 72 22 68 Z" fill="#C2410C" stroke="#C2410C" stroke-width="7" stroke-linejoin="round"/><path d="M22 36 H78 V68 Q78 72 74.4 73.7 L52.6 83.4 Q50 84.6 47.4 83.4 L25.6 73.7 Q22 72 22 68 Z" fill="#FFFFFF"/><path d="M28.5 43 H71.5 V65.8 Q71.5 68.2 69.4 69.2 L51.4 77.2 Q50 77.8 48.6 77.2 L30.6 69.2 Q28.5 68.2 28.5 65.8 Z" fill="none" stroke="#C2410C" stroke-width="2.4" stroke-dasharray="4.2 3.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1"/></g></svg>
+<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="372" y="118" font-size="64" font-weight="700" fill="#EAF0FA" letter-spacing="-1">Tsepi</text>
+<text x="374" y="152" font-size="20" fill="#9DA8BE">Split shared expenses. No ads, no paywall.</text>
+</g>
+</svg>
