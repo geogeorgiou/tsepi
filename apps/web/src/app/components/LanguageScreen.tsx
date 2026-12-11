@@ -6,6 +6,7 @@ import { Button } from "#shared/components/Button";
 import { Glass } from "#shared/components/Glass";
 import { LanguageList } from "#shared/components/LanguageList";
 import { Mark } from "#shared/components/Mark";
+import { privacyHref } from "#shared/utils/routes";
 
 export function LanguageScreen() {
   const [picked, setPicked] = useState<Language>(FALLBACK_LANGUAGE);
@@ -41,6 +42,12 @@ function LanguageForm({ picked, onPick }: { picked: Language; onPick: (l: Langua
         <Button intent="primary" type="submit" block>
           {t("language.continue")}
         </Button>
+        <a
+          href={privacyHref(picked)}
+          className={text({ variant: "link", class: "self-center text-sm" })}
+        >
+          {t("privacy.link")}
+        </a>
       </Glass>
     </main>
   );

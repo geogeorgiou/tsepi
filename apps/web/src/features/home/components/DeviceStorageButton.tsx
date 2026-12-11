@@ -1,14 +1,16 @@
-import { useT } from "@tsepi/i18n";
+import { useLanguage, useT } from "@tsepi/i18n";
 import { text } from "@tsepi/theme/recipes";
 import { Info, X } from "lucide-react";
 import { useRef } from "react";
 import { Glass } from "#shared/components/Glass";
+import { privacyHref } from "#shared/utils/routes";
 
 const BODY = ["deviceOnly", "clearing"] as const;
 
 export function DeviceStorageButton() {
   const dialog = useRef<HTMLDialogElement>(null);
   const t = useT();
+  const language = useLanguage();
 
   return (
     <>
@@ -57,6 +59,9 @@ export function DeviceStorageButton() {
               {t(`deviceStorage.body.${key}`)}
             </p>
           ))}
+          <a href={privacyHref(language)} className={text({ variant: "link", class: "text-sm" })}>
+            {t("privacy.link")}
+          </a>
         </Glass>
       </dialog>
     </>
