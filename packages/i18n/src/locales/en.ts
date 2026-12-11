@@ -244,7 +244,7 @@ export const en = {
       },
       rights: {
         title: "Your rights",
-        body: "Under the GDPR you can ask what personal data we hold about you and have it corrected or deleted. Because Tsepi keeps your data on your device, we hold none. You can also complain to a data protection authority; in Greece, that is the Hellenic Data Protection Authority (dpa.gr).",
+        body: "Under the GDPR you can ask what personal data we hold about you and have it corrected or deleted. Because Tsepi keeps your data on your device, we hold none. You can also complain to a data protection authority; in Greece, that is the Hellenic Data Protection Authority (<dpa>dpa.gr</dpa>).",
       },
       children: {
         title: "Children",

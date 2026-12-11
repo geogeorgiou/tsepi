@@ -18,6 +18,10 @@ test("J7 privacy policy: reached from the app, in English and Greek, under the p
   await expect(
     page.getByRole("heading", { name: en.privacy.sections.hosting.title }),
   ).toBeVisible();
+  await expect(page.getByRole("link", { name: "dpa.gr" })).toHaveAttribute(
+    "href",
+    "https://www.dpa.gr",
+  );
 
   await page.getByRole("link", { name: "Ελληνικά" }).click();
   await expect(page).toHaveURL(/\/privacy\?lang=el$/);

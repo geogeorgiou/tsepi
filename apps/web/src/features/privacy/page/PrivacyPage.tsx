@@ -1,11 +1,11 @@
 import { privacyPolicy } from "@tsepi/core";
-import { supportedLanguages, useLanguage, useT } from "@tsepi/i18n";
+import { Trans, supportedLanguages, useLanguage, useT } from "@tsepi/i18n";
 import { cn, text } from "@tsepi/theme/recipes";
 import { type ReactNode, useEffect } from "react";
 import { Glass } from "#shared/components/Glass";
 import { Mark } from "#shared/components/Mark";
 
-const { developer, contactEmail, lastUpdated, sections } = privacyPolicy;
+const { developer, contactEmail, lastUpdated, authorityUrl, sections } = privacyPolicy;
 
 export function PrivacyPage() {
   const t = useT();
@@ -55,7 +55,10 @@ export function PrivacyPage() {
         <p className={text()}>{t("privacy.intro", { developer })}</p>
         {sections.map((key) => (
           <Section key={key} title={t(`privacy.sections.${key}.title`)}>
-            {t(`privacy.sections.${key}.body`)}
+            <Trans
+              i18nKey={`privacy.sections.${key}.body`}
+              components={{ dpa: <a href={authorityUrl} className={text({ variant: "link" })} /> }}
+            />
           </Section>
         ))}
         <Section title={t("privacy.sections.contact.title")}>

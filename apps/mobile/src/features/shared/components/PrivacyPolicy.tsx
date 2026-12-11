@@ -1,10 +1,10 @@
 import { privacyPolicy } from "@tsepi/core";
-import { useLanguage, useT } from "@tsepi/i18n";
+import { Trans, useLanguage, useT } from "@tsepi/i18n";
 import { cn, text } from "@tsepi/theme/recipes";
 import type { ReactNode } from "react";
 import { Linking, Text, View } from "react-native";
 
-const { developer, contactEmail, lastUpdated, sections } = privacyPolicy;
+const { developer, contactEmail, lastUpdated, authorityUrl, sections } = privacyPolicy;
 
 export function PrivacyPolicy() {
   const t = useT();
@@ -19,19 +19,15 @@ export function PrivacyPolicy() {
       <Text className={text()}>{t("privacy.intro", { developer })}</Text>
       {sections.map((key) => (
         <Section key={key} title={t(`privacy.sections.${key}.title`)}>
-          {t(`privacy.sections.${key}.body`)}
+          <Trans
+            i18nKey={`privacy.sections.${key}.body`}
+            components={{ dpa: <ExternalLink url={authorityUrl} /> }}
+          />
         </Section>
       ))}
       <Section title={t("privacy.sections.contact.title")}>
         {t("privacy.sections.contact.body")}{" "}
-        <Text
-          accessibilityRole="link"
-          onPress={() => void Linking.openURL(`mailto:${contactEmail}`)}
-          className={text({ variant: "link" })}
-        >
-          {contactEmail}
-        </Text>
-        .
+        <ExternalLink url={`mailto:${contactEmail}`}>{contactEmail}</ExternalLink>.
       </Section>
     </View>
   );
@@ -45,5 +41,17 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       </Text>
       <Text className={cn(text({ variant: "muted" }), "text-md")}>{children}</Text>
     </View>
+  );
+}
+
+function ExternalLink({ url, children }: { url: string; children?: ReactNode }) {
+  return (
+    <Text
+      accessibilityRole="link"
+      onPress={() => void Linking.openURL(url)}
+      className={text({ variant: "link" })}
+    >
+      {children}
+    </Text>
   );
 }
