@@ -219,4 +219,46 @@ export const en = {
       submit: "Add expense",
     },
   },
+  privacy: {
+    link: "Privacy policy",
+    title: "Privacy policy",
+    lastUpdated: "Last updated: {{date}}",
+    intro:
+      "Tsepi is an app for splitting shared expenses, on the web and on Android and iOS. It is made by {{developer}}. This policy explains what happens to your data when you use it.",
+    sections: {
+      stored: {
+        title: "What Tsepi stores",
+        body: "Your groups, the people in them, expenses, payments and your language. Tsepi saves them on your device only: in your browser's storage on the web, and in the app's storage on your phone. They are never sent to us or to anyone else.",
+      },
+      notCollected: {
+        title: "What Tsepi doesn't collect",
+        body: "Tsepi has no accounts, analytics, ads, tracking or cookies, and uses no third-party services. It never asks for your email, contacts or location.",
+      },
+      hosting: {
+        title: "Hosting",
+        body: "The website is hosted by Vercel. Like any web server, Vercel keeps short-lived logs of requests to the site (such as IP address, browser and time) to run and protect the service. We don't use them to identify you. The mobile app doesn't contact any server.",
+      },
+      deleting: {
+        title: "Deleting your data",
+        body: "Your data is only on your device, so you're in control. Delete a group inside Tsepi, clear the site's data in your browser, or uninstall the app to remove everything.",
+      },
+      rights: {
+        title: "Your rights",
+        body: "Under the GDPR you can ask what personal data we hold about you and have it corrected or deleted. Because Tsepi keeps your data on your device, we hold none. You can also complain to a data protection authority; in Greece, that is the Hellenic Data Protection Authority (dpa.gr).",
+      },
+      children: {
+        title: "Children",
+        body: "Tsepi isn't aimed at children and collects no personal data from anyone.",
+      },
+      changes: {
+        title: "Changes",
+        body: "If this policy changes, we'll update this page and the date at the top.",
+      },
+      contact: {
+        title: "Contact",
+        body: "Questions about your privacy? Email us at",
+      },
+    },
+    openApp: "Open Tsepi",
+  },
 } as const;

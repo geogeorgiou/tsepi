@@ -4,6 +4,7 @@ import { Info } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, Text } from "react-native";
 import { Glass } from "#shared/components/Glass";
+import { PrivacyLink } from "#shared/components/PrivacyLink";
 import { Sheet } from "#shared/components/Sheet";
 import { usePalette } from "#shared/hooks/usePalette";
 
@@ -33,6 +34,7 @@ export function DeviceStorageButton() {
             {t(`deviceStorage.body.${key}`)}
           </Text>
         ))}
+        <PrivacyLink className="self-start" />
       </Sheet>
     </>
   );

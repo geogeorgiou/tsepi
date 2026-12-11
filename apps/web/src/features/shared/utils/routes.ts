@@ -38,3 +38,5 @@ const subscribe = (cb: () => void) => {
 export function useRoute(): Route {
   return parse(useSyncExternalStore(subscribe, () => location.hash));
 }
+
+export const privacyHref = (language: string) => `/privacy?lang=${language}`;

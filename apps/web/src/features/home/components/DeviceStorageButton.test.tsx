@@ -18,6 +18,10 @@ describe("DeviceStorageButton", () => {
     const dialog = screen.getByRole("dialog", { name: "Your data stays on this device" });
     expect(dialog.textContent).toContain("saved on this device only");
     expect(dialog.textContent).not.toContain("Syncing");
+    expect(screen.getByRole("link", { name: "Privacy policy" })).toHaveAttribute(
+      "href",
+      "/privacy?lang=en",
+    );
 
     await user.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).toBeNull();

@@ -62,6 +62,25 @@ pnpm ready            # format + lint, typecheck, file-size check, boundaries, t
 Domain terms (member, "me", share, net, transfer…) are defined in [`GLOSSARY.md`](GLOSSARY.md). Decisions with a
 lasting trade-off are recorded in [`docs/adr/`](docs/adr/).
 
+## Web deploy and privacy policy
+
+The web app is deployed on Vercel at `https://tsepi.vercel.app`. The root `vercel.json` holds the whole setup:
+
+- **Build:** installs the workspace with pnpm 10.28 (through corepack), builds only `@tsepi/web`, serves `apps/web/dist`.
+  `--filter` would not trim the install: with `nodeLinker: hoisted`, pnpm installs the whole lockfile anyway.
+- **Skipped deploys:** `ignoreCommand` skips a deploy when the last commit touched nothing the web build reads.
+- **Headers:** a strict Content-Security-Policy (same-origin only) and the usual hardening headers. `vp preview` serves
+  the same headers, read from `vercel.json`, so `pnpm e2e:web` runs under the production CSP. A new third-party
+  script, style or request needs a CSP change.
+
+The privacy policy is its own page, `apps/web/privacy/index.html`, served at `/privacy` (Vercel's `cleanUrls`; a
+small Vite plugin does the same in dev and preview). It picks English or Greek from `?lang=`, then the browser. Its
+copy is in `@tsepi/i18n` under `privacy.*`; the developer name, contact email and "Last updated" date are in
+`apps/web/src/features/privacy/policy.ts`. **When the policy text changes, update `LAST_UPDATED`.**
+
+The store listings and the mobile app (`apps/mobile/src/features/shared/utils/privacy.ts`) link to
+`https://tsepi.vercel.app/privacy`. Moving to another domain means updating both store listings and that constant.
+
 ## Architecture
 
 ```

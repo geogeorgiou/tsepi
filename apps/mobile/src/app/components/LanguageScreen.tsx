@@ -8,6 +8,7 @@ import { H1 } from "#shared/components/H1";
 import { LanguageList } from "#shared/components/LanguageList";
 import { Mark } from "#shared/components/Mark";
 import { Muted } from "#shared/components/Muted";
+import { PrivacyLink } from "#shared/components/PrivacyLink";
 
 export function LanguageScreen() {
   const [picked, setPicked] = useState<Language>(FALLBACK_LANGUAGE);
@@ -35,6 +36,7 @@ function LanguageForm({ picked, onPick }: { picked: Language; onPick: (l: Langua
           intent="primary"
           onPress={() => setLanguage(picked)}
         />
+        <PrivacyLink className="self-center" />
       </Card>
     </View>
   );
