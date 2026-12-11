@@ -1,3 +1,3 @@
-export const DEVELOPER = "Georgios Georgiou";
-export const CONTACT_EMAIL = "TODO-contact@example.com";
+export const DEVELOPER = "Gstack";
+export const CONTACT_EMAIL = "gstack.support@example.com";
 export const LAST_UPDATED = "2026-12-11";
